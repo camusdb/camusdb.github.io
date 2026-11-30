@@ -24,11 +24,14 @@ runnable examples are in
 | `CamusDB.Aspire.Client` | Service | Registers ADO.NET connections, with health checks and telemetry. | .NET 8, 9, 10 |
 | `CamusDB.Aspire.EntityFrameworkCore` | Service | Registers a pooled EF Core context, with retries and health checks. | .NET 10 |
 
-The packages (version 0.17.0) use Aspire 13.6.4 and the CamusDB client
-libraries 0.17.4 or later. The AppHost examples need the .NET 10 SDK and a
-container runtime. The hosting package uses the server image
-`docker.io/camusdb/camusdb:0.17.0` by default. Newer server images, such as
-`0.18.4`, are available. To use one, set the image tag, as shown in
+The packages (version 0.19.0) use Aspire 13.6.5 and the CamusDB client
+libraries 0.19.5 or later. Aspire 13.6.4 and earlier have known high and
+critical security advisories. Version 0.17.0 and earlier of the packages
+require Aspire 13.6.4, so use version 0.19.0 or later. Use
+`Aspire.AppHost.Sdk` 13.6.5 or later in your AppHost. The AppHost examples need
+the .NET 10 SDK and a container runtime. The hosting package uses the server
+image `docker.io/camusdb/camusdb:0.19.0` by default. To use a different image,
+set the image tag, as shown in
 [Authentication and server options](#authentication-and-server-options).
 
 ## Add CamusDB to the AppHost
@@ -138,7 +141,7 @@ To apply common image or environment settings, use `ConfigureNodes`:
 ```csharp
 builder.AddCamusDBCluster("camus", nodes: 3)
     .ConfigureNodes(node => node
-        .WithImageTag("0.17.0")
+        .WithImageTag("0.19.0")
         .WithEnvironment("CAMUS_INITIAL_PARTITIONS", "8"));
 ```
 
@@ -301,7 +304,7 @@ environment variables:
 
 ```csharp
 builder.AddCamusDB("camus")
-    .WithImageTag("0.17.0")
+    .WithImageTag("0.19.0")
     .WithEnvironment("CAMUS_LOG_LEVEL", "Debug")
     .WithEnvironment("CAMUS_INITIAL_PARTITIONS", "8");
 ```
