@@ -14,7 +14,7 @@ The other .NET packages are built on the driver. The driver also gives you
 direct access to CamusDB features, such as the gRPC transport and prepared
 statements. You use ADO.NET methods and .NET values, and the driver handles the wire
 protocol and the transaction handles. This page
-describes `CamusDB.Client` 0.19.3.
+describes `CamusDB.Client` 0.19.5.
 
 ## Which .NET package to use
 
@@ -453,6 +453,21 @@ In routed mode, the transaction ids, such as `TransactionId`, are zero until the
 transaction starts. To tell a deferred transaction from a started one, use
 `IsStarted`.
 
+## Errors
+
+A statement that fails throws `CamusException`, which derives from
+`DbException`. Its `Code` property has the CamusDB error code, such as
+`CADB0300` for a duplicate key. You should base error handling on `Code`. The
+message text can change between versions. For the codes, see
+[Error codes](/docs/error-codes).
+
+```csharp
+catch (CamusException ex) when (ex.Code == "CADB0300")
+{
+    // A row with this key already exists.
+}
+```
+
 ## Serializable retries
 
 Serializable is the default isolation level. When two serializable read-write
@@ -512,6 +527,9 @@ await SerializableRetryHelper.ExecuteAutocommitAsync(async ct =>
 }, maxAttempts: 5, cancellationToken);
 ```
 
+If the callback returns a value, `ExecuteAutocommitAsync<T>(...)` returns the
+value of the attempt that succeeded.
+
 For a multi-statement transaction, don't retry the failed statement alone.
 Start a new transaction, and execute all the reads and writes of the unit again:
 
@@ -547,8 +565,8 @@ for (int attempt = 1; ; attempt++)
 }
 ```
 
-The default backoff of the helper is `min(20 ms * 2^attempt, 400 ms)`, with 25%
-random jitter.
+The helper waits 40 ms before the first retry. The delay doubles up to 400 ms,
+with 25% random jitter.
 
 ## Prepared statements
 
@@ -897,6 +915,10 @@ await connection.DropDatabaseAsync("old_test_db");
 `CreateDatabaseAsync()` and `DropDatabaseAsync()` act on the database of the
 connection string, or on the name that you pass. Database creation retries a
 small set of transient schema conflicts.
+
+The connection string needs a `Database` key, also for a connection that only
+creates or drops databases. `OpenAsync()` doesn't contact the server. This
+means that the named database doesn't have to exist yet.
 
 For a copy-on-write branch, use the branch helpers:
 

@@ -83,7 +83,7 @@ The following keys also have a CLI flag or an environment variable:
 | YAML field | CLI flag | Default |
 |------------|----------|---------|
 | configuration file | `--config` | The search order above. |
-| `data_dir` | `--data-dir` | `~/.camusdb/data`, or `$CAMUS_HOME/data` when it is set. |
+| `data_dir` | `--data-dir` | `$CAMUS_HOME/data` when `CAMUS_HOME` is set. Otherwise `$XDG_DATA_HOME/camusdb` or `~/.local/share/camusdb` on macOS and Linux, and `%LOCALAPPDATA%\camusdb` on Windows. |
 | `mode` | `--mode` | `standalone` |
 | `memory_profile` | `--memory-profile` | `prod` |
 | `node_name` | `--raft-nodename` | `""`. In cluster mode, the machine name. |
@@ -187,6 +187,12 @@ grpc_tls_enabled: true
 gRPC listener uses that certificate, unless `grpc_certificate` names a separate
 PFX certificate. If there is no certificate, the listener uses plaintext HTTP/2. Use it for local
 development and private test networks.
+
+On a standalone node with `https_certificate` set, the HTTP port and a plaintext
+gRPC port answer each request with a `307` redirect to the HTTPS port. This also
+applies to loopback requests and with authentication off. gRPC clients don't
+follow the redirect. To use gRPC on such a node, set `grpc_certificate`, and
+connect to the gRPC port with `https://`.
 
 `grpc_tls_enabled: false` forces plaintext HTTP/2 on the client gRPC port, also
 when a certificate is set. The Raft port doesn't change. Use it on a trusted

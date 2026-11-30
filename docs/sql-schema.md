@@ -28,7 +28,7 @@ CREATE TABLE robots (
 );
 ```
 
-To create a table only if it doesn't exist, add `IF NOT EXISTS`:
+To create a table only if it doesn't exist, add `IF NOT EXISTS`.
 
 ```camussql
 CREATE TABLE IF NOT EXISTS robots (
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS robots (
 );
 ```
 
-To create a table from the result of a query, use `CREATE TABLE ... AS`:
+To create a table from the result of a query, use `CREATE TABLE ... AS`.
 
 ```camussql
 CREATE TABLE vintage_robots AS
@@ -57,7 +57,7 @@ copied from the source table. For more information, see
 [Copying query results](/docs/insert-select-and-ctas).
 
 An inline constraint in the column list can define a primary key or make a
-column unique:
+column unique.
 
 ```camussql
 CREATE TABLE app_users (
@@ -71,7 +71,7 @@ Primary key columns are always `NOT NULL`, also when the column definition
 doesn't say so.
 
 Use a `CHECK` constraint when a column or a row must satisfy a condition. The
-condition is checked before each insert and update:
+condition is checked before each insert and update.
 
 ```camussql
 CREATE TABLE products (
@@ -85,7 +85,7 @@ CREATE TABLE products (
 
 For more information, see [Check constraints](/docs/check-constraints).
 
-Use a `FOREIGN KEY` constraint when a child table must reference a parent key:
+Use a `FOREIGN KEY` constraint when a child table must reference a parent key.
 
 ```camussql
 CREATE TABLE cities (
@@ -98,7 +98,7 @@ CREATE TABLE weather (
 );
 ```
 
-You can also add or drop a foreign key later:
+You can also add or drop a foreign key later.
 
 ```camussql
 ALTER TABLE weather
@@ -110,7 +110,7 @@ ALTER TABLE weather DROP CONSTRAINT weather_city_fk;
 
 For more information, see [Foreign keys](/docs/foreign-keys).
 
-Declare a composite primary key after the column list:
+Declare a composite primary key after the column list.
 
 ```camussql
 CREATE TABLE readings (
@@ -120,7 +120,7 @@ CREATE TABLE readings (
 ) PRIMARY KEY (sensor_id ASC, ts DESC);
 ```
 
-You can also declare keys and indexes in the index style in `CREATE TABLE`:
+You can also declare keys and indexes in the index style in `CREATE TABLE`.
 
 ```camussql
 CREATE TABLE robots (
@@ -161,12 +161,18 @@ INSERT INTO events (event_name, priority)
 VALUES ('robot-updated', DEFAULT);
 ```
 
+A default is a literal or one function call, in parentheses, such as
+`DEFAULT (0)` or `DEFAULT (upper('new'))`. The arguments of the call can be
+expressions, as in `DEFAULT (abs(1 + 2))`. An operator outside a call returns
+the syntax error `CADB0406`, as in `DEFAULT (1 + 2)` or
+`DEFAULT (random() * 10)`.
+
 Most defaults are evaluated once, when you run the DDL, and the value is stored
-in the schema. This includes literals and deterministic expressions, such as
+in the schema. This includes literals and deterministic function calls, such as
 `upper('new')`.
 
 The following defaults are evaluated again for each inserted row, also in a
-multi-row `INSERT`:
+multi-row `INSERT`.
 
 - A volatile function with no arguments, such as `gen_id()` or `now()`.
 - `nextval('sequence_name')`.
@@ -185,8 +191,8 @@ Defaults based on the transaction start time, such as `now()`, give the
 same value to all rows in a transaction.
 For the list of volatile functions, see [Functions](/docs/functions).
 
-A volatile default must be a call with no arguments and no other expression.
-For example, `DEFAULT (random() * 10)` returns an error. Session functions, such
+A volatile default must be a zero-argument call. For example,
+`DEFAULT (round(random()))` returns `CADB0400`. Session functions, such
 as `current_user()`, can't be defaults. A default must also match the column
 type. For example, `DEFAULT (gen_id())` on a `UUID` column returns `CADB0400`.
 
@@ -194,7 +200,7 @@ To reset a stored value, see [Defaults in writes](/docs/sql-writes#defaults).
 
 ## Identity columns
 
-Use an identity column when a table needs a readable number for each row:
+Use an identity column when a table needs a readable number for each row.
 
 ```camussql
 CREATE TABLE invoices (
@@ -218,15 +224,16 @@ For more information, see [Sequences](/docs/sequences).
 
 ## Alter a table
 
-Add or drop a column:
-
 ```camussql
 ALTER TABLE robots ADD COLUMN model STRING NULL;
 ALTER TABLE robots ADD COLUMN notes STRING NULL COMMENT 'Operator notes';
 ALTER TABLE robots DROP COLUMN model;
 ```
 
-Drop or add a primary key:
+Note that `DROP COLUMN` doesn't drop a `CHECK` constraint that uses the
+column. `SHOW CREATE TABLE` then shows a constraint on a missing column, and
+its output returns an error when you run it. Drop the constraint first with
+`ALTER TABLE ... DROP CONSTRAINT`.
 
 ```camussql
 ALTER TABLE robots DROP PRIMARY KEY;
@@ -255,6 +262,10 @@ ALTER TABLE machines RENAME COLUMN name TO display_name;
 The rename changes the schema only. The values are available under the new
 name, and queries can't use the old name.
 
+However, a `CHECK` constraint that uses the column refers to the old name after
+the rename, and it isn't enforced. Drop the constraint before the rename, and
+add it again with the new name.
+
 A rename of a column that doesn't exist returns `CADB0404` `UnknownColumn`. A
 rename to an existing name returns `CADB0403` `DuplicateColumn`.
 
@@ -266,25 +277,26 @@ DROP TABLE IF EXISTS robots;
 DROP TABLE robots FORCE;
 ```
 
-`DROP TABLE` removes the table from the schema immediately. However, its data
-is retained as a recoverable orphan for the configured retention window. The
-table isn't listed in `SHOW TABLES`, and you can use the name again.
+Once the drop takes effect, the table is absent from `SHOW TABLES` and its name
+is available. A regular drop in a root database retains the table as a
+recoverable orphan for the configured retention window.
 
 To see the recoverable tables of the current database, use
 `SHOW ORPHAN TABLES`. To recover one under a new name, use `RELINK TO` with its
-orphan ID:
+orphan ID.
 
 ```camussql
 SHOW ORPHAN TABLES;
 CREATE TABLE robots_recovered RELINK TO 'A0';
 ```
 
-The recovered table has the rows, indexes, constraints, and columns that it had
-when it was dropped.
+The recovered table has its original data and local schema. For foreign key
+behavior, see [Recover a table](/docs/recover-dropped-objects#recover-a-table).
 
-`FORCE` deletes the table permanently and immediately. You can't recover a table
-after `DROP TABLE ... FORCE`. For more information, see
-[Recover dropped objects](/docs/recover-dropped-objects).
+`FORCE` skips retention and purges the table's data in the background. For more
+information, see [Recover dropped objects](/docs/recover-dropped-objects).
+In an explicit transaction, the drop follows the rules for
+[transactional schema changes](/docs/sql-transactions#transactional-schema-changes).
 
 ## Identifier case
 
@@ -300,7 +312,7 @@ information, see [Schema comments](/docs/comment-on).
 ## Column storage strategies
 
 For `STRING`, `BYTES`, and `ARRAY` columns, `STORAGE` controls whether large
-values can be compressed or stored outside the row:
+values can be compressed or stored outside the row.
 
 ```camussql
 CREATE TABLE docs (
@@ -315,13 +327,14 @@ CREATE TABLE docs (
 The strategies are `EXTENDED` (the default), `MAIN`, `EXTERNAL`, and `PLAIN`. A
 fixed-size type, such as `INT64`, can't have a strategy (`CADB0414`).
 
-To change a strategy later, use `ALTER COLUMN ... SET STORAGE`:
+To change a strategy later, use `ALTER COLUMN ... SET STORAGE`.
 
 ```camussql
 ALTER TABLE docs ALTER COLUMN image SET STORAGE PLAIN;
 ```
 
-The change applies to new writes only. To convert the existing rows, run:
+The change applies to new writes. Use `REWRITE STORAGE` to convert existing
+rows.
 
 ```camussql
 ALTER TABLE docs REWRITE STORAGE;
@@ -331,7 +344,7 @@ For how to choose a strategy, see [Large values](/docs/storage-layout).
 
 ## Table settings
 
-Use `ALTER TABLE ... SET (...)` to change a table setting:
+Use `ALTER TABLE ... SET (...)` to change a table setting.
 
 ```camussql
 ALTER TABLE application_logs
@@ -346,7 +359,7 @@ can refresh the statistics of the table. The default is `true`. With `false`,
 the table is excluded from background statistics collection. A manual
 `ANALYZE TABLE application_logs` works as usual.
 
-Table settings can also enable row-level TTL:
+Table settings can also enable row-level TTL.
 
 ```camussql
 ALTER TABLE sessions

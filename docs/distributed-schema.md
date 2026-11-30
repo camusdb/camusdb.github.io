@@ -162,8 +162,9 @@ stateDiagram-v2
 ```
 
 Adding a column or an index is staged in this way. Dropping a column can be
-staged, in the reverse order. Dropping an index is one schema change, and it
-isn't staged.
+staged, in the reverse order. In autocommit mode, dropping an index is staged in
+the reverse order too. Its entries are deleted in the background after the
+statement returns.
 
 ## Backfill
 

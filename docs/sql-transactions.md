@@ -141,24 +141,25 @@ the first statement makes the transaction Serializable and writable.
 
 ## Transactional schema changes
 
-Turn on `transactional_ddl_enabled` to apply a migration and its data changes
-in one transaction. Later statements in the transaction can use the new schema
+You can apply supported schema changes and the data migration that goes with
+them in one transaction by default. Later statements can use the new schema
 at once. `COMMIT` publishes the new schema with the transaction's row writes.
 `ROLLBACK` discards both. Some changes to existing tables start enforcing new
 constraints before commit.
 
 ```camussql
-SET CLUSTER SETTING transactional_ddl_enabled = true;
-
 BEGIN;
 CREATE TABLE order_statuses (code STRING PRIMARY KEY, label STRING);
 INSERT INTO order_statuses (code, label) VALUES ('pending', 'Pending');
 COMMIT;
 ```
 
-The setting is cluster-wide and defaults to `false`. With `false`, schema
-statements that run in an explicit transaction commit separately. Their
-changes survive a later `ROLLBACK`.
+Set the cluster-wide `transactional_ddl_enabled` to `false` if your application
+expects schema statements in an explicit transaction to commit separately.
+In that mode, their changes survive a later `ROLLBACK`. Note that CamusDB 0.19.0
+has `false` as the default. On that release, run
+`SET CLUSTER SETTING transactional_ddl_enabled = true` to use transactional
+schema changes.
 
 | Operation | Support with transactional DDL turned on |
 | --- | --- |

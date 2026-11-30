@@ -750,9 +750,30 @@ camus.EnableRetryOnFailure(
     medianFirstRetryDelay: TimeSpan.FromMilliseconds(20));
 ```
 
-The execution strategy retries the complete EF operation. If you manage an
-explicit transaction, replay the transaction from the start. Don't retry the
-failed statement alone.
+The execution strategy retries one EF operation, such as one
+`SaveChangesAsync()`. For an explicit transaction, begin and commit the
+transaction in the strategy. Then a retry replays the transaction from the start.
+
+```csharp
+IExecutionStrategy strategy = ctx.Database.CreateExecutionStrategy();
+
+await strategy.ExecuteAsync(async () =>
+{
+    ctx.ChangeTracker.Clear();
+    await using var tx = await ctx.Database.BeginTransactionAsync();
+
+    Robot robot = await ctx.Robots.SingleAsync(r => r.Name == "R2-D2");
+    robot.Year = 1978;
+    await ctx.SaveChangesAsync();
+
+    await tx.CommitAsync();
+});
+```
+
+`ChangeTracker.Clear()` removes the entities of a failed attempt. If you begin a
+transaction outside the strategy, the first query or `SaveChangesAsync()` in it
+throws `InvalidOperationException`. This is the standard EF Core rule for a
+retrying strategy.
 
 ## Prepared statements
 

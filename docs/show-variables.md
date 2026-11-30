@@ -65,9 +65,11 @@ values use underscores, such as `read_committed`. Durations are in milliseconds.
 The rows are sorted by name with an ordinal comparison. This means that you can
 compare the output of two nodes line by line.
 
-When `key_range_sharding` isn't set on the node, the routing mode that the
-cluster recorded at creation shows with source `cluster`. You can't change this
-value at runtime. For more information, see
+When `key_range_sharding` isn't set on the node, the node uses the routing mode
+that the cluster recorded at creation. In a cluster created with key-range
+routing, the row shows `true` with source `cluster`. In a cluster created with
+hash routing, the row shows `false` with source `default`. You can't change this value at
+runtime. For more information, see
 [key-range routing mode](/docs/key-range-sharding#the-mode-is-fixed-when-the-cluster-is-created).
 
 ## LIKE patterns

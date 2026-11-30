@@ -245,8 +245,12 @@ The `plan-info` row of `EXPLAIN (ANALYZE)` also has planning facts:
 | `planning-ms=<ms>` | The time to bind and plan the query, including subqueries that were folded into literals. It varies between executions. |
 | `join-order=cost-based` | The cost-based search selected the join order. |
 | `join-order=heuristic` | The heuristic selected or repaired the order. The search was off or unavailable. |
-| `join-order=cached` | The plan cache used an earlier join-order decision. |
-| `join-steps-costed=<n>` | The join steps that the cost-based search evaluated. It is the same for the same query and statistics. It is `0` for a cached plan or a skipped search. |
+| `join-order=greedy` | The search reached its budget of 2,000,000 costed steps, and the planner used a greedy order. The greedy order adds, at each step, the connected table with the smallest estimated result. |
+| `join-steps-costed=<n>` | The join steps that the cost-based search evaluated. It is the same for the same query and statistics. It is `0` for a skipped search. |
+
+`EXPLAIN` plans the query again and doesn't read the plan cache. This means
+that it shows the order that a new search selects, also when
+`plan_cache_enabled` is on.
 
 ## Node names
 
@@ -404,7 +408,7 @@ shows a fact about the plan.
 
 | Node name | When it appears | Detail |
 | --- | --- | --- |
-| `plan-info` | On most plans | `shape=<id>, schema-deps=[table@version, ...]`. `EXPLAIN (ANALYZE)` adds the planning facts above. |
+| `plan-info` | On most plans | `shape=<id>, schema-deps=[<table id>@<schema version>, ...]`. A table id is a short internal id, and the plan rows show the table names. `EXPLAIN (ANALYZE)` adds the planning facts above. |
 | `cache` | The query has a result cache hint, such as `{cache=…}` | `family=<name>, eligible=<true\|false>[, reason=<why>], ttl=<n>ms\|default, strict=<true\|false>` |
 
 The `cache` row shows whether CamusDB can cache this result. It is a property of

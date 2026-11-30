@@ -108,7 +108,7 @@ unexpected internal state. See
 | `CADB0516` | `AuthenticationFailed` | The credentials aren't valid, for example a wrong password or an expired token. Unknown users and wrong passwords get the same error. |
 | `CADB0517` | `InsufficientPrivilege` | The caller doesn't have a privilege that the statement needs, also on tables that joins and subqueries read. |
 | `CADB0518` | `TooManyAuthAttempts` | The sign-in rate limit, or the password-check concurrency limit, refused the attempt. |
-| `CADB0519` | `InsecureTransport` | A request with credentials arrived over plaintext while authentication and TLS are required. Use `https://`, or configure a trusted TLS proxy. |
+| `CADB0519` | `InsecureTransport` | A plaintext request arrived from another host while authentication and TLS are required. An anonymous request gets it too. HTTP 400. Use `https://`, or configure a trusted TLS proxy. |
 | `CADB0520` | `UnknownPreparedStatement` | A prepared statement handle isn't known, for example after a restart, or on another node. Prepare again and replay once. |
 | `CADB0521` | `PreparedStatementLimitExceeded` | A prepared statement would pass a limit, such as the count limit. Close unused handles, or change the limits. |
 | `CADB0522` | `AnalyzeRequiresNoPendingWrites` | `ANALYZE` executed in a transaction with uncommitted writes. Commit or roll back first. |

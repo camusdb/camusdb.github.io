@@ -30,7 +30,7 @@ packages use the namespace `CamusDB.Testcontainers.Xunit`, and they include the
 base package as a dependency.
 
 The packages (version 0.17.0) start the server image `camusdb/camusdb:0.15.3` by
-default. Newer server images, such as `0.18.5`, are available. To use one, pass
+default. Newer server images, such as `0.19.0`, are available. To use one, pass
 the image to the builder, as shown in [Configure the server](#configure-the-server).
 
 The source and the integration tests are in
@@ -270,7 +270,7 @@ public override string ConnectionString
 This example selects a newer image and changes three server options.
 
 ```csharp
-await using CamusDbContainer database = new CamusDbBuilder("camusdb/camusdb:0.18.5")
+await using CamusDbContainer database = new CamusDbBuilder("camusdb/camusdb:0.19.0")
     .WithMemoryProfile("dev")
     .WithPartitions(1)
     .WithSetting("query_result_cache_enabled", "false")

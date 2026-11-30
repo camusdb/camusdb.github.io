@@ -160,15 +160,27 @@ means that it can't protect a later request.
 ### Row-lock waits
 
 At either isolation level, a pessimistic write or a plain `FOR UPDATE` can
-wait for a held row lock. A transaction can wait if it started before the
+wait for a held row lock. A transaction can wait if it is older than the
 holder or has yet to acquire a lock or stage a write. A younger transaction
 that already has a lock or a staged write returns `CADB0502` immediately.
 A lock from an earlier `FOR UPDATE` counts even if the row hasn't changed.
+
+A transaction's age starts at its first read or write. A transaction that ran
+`BEGIN` first can be the younger one. At Serializable, an `UPDATE` locks
+the row for its read before it locks the row for the write. This means that an
+`UPDATE` can return `CADB0502` immediately when an older transaction has read
+the row, even if the `UPDATE` is the first statement of its transaction.
 
 If the holder commits or rolls back in time, the waiting statement can acquire
 the lock and continue. If the wait reaches `lock_wait_deadline_ms` (500 ms by
 default), the statement returns `CADB0502`. Retry an explicit transaction
 from `BEGIN`.
+
+A write into a range that another Serializable transaction has scanned waits
+for that scan's lock. This wait doesn't follow the age order. If it reaches
+`lock_wait_deadline_ms`, the write returns the retryable `CADB0504`. When two
+transactions scan the same rows and then write, as in write skew, the one that
+starts to wait first fails, whatever its age.
 
 The server can retry an autocommit write up to five attempts in total.
 Each attempt has its own lock-wait budget.

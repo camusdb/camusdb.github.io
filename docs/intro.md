@@ -63,7 +63,7 @@ and gRPC on port `5096`. For service setup and updates, see
 <TabItem value="nuget" label="NuGet tool">
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0),
-then install the server as a global tool and start it:
+then install the server as a global tool and start it.
 
 ```bash
 dotnet tool install --global CamusDB.Server
@@ -74,7 +74,7 @@ camusdb
 <TabItem value="homebrew" label="Homebrew">
 
 On macOS or Linux, install with [Homebrew](https://brew.sh). The server package
-includes its .NET runtime. You don't need to install .NET to run it:
+includes its .NET runtime. You don't need to install .NET to run it.
 
 ```bash
 brew install camusdb/tap/camusdb
@@ -84,7 +84,7 @@ camusdb
 </TabItem>
 <TabItem value="docker" label="Docker">
 
-With Docker running, start the published image:
+With Docker running, start the published image.
 
 ```bash
 docker run --rm \
@@ -111,7 +111,7 @@ SDK, also when you installed the server with Homebrew or Docker.
 <Tabs groupId="camusdb-client" defaultValue="cli">
 <TabItem value="cli" label="camus-cli">
 
-Install the [SQL shell](/docs/camus-cli) and open it in another terminal:
+Install the [SQL shell](/docs/camus-cli) and open it in another terminal.
 
 ```bash
 dotnet tool install --global CamusDB.SqlSh
@@ -125,7 +125,7 @@ SQL.
 </TabItem>
 <TabItem value="webconsole" label="Web Console">
 
-Install the [Web Console](/docs/web-console) and point it at the local server:
+Install the [Web Console](/docs/web-console) and point it at the local server.
 
 ```bash
 dotnet tool install --global CamusDB.WebConsole
@@ -145,13 +145,13 @@ To change the connection, such as the endpoint or the credentials, use
 
 ## Create a database
 
-Create the tutorial database at the prompt or in the editor of your client:
+Create the tutorial database at the prompt or in the editor of your client.
 
 ```camussql
 CREATE DATABASE factory;
 ```
 
-Then select it for the next steps:
+Then select it for the next steps.
 
 - **camus-cli:** run `USE factory;`. In a later session, you can start the
   shell with `camus-cli factory`.
@@ -162,7 +162,7 @@ The database must exist before you select it.
 
 ## Create a table
 
-Create a table for robots:
+Create a table for robots.
 
 ```camussql
 CREATE TABLE robots (
@@ -172,8 +172,6 @@ CREATE TABLE robots (
   year INT64 DEFAULT (2024)
 );
 ```
-
-The table has four columns:
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -188,7 +186,7 @@ form.
 
 ## Inspect the schema
 
-Show the tables in the current database:
+Show the tables in the current database.
 
 ```camussql
 SHOW TABLES;
@@ -203,7 +201,7 @@ SHOW TABLES;
 1 rows in set (00:00:00.0526560)
 ```
 
-Show the columns of `robots`:
+Show the columns of `robots`.
 
 ```camussql
 SHOW COLUMNS FROM robots;
@@ -223,7 +221,7 @@ SHOW COLUMNS FROM robots;
 
 `DESCRIBE robots` returns the same result.
 
-Show the SQL definition of the table:
+Show the SQL definition of the table.
 
 ```camussql
 SHOW CREATE TABLE robots;
@@ -240,14 +238,14 @@ SHOW CREATE TABLE robots;
 
 ## Insert rows
 
-Insert one row:
+Insert one row.
 
 ```camussql
 INSERT INTO robots (id, name, kind, year)
 VALUES (GEN_ID(), 'R2-D2', 'utility', 1977);
 ```
 
-Insert several rows with one statement:
+Insert several rows with one statement.
 
 ```camussql
 INSERT INTO robots (id, name, kind, year)
@@ -256,7 +254,7 @@ VALUES
   (GEN_ID(), 'T-800', 'android', 1984);
 ```
 
-Use `DEFAULT` for the default value of a column:
+Use `DEFAULT` for the default value of a column.
 
 ```camussql
 INSERT INTO robots (id, name, kind, year)
@@ -265,7 +263,7 @@ VALUES (GEN_ID(), 'K-2SO', 'security', DEFAULT);
 
 ## Query rows
 
-Select the rows in the table:
+Select the rows in the table.
 
 ```camussql
 SELECT id, name, kind, year FROM robots ORDER BY year ASC;
@@ -283,7 +281,7 @@ SELECT id, name, kind, year FROM robots ORDER BY year ASC;
 4 rows in set (00:00:00.0232238)
 ```
 
-Filter the result with a `WHERE` clause:
+Filter the result with a `WHERE` clause.
 
 ```camussql
 SELECT name, year FROM robots WHERE year >= 1980;
@@ -299,7 +297,7 @@ SELECT name, year FROM robots WHERE year >= 1980;
 2 rows in set (00:00:00.0298712)
 ```
 
-`LIKE` and `ILIKE` match a pattern. `ILIKE` ignores case:
+`LIKE` and `ILIKE` match a pattern. `ILIKE` ignores case.
 
 ```camussql
 SELECT id, name FROM robots WHERE name ILIKE 'r%';
@@ -314,7 +312,7 @@ SELECT id, name FROM robots WHERE name ILIKE 'r%';
 1 rows in set (00:00:00.0254039)
 ```
 
-Aggregate the rows. An alias such as `AS robots` names the result column:
+Aggregate the rows. An alias such as `AS robots` names the result column.
 
 ```camussql
 SELECT COUNT(*) AS robots FROM robots;
@@ -351,7 +349,7 @@ table.
 CREATE INDEX robots_kind_idx ON robots (kind);
 ```
 
-Inspect the indexes:
+Inspect the indexes.
 
 ```camussql
 SHOW INDEXES FROM robots;
@@ -371,7 +369,7 @@ SHOW INDEXES FROM robots;
 
 ## Rename schema objects
 
-You can rename tables and columns. A rename doesn't rewrite the rows:
+You can rename tables and columns. A rename doesn't rewrite the rows.
 
 ```camussql
 ALTER TABLE robots RENAME COLUMN kind TO category;
@@ -389,7 +387,7 @@ SET year = 1982
 WHERE name = 'T-800';
 ```
 
-Confirm the change:
+Confirm the change.
 
 ```camussql
 SELECT name, year
@@ -418,8 +416,6 @@ WHERE name = 'K-2SO';
 
 ## Next steps
 
-To learn more SQL, read the following pages:
-
 - [SQL overview](/docs/sql)
 - [Data types](/docs/data-types)
 - [Tables and columns](/docs/sql-schema)
@@ -428,7 +424,7 @@ To learn more SQL, read the following pages:
 
 ## Connect an application
 
-To connect an application, use a driver:
+Drivers connect an application to CamusDB.
 
 - [.NET driver](/docs/dotnet-driver)
 - [TypeScript connector](/docs/typescript-connector)
@@ -442,3 +438,9 @@ for retryable conflicts.
 The [advanced samples](/docs/advanced-samples) are complete applications, such
 as a bank and an online store. They show patterns such as retries and
 idempotency.
+
+## Read the CamusDB book
+
+[CamusDB: From PostgreSQL and MySQL to Distributed SQL](/docs/book) builds on
+this tutorial with examples of migration rehearsals and transaction retries.
+Read it online or download it in English or Spanish.

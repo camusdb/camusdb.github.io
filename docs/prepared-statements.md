@@ -99,9 +99,9 @@ SELECT id FROM orders WHERE created_at >= @since OR updated_at >= @since
 ```
 
 The .NET and TypeScript drivers accept a name with or without the leading `@`.
-A named argument that matches no parameter is an error. A parameter that
-gets no argument is also an error, and it doesn't become `NULL`. This means that a
-spelling mistake can't give a wrong result.
+A parameter that gets no argument is an error, and it doesn't become `NULL`. An
+argument that matches no parameter is ignored. If you misspell an argument
+name, its parameter gets no argument, and the statement returns an error.
 
 ## Limits
 

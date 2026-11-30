@@ -247,7 +247,8 @@ can load an extension built against the same contract version or an older one.
 A DLL built against a newer contract returns `CADB0803`, and the server doesn't
 start. While CamusDB is in the `0.x` series, a newer minor version counts as
 newer. You should pin a minor version that isn't newer than your servers. For
-example, `0.17.*` works with 0.17 and 0.18 servers.
+example, `0.17.*` works with 0.17, 0.18, and 0.19 servers. Version 0.17.2 is
+the newest version of the package on NuGet.
 
 The server supplies the contract DLL at runtime. You don't need to deploy it
 with the extension.
@@ -722,6 +723,11 @@ user who created it. The writer doesn't need the owner's grants. For example,
 a writer with `INSERT` on `posts` only can fire an audit trigger that writes to
 `post_audit`. The owner needs `INSERT` on `post_audit`. Changes to `NEW` in a
 `BEFORE` trigger are part of the writer's own write.
+
+In the SQL of an inline trigger, `current_user()` returns the owner. To record
+the writer in an audit row, the writer's statement can set a column to
+`current_user()`, and the trigger can copy it from `NEW`. The SQL of a DLL
+trigger executes as the writer.
 
 If the owner is dropped, each inline trigger of that owner returns `CADB0846`
 when it fires. A new user with the same name doesn't become the owner. To fix

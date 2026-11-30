@@ -252,7 +252,7 @@ again and compare the range count with `descriptorsBefore` before you retry.
 
 | Counter | Meaning |
 | --- | --- |
-| `kahuna.range.splits` | Committed splits. |
+| `kahuna.range.splits` | Committed automatic splits. A manual split isn't counted. |
 | `kahuna.range.split.indivisible_refusals` | One hot key had the load, and a split couldn't help. |
 | `kahuna.range.split.no_relief_skips` | No peer was available for the child range. |
 | `kahuna.range.split.settle_skips` | A new child range is in its settle window. |
@@ -269,7 +269,8 @@ error.
 - `CADB0504` means that the routing changed, or that the range was quiesced,
   before the write was applied.
 - `CADB0502` means that the transaction conflicted with a lock. This includes
-  the exclusive lock of a range move.
+  the exclusive lock of a range move. A transaction whose own lock moved to
+  another partition also gets it at `COMMIT`, with the reason `LostLock`.
 
 Autocommit statements are retried a limited number of times. An explicit
 transaction with more than one statement must start again from `BEGIN`. For

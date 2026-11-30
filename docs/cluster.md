@@ -431,7 +431,7 @@ The response has the following fields:
 
 | Field | Meaning |
 | --- | --- |
-| `ready`, `initialized` | Whether the node can serve requests. |
+| `ready`, `initialized` | `initialized` is `true` when the node finished cluster initialization. `ready` is `true` when the node is initialized, is a member of the cluster that isn't leaving it, and its storage reports no fault. It doesn't show whether the partitions of the node have a majority. A node that can't reach most of the cluster can answer `ready: true`, and its writes then wait or fail. |
 | `commitStalled` | `true` when a partition on this node has a replica that can't catch up, through backfill or a snapshot. Use it for alerts. |
 | `stalledPartitions` | The partitions with such a replica. |
 | `storageFault` | The fault message of the storage engine. |
@@ -462,11 +462,14 @@ info: CamusDB.App.Services.LeadershipHandoffService[0] Closed 8 peer connections
 The handoff has a time limit of 8 seconds. A partition that isn't handed off in
 time elects a new leader, as does the system partition. Then the node waits up
 to 10 seconds for its client connections to close, and it closes the peer
-connections. The full stop has a limit of 15 seconds.
+connections. These steps have a limit of 15 seconds. Then the node closes its
+databases.
 
-Give the process time to stop normally. Note that a forced stop, such as
-`kill -9`, skips the handoff. The partitions then elect new leaders, and the
-node uses crash recovery at the next start.
+Give the process time to stop normally. However, the last node that you stop in
+a cluster can't reach a majority for its partitions. It can wait for minutes
+after it logs `Graceful shutdown started`. If it doesn't stop, use `kill -9`.
+Note that a forced stop, such as `kill -9`, skips the handoff. The partitions
+then elect new leaders, and the node uses crash recovery at the next start.
 
 ## Transfer partition leadership
 

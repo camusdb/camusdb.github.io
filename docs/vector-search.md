@@ -220,8 +220,9 @@ physical  table-scan  table=v
 
 With no `LIMIT`, the plan shows a `sort` node, which ranks all matching rows. A
 `sort` node stores its full input and can spill to disk. A `topk` node stores at
-most `k` rows and doesn't spill. An exact nearest-neighbor query with a `LIMIT`
-therefore uses a fixed amount of memory for any table size.
+most `k` rows. An exact nearest-neighbor query with a `LIMIT` therefore uses a
+fixed amount of memory for any table size. If spill to disk is on and the `k`
+rows pass the spill byte threshold, the `topk` node changes to an external sort.
 
 ```mermaid
 flowchart LR

@@ -131,8 +131,10 @@ A serializable read-write transaction can be open for at most
 a transaction from holding read locks and write intents for a long time.
 
 After the limit, `COMMIT` returns `CADB0505 TransactionLifetimeExceeded`. A
-statement that reads a range of rows returns the same error. However, a write to
-one row can succeed until the commit.
+statement that reads rows that the transaction hasn't read or changed yet
+returns the same error. This includes an `UPDATE` or a `DELETE`, which reads its
+rows first. An `INSERT`, or an `UPDATE` of a row that the transaction already
+read or changed, can succeed, but the `COMMIT` fails.
 
 `CADB0505` is retryable. Roll back the transaction, then run it again from
 `BEGIN`.

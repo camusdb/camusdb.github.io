@@ -9,7 +9,8 @@ The `camusdb` package connects a Node.js application, such as a web server or a
 background worker, to CamusDB. You don't write HTTP or gRPC calls by hand. You
 pass typed parameters, and `transaction()` retries serializable conflicts for
 you. In a cluster, learned routing can send a statement directly to the node
-that leads its data. The package works from TypeScript and JavaScript.
+that leads its data. The package works from TypeScript and JavaScript. This
+page describes version 0.16.0.
 
 For an interactive SQL session, use [camus-cli](/docs/camus-cli). For a script
 or an automation job, use this driver. For custom clients and diagnostics, see
@@ -350,7 +351,8 @@ for await (const robot of stream) {
 Use `transaction()` for the common case. It commits when the function returns,
 and it rolls back when the function throws. A serializable conflict executes the
 function again in a new transaction. This means that the function must be safe
-to execute more than once.
+to execute more than once. `transaction()` returns the value that the function
+returns.
 
 ```ts
 await client.transaction(async (txn) => {

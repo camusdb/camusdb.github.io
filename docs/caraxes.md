@@ -755,7 +755,8 @@ GitHub Actions starts these workflows on a schedule.
   on a one-node cluster.
 - [Weekly Elle volume](https://github.com/camusdb/camusdb-caraxes/actions/workflows/weekly-elle-volume.yml):
   each Sunday, one of six `matrix-elle-volume-*` files, chosen by ISO week. Each
-  cell executes up to one million committed transactions, with a 4-hour limit.
+  file has 12 cells. A cell stops at one million committed transactions, and it
+  fails if it doesn't reach one million within 4 hours.
 
 Not covered yet: block-device faults through device-mapper. They need root
 access on the host.

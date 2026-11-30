@@ -384,16 +384,21 @@ WHERE id = STR_ID('507f1f77bcf86cd799439011');
 | `OID` | A quoted 24-character ObjectId string | `"507f1f77bcf86cd799439011"` |
 | `UUID` | A quoted UUID string, with hyphens or as 32 hexadecimal digits | `"550e8400-e29b-41d4-a716-446655440000"` |
 | `DATE` | A quoted string in the form `yyyy-MM-dd` | `"2026-03-15"` |
-| `DATETIME` | A quoted ISO-8601 UTC string | `"2026-03-15T12:00:00Z"` |
+| `DATETIME` | A quoted ISO-8601 string, with `Z` or an offset | `"2026-03-15T12:00:00Z"` |
 | `BYTES` | Hexadecimal bytes in the form `X'...'` | `X'DEADBEEF'` |
 | `ARRAY(T)` | `ARRAY[...]` | `ARRAY[1, 2, 3]` |
 
 Numeric literals use invariant formatting. This means that the decimal
 separator is always `.`, whatever the server's locale.
 
-CamusDB parses date and datetime text as UTC, and returns UUID text in
-canonical form: lowercase, with hyphens. Invalid input, such as a malformed
-date or UUID, returns `CADB0400` (`InvalidInput`).
+Datetime text with an offset, such as `2026-03-15T07:00:00-05:00`, is
+converted to UTC. Text such as `2026-03-15T12:00:00`, with only a date and a
+time, is read as UTC. Note that an hour-only
+offset such as `+00`, which pg_dump writes, returns an error. Write `+00:00` or
+`Z`. For the other forms, see
+[Conversion functions](/docs/functions-conversion#the-functions). UUID text is
+returned in canonical form: lowercase, with hyphens. Invalid input, such as a
+malformed date or UUID, returns `CADB0400` (`InvalidInput`).
 
 #### Typed date/time literals
 
@@ -678,6 +683,24 @@ you cast it.
 Stored `CHECK` expressions use the current rounding for later writes. A
 materialized view has its old values until the next refresh. During a rolling
 upgrade, keep the nodes on the same version when results must agree.
+
+### Conversions on write
+
+When `INSERT` or `UPDATE` writes a value to a column, the conversions in this
+table happen automatically.
+
+| Column type | Values that convert |
+| --- | --- |
+| `FLOAT64`, `FLOAT32` | An integer, a `NUMERIC` value, or a number in a string, such as `'2.5'` or `'NaN'`. A `FLOAT64` value converts to `FLOAT32`. |
+| `NUMERIC` | An integer, a float, or a decimal number in a string, such as `'19.99'`. |
+| `DATE`, `DATETIME`, `UUID`, `OID` | A string in the [literal form](#sql-literal-formats) of the type. A `DATE` value converts to `DATETIME`. |
+| `BYTES` | A hexadecimal string with a `0x` or `\x` prefix. |
+| `JSONB` | JSON text. |
+
+Other pairs return `CADB0401`. For example, `'30'` in an `INT64` column and
+`'true'` in a `BOOL` column return an error. Write `CAST('30' AS INT64)` for
+these columns. Expressions don't convert strings: `SELECT '5' + 1` returns
+`CADB0400`.
 
 ## Comparing different types
 

@@ -236,6 +236,12 @@ changes.
 
 ## The cost-based optimizer is opt-in
 
+:::note Update, November 2026
+Since August 2026, both settings are `true` by default. You don't need to
+enable the cost-based optimizer. For the current behavior, see
+[Query planning](/docs/query-planning).
+:::
+
 The cost-based optimizer is behind two configuration flags.
 
 ```yaml

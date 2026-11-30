@@ -211,8 +211,9 @@ minutes by default. Other transactions that need those rows wait or fail.
   round trips.
 - Let the driver send an explicit transaction to the node that started it.
   Custom protocol clients must do this themselves.
-- For functions with short timeouts, lower `transaction_idle_timeout_ms`. A
-  change needs a restart, and all nodes must have the same value.
+- For functions with short timeouts, lower `transaction_idle_timeout_ms` with
+  [`SET CLUSTER SETTING`](/docs/runtime-cluster-settings). The new value
+  applies to all nodes without a restart.
 
 ### Limit concurrent work
 

@@ -48,7 +48,10 @@ camus-cli -c "Endpoint=https://db.example.com:5095;Database=northwind"
 camus-cli -c "Endpoint=http://node1:5096,http://node2:5096;Protocol=grpc"
 ```
 
-- `Endpoint` is required. It can be a comma-separated list of nodes.
+- `Endpoint` is required. It can be a comma-separated list of nodes. Note that
+  the shell doesn't fail over. It checks the first node at startup and sends
+  statements to the nodes in turn. If one of the nodes is stopped, the startup
+  or a statement sent to that node fails.
 - Without `Protocol`, the shell tries gRPC, then REST, on the same endpoint.
   `Protocol=grpc` or `Protocol=rest` uses one transport only.
 - `-c` takes the connection string keys of the [.NET driver](/docs/dotnet-driver).
@@ -419,8 +422,10 @@ camus-cli demo -e "insert into users (id, name) values (1, 'Ada'); select * from
 camus-cli demo -e "select * from users\G" > users.txt
 ```
 
-The output matches the prompt, without the banner. A failed statement makes
-the process exit with status `1`.
+The output matches the prompt, except for the connection banner. Standard
+output starts with the version line, such as `CamusDB SQL Shell 0.19.1`. For
+output that contains only rows, use [JSON or YAML](#json-and-yaml-output). A failed
+statement makes the process exit with status `1`.
 
 ### Run a .sql file with -f
 
@@ -451,11 +456,18 @@ Statements split at semicolons outside:
 
 - Single-quoted and double-quoted strings, and backtick identifiers.
 - Dollar-quoted bodies (`$$ … $$`, `$tag$ … $tag$`).
-- `--` and `#` line comments, and `/* */` block comments.
+- `--` line comments and `/* */` block comments.
+- `#` line comments before the first token of a statement.
 
-The [JSONB operators](/docs/json) `#>`, `#>>`, and `#-` aren't read as
-comments. The shell reads doubled quotes (`'it''s'`) and backslash escapes. It
-removes the comments before it sends a statement.
+After the first token, `#` is an operator: XOR, or the start of the
+[JSONB operators](/docs/json) `#>`, `#>>`, and `#-`. The shell sends it to the
+server. For example, `SELECT 1 # note` returns `CADB0406`. Use `--` for a
+comment at the end of a line. The shell reads doubled quotes (`'it''s'`) and
+backslash escapes. It removes the comments before it sends a statement.
+
+In a script, end a shell command such as `\plan table` with `;`. If the `;` is
+missing, the shell reads the next statement as part of the command and doesn't
+execute it.
 
 ### JSON and YAML output
 

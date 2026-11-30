@@ -12,7 +12,7 @@ When you finish, you keep the branch or drop it.
 
 In PostgreSQL, the closest tool is `CREATE DATABASE ... TEMPLATE`, which copies
 all the files of the template. A CamusDB branch copies no rows when you create
-it:
+it.
 
 ```camussql
 CREATE DATABASE bug_repro BRANCH FROM prod;
@@ -27,8 +27,6 @@ Branches are copy-on-write: reads of inherited rows come from the source
 snapshot, and writes and schema changes go into a private overlay of the
 branch.
 
-You can use branches in the following ways:
-
 - A database for each feature, for development and CI.
 - A test of a schema migration on production-like data.
 - A reproduction of a production bug, with no writes to production.
@@ -39,7 +37,7 @@ You can use branches in the following ways:
 
 ## Create a branch
 
-Create the source database first:
+Create the source database first.
 
 ```camussql
 CREATE DATABASE prod;
@@ -52,14 +50,14 @@ CREATE TABLE orders (
 );
 ```
 
-Then create a branch from it:
+Then create a branch from it.
 
 ```camussql
 CREATE DATABASE feature_checkout BRANCH FROM prod;
 USE feature_checkout;
 ```
 
-For a setup script that must be safe to repeat, use `IF NOT EXISTS`:
+For a setup script that must be safe to repeat, use `IF NOT EXISTS`.
 
 ```camussql
 CREATE DATABASE IF NOT EXISTS feature_checkout BRANCH FROM prod;
@@ -70,13 +68,13 @@ exist, and it can't have a schema change in progress.
 
 ## What a branch sees
 
-A branch reads through a chain:
+A branch reads through a chain.
 
 1. Its private overlay.
 2. The source database, as of the fork timestamp.
 3. The deeper ancestors, if the source is also a branch.
 
-The nearest data wins:
+The nearest data wins.
 
 - After you change a row in the branch, reads see the version of the branch.
 - A delete in the branch hides the inherited row.
@@ -145,7 +143,7 @@ The row is `refunded` in `bug_repro` and `paid` in `prod`.
 
 The branch doesn't see the changes that the parent makes after the fork. The
 parent and the other branches don't see the changes of the branch. Both sides
-share the rows written before the fork, and none of them is copied:
+share the rows written before the fork, and none of them is copied.
 
 ```mermaid
 flowchart TD
@@ -159,10 +157,11 @@ flowchart TD
 
 A new branch gets a copy of the schema metadata of the source at the fork.
 After that, DDL on the parent and DDL on the branch don't affect each other.
-`DROP TABLE` and `DROP INDEX` in a branch remove the metadata and the overlay
-data of the branch. They don't delete inherited rows.
+`DROP TABLE` and `DROP INDEX` remove the object from the branch schema. The
+branch's private data for that object is purged in the background. Inherited
+rows in the source are unaffected.
 
-This means that you can try a migration on a realistic starting point:
+This means that you can try a migration on a realistic starting point.
 
 ```camussql
 CREATE DATABASE migration_test BRANCH FROM prod;
@@ -181,7 +180,7 @@ were published at the fork timestamp.
 ## Constraints and writes
 
 A write in a branch affects that branch only. However, constraints apply to the
-branch and its inherited rows together, as if the branch were a full copy:
+branch and its inherited rows together, as if the branch were a full copy.
 
 - A primary key or unique value that an inherited row has returns `CADB0300` on
   an insert in the branch. Delete the inherited row first.
@@ -199,7 +198,7 @@ A transaction applies to one database. It can change `prod` or
 ## Large values in a branch
 
 A row can point to a large value that is stored outside the row. In a branch,
-the value follows the copy-on-write rule of the row:
+the value follows the copy-on-write rule of the row.
 
 - An inherited row reads its large values from the parent, at the fork
   timestamp.
@@ -217,7 +216,7 @@ timestamp. See [Large values](/docs/storage-layout).
 
 The rows of a table in a branch are the branch overlay merged with the rows of
 its ancestors. This means that a [`TRUNCATE`](/docs/truncate-table) in a branch
-applies to the merged view:
+applies to the merged view.
 
 | Action | Effect |
 | --- | --- |
@@ -231,14 +230,14 @@ contents, which you can recover.
 
 ## Drop a branch
 
-Drop a branch like a database:
+Drop a branch like a database.
 
 ```camussql
 DROP DATABASE feature_checkout;
 ```
 
 You can't drop a database that has a live branch. It returns `CADB0508`. Drop
-the branches first, from the leaves to the root:
+the branches first, from the leaves to the root.
 
 ```camussql
 DROP DATABASE feature_checkout_repro;
@@ -257,7 +256,7 @@ See [Recover dropped objects](/docs/recover-dropped-objects).
 ## Inspect branches {#inspect-the-branches}
 
 `SHOW BRANCHES` and `SHOW ANCESTORS` show the branch relationships. They are
-server-level statements, and they don't need a current database:
+server-level statements, and they don't need a current database.
 
 ```camussql
 SHOW BRANCHES FROM prod;
@@ -285,8 +284,6 @@ immediate parent to the root. A root database returns no rows.
 | `id` | The stable internal id of the ancestor. |
 | `depth` | The distance from the queried database. |
 | `fork_timestamp` | The HLC timestamp of the fork below this ancestor. |
-
-For example:
 
 ```camussql
 CREATE DATABASE prod;
@@ -327,13 +324,13 @@ a parent, and to see the snapshot that a branch depends on.
 ## How it works
 
 Each database has a stable internal id. A branch also records the id of its
-source and the HLC timestamp of its fork. When you create a branch, CamusDB:
+source and the HLC timestamp of its fork.
 
-1. Creates a new database id for the branch.
-2. Records the ancestors of the branch.
-3. Pins the source snapshot, so that inherited reads stay valid.
-4. Copies the schema metadata as of the fork timestamp.
-5. Publishes the branch as an ordinary database name.
+1. Assign a new database id to the branch.
+2. Record the ancestors of the branch.
+3. Pin the source snapshot to preserve inherited reads.
+4. Copy the schema metadata as of the fork timestamp.
+5. Publish the branch as an ordinary database name.
 
 No rows or index entries are copied. Reads merge the branch overlay with the
 snapshots of its ancestors. Writes, deletes, and new schema objects go into the
@@ -367,7 +364,7 @@ a retryable error.
 With many branches, you should watch the snapshot floor metrics of
 [Kahuna](/docs/concepts#kahuna), the storage layer, in
 [`SHOW ENGINE STATS`](/docs/engine-stats). The snapshot floor is the oldest
-point in history that a hold pins:
+point in history that a hold pins.
 
 | Metric | Meaning |
 | --- | --- |
@@ -390,9 +387,27 @@ A temporary failure to read the registry is retried three times, and then it
 returns the retryable `CADB0504`. An incomplete purge keeps its recovery
 markers, and the node continues the purge at startup.
 
+## Privileges in a branch
+
+With [authentication](/docs/sql-authentication) on, a new branch starts with no
+database or table grants. Grants are bound to the database id, and a branch gets
+a new id. Global grants (`*.*`) and superusers apply to the branch as usual. For
+example, these statements create a branch and give one user access to it.
+
+```camussql
+CREATE DATABASE feature_checkout BRANCH FROM prod;
+GRANT ALL PRIVILEGES ON feature_checkout.* TO dev_user;
+```
+
+The branch copies the inline triggers of the source with their owners, and
+the SQL of an inline trigger executes with the privileges of its owner. Until the
+owner also has a grant on the branch, a write that fires the trigger returns
+`CADB0010` for the branch. For more information, see
+[Trigger recompilation and ownership](/docs/csharp-extensions#trigger-recompilation-and-ownership).
+
 ## Current limits
 
-Database branches don't support these features yet:
+These operations are unavailable on branches.
 
 - A merge into the parent.
 - Transactions across two branches.
@@ -404,7 +419,7 @@ Database branches don't support these features yet:
 
 | Code | Name | Typical cause |
 | --- | --- | --- |
-| `CADB0010` | `DatabaseDoesntExist` | The source database doesn't exist, or it was dropped while the branch was created. |
+| `CADB0010` | `DatabaseDoesntExist` | The source database doesn't exist, or it was dropped while the branch was created. With authentication, the caller or the owner of a fired inline trigger doesn't have a grant on the branch. |
 | `CADB0012` | `DatabaseAlreadyExists` | The name of the branch exists, and the statement doesn't have `IF NOT EXISTS`. |
 | `CADB0400` | `InvalidInput` | The source has a schema change in progress, the snapshot hold can't be taken, or another precondition fails. |
 | `CADB0508` | `DatabaseHasLiveDescendants` | A `DROP DATABASE` of a database that has a live branch. |

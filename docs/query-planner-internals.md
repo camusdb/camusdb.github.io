@@ -772,7 +772,7 @@ this path. See [Distributed queries](/docs/distributed-queries) and
 
 | Boundary | Effect |
 | --- | --- |
-| Connected left-deep search, at most 12 sources | Wider queries, and queries that need a cross product, use the heuristic. There is no bushy search. |
+| Connected left-deep search, at most 30 sources | Wider queries, and queries that need a cross product, use the heuristic. There is no bushy search. |
 | No alternatives for order or distribution in each subset | A more expensive intermediate plan that could avoid a later sort or exchange isn't kept. |
 | Merge join is outside the search cost comparison | The builder can choose a merge join after the order is selected. |
 | Index-lookup cost from estimates | The probe count and the matches for each probe come from distinct counts that assume an even spread. Skew can change the actual fan-out. |

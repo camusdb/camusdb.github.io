@@ -111,11 +111,11 @@ ROLLBACK;
 
 Commit or roll back the transaction first, then run `TRUNCATE`.
 
-:::caution camus-cli 0.18.4
-`camus-cli` sends `TRUNCATE` outside an open transaction. The table is emptied
-at once, and a later `ROLLBACK` doesn't restore the rows. Run `TRUNCATE` only
-outside a transaction. If you truncated by mistake, recover the rows with
-[`RELINK`](#recovery-of-the-previous-contents).
+:::caution camus-cli 0.18.4 and earlier
+These versions of `camus-cli` send `TRUNCATE` outside an open transaction. The
+table is emptied at once, and a later `ROLLBACK` doesn't restore the rows.
+camus-cli 0.19.0 and later return `CADB0538`. If you truncated by mistake,
+recover the rows with [`RELINK`](#recovery-of-the-previous-contents).
 :::
 
 The truncate takes effect on all nodes when the schema change commits. If a

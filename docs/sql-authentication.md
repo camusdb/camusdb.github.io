@@ -37,7 +37,7 @@ With authentication enabled, CamusDB fails closed:
 - Each request must include a valid bearer token.
 - CamusDB checks each statement against the privileges that its tables and
   databases require.
-- A request with a credential over a plaintext connection returns an error.
+- A plaintext request from another host returns an error.
   For the exceptions, see [TLS](#tls).
 
 CamusDB stores a password only as a salted PBKDF2-HMAC-SHA256 verifier. Regular
@@ -75,6 +75,12 @@ At startup, these rules apply:
 2. If the auth catalog is empty and the bootstrap values are missing, the
    startup fails.
 3. When at least one user exists, CamusDB ignores the bootstrap values.
+
+Don't create users while authentication is off. A user created then counts as
+an existing user. At the first start with authentication, the bootstrap is
+skipped. None of the users is a superuser, and no warning is logged. To recover,
+restart with authentication off and drop those users. Then start again with the
+bootstrap values. Create the other users as the bootstrap superuser.
 
 The startup also fails when `CAMUSDB_AUTH_TOKEN_KEY`, or a configured
 `CAMUSDB_NODE_SECRET`, is shorter than 32 bytes. On a single node, the node secret is
@@ -203,9 +209,9 @@ See [gRPC API](/docs/grpc-api) for the service reference.
 
 ## TLS
 
-With auth enabled, a request that has a credential over a plaintext connection
-returns an error by default. Requests from loopback are allowed, and
-you don't need a certificate for development on one host.
+With auth enabled, a plaintext request from another host returns `CADB0519`
+(HTTP 400) by default, also when it doesn't carry a credential. Requests from loopback are
+allowed, and you don't need a certificate for development on one host.
 
 Use HTTPS in production, or terminate TLS in front of the HTTP API. Use TLS for
 gRPC too.
@@ -227,6 +233,34 @@ camusdb --require-tls-when-auth-enabled false
 
 This setting isn't a secret, and it belongs in the regular configuration. Don't
 turn it off for a node that clients can reach directly.
+
+### TLS between nodes
+
+In a cluster with authentication, the nodes also authenticate each other.
+Replication traffic between nodes doesn't carry a user token. Each node proves
+its identity with a client certificate on the Raft port (mutual TLS). The
+following keys in `config.yml` turn it on. Set them on all nodes, and restart
+the nodes.
+
+```yaml
+mode: cluster
+raft_certificate: /etc/camusdb/tls/node.pfx
+raft_mutual_tls_enabled: true
+raft_peer_ca: /etc/camusdb/tls/ca.crt
+```
+
+`raft_certificate` is a PFX file, and it must not be password-protected. The
+Raft port serves it, and the node presents it to its peers. It must allow client
+authentication, which means the `clientAuth` extended key usage or no extended
+key usage. `raft_peer_ca` is a PEM file with the CA that peer certificates must
+chain to. Any certificate that this CA signed is accepted as a peer. This means
+that you should use a CA that signs the certificates of this cluster's nodes
+only. Revocation isn't checked.
+
+A node with authentication on and at least one entry in `peers` doesn't start
+when `raft_mutual_tls_enabled` is off. A single-node cluster doesn't need it.
+Also set the same `CAMUSDB_NODE_SECRET` on all nodes. For the keys, see the
+[settings reference](/docs/settings-reference).
 
 ## Manage users
 
@@ -350,7 +384,11 @@ A grant has one of three scopes, from the broadest to the narrowest:
 | Table | `app.orders` | One table. |
 
 Grants add together. A grant of a privilege that the user already has has no
-effect. `REVOKE` removes a privilege from the matching scope.
+effect. `REVOKE` removes a privilege from the matching scope only. A grant at
+another scope doesn't change, and a `REVOKE` that doesn't remove a privilege
+returns success. For example, after `GRANT SELECT ON app.* TO reader`,
+`REVOKE SELECT ON app.orders FROM reader` succeeds. Then `reader` can read
+`app.orders` as before. Check the result with `SHOW GRANTS FOR`.
 
 A grant applies to the immutable identity of a database or table. After a
 rename, the grant applies as before. A table that you drop and create again doesn't
@@ -510,12 +548,12 @@ These defaults are process-level security settings:
 | Expired session retention | `expired_session_retention_ms` | 300000 ms (5 minutes) | How long the server retains an expired session record, so that a live gRPC batch stream can tell regular token expiry from revocation. |
 | Password hash iterations | `password_hash_iterations` | 600,000 | The PBKDF2-HMAC-SHA256 work factor, stored with each credential. |
 | Login KDF concurrency | `login_kdf_max_concurrency` | 8 | The maximum number of concurrent password checks on one node. |
-| Login attempts per minute | `login_max_attempts_per_minute` | 20 | The login rate limit for one account from one source address. |
-| Login attempts per source per minute | `login_max_attempts_per_source_per_minute` | 200 | The login rate limit for all accounts from one source address. |
+| Login attempts per minute | `login_max_attempts_per_minute` | 20 | The login rate limit for one account from one source address. Successful logins count too. |
+| Login attempts per source per minute | `login_max_attempts_per_source_per_minute` | 200 | The login rate limit for all accounts from one source address. Successful logins count too. |
 | Login rate limiter entries | `login_rate_limit_max_entries` | 100,000 | The maximum number of keys that each login rate-limit counter tracks. |
 | Session reaper interval | `session_reaper_interval_ms` | 300000 ms (5 minutes) | How often expired dashboard and bearer-token sessions are deleted. `0` or less turns the sweep off. |
 | Principal cache max entries | `authentication_cache_max_entries` | 10,000 | The maximum size of the cache of authenticated principals on one node. |
-| TLS requirement | `require_tls_when_auth_enabled` | `true` | Reject a plaintext request with a credential, except from loopback. The command-line form is `--require-tls-when-auth-enabled true\|false`. |
+| TLS requirement | `require_tls_when_auth_enabled` | `true` | Reject each plaintext request from another host. Requests from loopback are allowed. The command-line form is `--require-tls-when-auth-enabled true\|false`. |
 
 All these settings need a restart, except `require_tls_when_auth_enabled`.
 
@@ -523,15 +561,15 @@ All these settings need a restart, except `require_tls_when_auth_enabled`.
 
 An authentication error doesn't show which credential was wrong.
 
-| Code | Meaning |
-| --- | --- |
-| `CADB0512 UserAlreadyExists` | `CREATE USER` targets an existing user, and the statement has no `IF NOT EXISTS`. |
-| `CADB0513 UserDoesNotExist` | `ALTER USER`, `DROP USER`, `GRANT`, or `REVOKE` targets an unknown user. |
-| `CADB0514 UnsupportedAuthPlugin` | `IDENTIFIED WITH` names an auth plugin that CamusDB doesn't support. |
-| `CADB0515 InvalidPrivilege` | `GRANT` or `REVOKE` uses an unknown or invalid privilege. |
-| `CADB0516 AuthenticationFailed` | The credentials are missing, invalid, expired, or revoked, or the user name or password is wrong. |
-| `CADB0517 InsufficientPrivilege` | The authenticated caller doesn't have the privilege that the statement needs. |
-| `CADB0518 TooManyAuthAttempts` | The caller passed the login rate limit, or the limit on concurrent password checks. |
-| `CADB0519 InsecureTransport` | A request with a credential arrived over plaintext while TLS is required. |
+| Code | HTTP status | Meaning |
+| --- | --- | --- |
+| `CADB0512 UserAlreadyExists` | 409 | `CREATE USER` targets an existing user, and the statement has no `IF NOT EXISTS`. |
+| `CADB0513 UserDoesNotExist` | 404 | `ALTER USER`, `DROP USER`, `GRANT`, or `REVOKE` targets an unknown user. |
+| `CADB0514 UnsupportedAuthPlugin` | 400 | `IDENTIFIED WITH` names an auth plugin that CamusDB doesn't support. |
+| `CADB0515 InvalidPrivilege` | 400 | `GRANT` or `REVOKE` uses an unknown or invalid privilege. |
+| `CADB0516 AuthenticationFailed` | 401 | The credentials are missing, invalid, expired, or revoked, or the user name or password is wrong. |
+| `CADB0517 InsufficientPrivilege` | 403 | The authenticated caller doesn't have the privilege that the statement needs. |
+| `CADB0518 TooManyAuthAttempts` | 429 | The caller passed the login rate limit, or the limit on concurrent password checks. |
+| `CADB0519 InsecureTransport` | 400 | A plaintext request arrived from another host while TLS is required. An anonymous request gets it too. |
 
-See [Error codes](/docs/error-codes) for the HTTP status codes.
+For the other codes, see [Error codes](/docs/error-codes).

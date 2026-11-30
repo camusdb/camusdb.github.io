@@ -10,7 +10,7 @@ active now. It also shows the open transactions. It can cancel a running read
 query, and roll back an open transaction that blocks other work.
 
 These statements are server-level. They don't need a selected database, and
-they don't open a transaction:
+they don't open a transaction.
 
 ```camussql
 SHOW QUERIES;
@@ -38,7 +38,7 @@ statements. The cluster forms ask each member and merge the rows.
 node, oldest first. The output includes the `SHOW QUERIES` statement.
 
 The result is wide. In camus-cli, end the statement with
-[`\G`](/docs/camus-cli#vertical-output) to print one column on each line:
+[`\G`](/docs/camus-cli#vertical-output) to print one column on each line.
 
 ```camussql
 SHOW QUERIES LIKE '%FROM orders%'\G
@@ -70,8 +70,6 @@ cancel_requested: False
 The pattern also matches the text of the `SHOW QUERIES` statement. This means
 that its row appears in the result.
 
-The following columns are the most useful:
-
 | Column | Meaning |
 | --- | --- |
 | `query_id` | The id for `CANCEL QUERY`. It is unique in the cluster. |
@@ -82,7 +80,7 @@ The following columns are the most useful:
 | `user_name` | The authenticated user, or `NULL` when authentication is off. |
 | `database_name` | The context database of the statement. |
 | `transaction_id` | The handle of the explicit transaction, if the statement is part of one. |
-| `isolation` | The isolation level of that transaction, or `NULL` for an autocommit statement. |
+| `isolation` | The isolation level of the transaction that executes the statement. An autocommit statement shows the level of the transaction that CamusDB makes for it. `NULL` for a server-level statement, such as `SHOW QUERIES`. |
 | `kind` | The statement kind, such as `select` or `create_table`. |
 | `phase` | `planning` before the first row is read, then `executing`. |
 | `started_at` | The UTC start time. |
@@ -116,8 +114,6 @@ SHOW CONNECTIONS;
 └─────────────────┴─────────────┴────────────────┴──────────┴────────┴───────────┴──────────────────────────┴──────────┴─────────┴──────────┴────────────────┴──────────────┴───────┘
 1 rows in set (00:00:00.0036435)
 ```
-
-The following columns are the most useful:
 
 | Column | Meaning |
 | --- | --- |
@@ -157,8 +153,6 @@ A cancel takes effect when the statement next checks for cancellation. If the
 server already wrote rows into the network buffer, a slow client can receive
 those rows before the error.
 
-The following errors are related to cancels:
-
 | Code | Meaning |
 | --- | --- |
 | `CADB0551` | No visible running query has that id. The query ended, or the id is wrong. A query of another user also gives this error. |
@@ -173,8 +167,6 @@ node, oldest first. An explicit transaction is one that a client began with
 `BEGIN` and didn't commit or roll back yet. A transaction that is idle between
 statements is listed too. The transaction that CamusDB makes for one autocommit
 statement isn't listed. `SHOW QUERIES` shows that statement.
-
-The following columns are the most useful:
 
 | Column | Meaning |
 | --- | --- |
@@ -200,7 +192,8 @@ The following columns are the most useful:
 ## Kill a transaction
 
 `KILL TRANSACTION '<transaction_id>'` rolls back one open transaction and
-releases its locks. A writer that waited for those locks can continue at once.
+releases its locks. When the kill succeeds, the transaction is gone from
+`SHOW TRANSACTIONS`.
 You can send the kill to any node. The id identifies the node that owns the
 transaction and its process. An id from before a restart can't end a
 transaction of the restarted node.
@@ -221,8 +214,6 @@ wait.
 If a `COMMIT` or `ROLLBACK` of the transaction already started, only one of the
 two wins. A kill that lost to a commit returns `CADB0501`, and the message says
 that the transaction committed.
-
-The following errors are related to kills:
 
 | Code | Meaning |
 | --- | --- |
@@ -266,7 +257,7 @@ If you don't kill it, the idle reaper rolls the transaction back after
 When authentication is off, all callers see all the rows, they can cancel any
 cancellable query, and they can kill any transaction.
 
-When authentication is on:
+With authentication enabled, visibility and control depend on the user’s role.
 
 - A superuser sees all the rows, can cancel any cancellable query, and can
   kill any transaction.
@@ -295,7 +286,7 @@ On a standalone node, the cluster forms return the same rows as the local forms.
 
 The following runtime settings control the feature. Their scope is the node,
 and you can change them with
-[`SET CLUSTER SETTING`](/docs/runtime-cluster-settings):
+[`SET CLUSTER SETTING`](/docs/runtime-cluster-settings).
 
 | Setting | Default | Purpose |
 | --- | --- | --- |

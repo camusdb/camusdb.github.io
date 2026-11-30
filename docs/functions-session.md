@@ -14,7 +14,7 @@ database. The functions don't take arguments.
 | Function | Returns | Description |
 | --- | --- | --- |
 | `current_database()` | `STRING` | The database of the statement. |
-| `current_user()` | `STRING` | The name of the authenticated user. It is `NULL` while authentication is off. |
+| `current_user()` | `STRING` | The name of the authenticated user. It is `NULL` while authentication is off. In the SQL of an [inline trigger](/docs/csharp-extensions#trigger-recompilation-and-ownership), it is the trigger owner. |
 | `current_role()` | `STRING` | The same value as `current_user()`. |
 | `is_superuser()` | `BOOL` | Whether the user of the session is a superuser. It is `NULL` while authentication is off. |
 

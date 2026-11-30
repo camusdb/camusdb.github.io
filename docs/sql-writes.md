@@ -685,8 +685,8 @@ A `DELETE` removes a target row once, also if it matches several source rows.
 ### Joined-write limits
 
 - `WHERE` is required. Use `WHERE TRUE` when all matching rows must change.
-- `LIMIT` isn't supported in these forms, or in an `UPDATE` whose target has an
-  alias. A regular `UPDATE` and `DELETE` support it.
+- `LIMIT` isn't supported in these forms, or in an `UPDATE` or `DELETE` whose
+  target has an alias. A regular `UPDATE` and `DELETE` support it.
 - `RETURNING` can contain only target columns and expressions on the target.
   Source columns and a bare `RETURNING *` return `CADB0400`. If a write has a
   target alias but no `FROM` or `USING`, it allows `RETURNING *`.

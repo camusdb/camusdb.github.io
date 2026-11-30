@@ -456,7 +456,11 @@ warning when a dumped table references a table that the table filters exclude.
 ## Lossy values
 
 Most stored values have an exact SQL literal. `camus-dump` prints a warning for
-each value that it can't restore exactly.
+each value that it can't restore exactly. However, over gRPC, a `camus-dump`
+built before a column type existed reads that column as `NULL` and prints no
+warning. For example, camus-dump 0.9.5 writes `JSONB` and `NUMERIC` values as
+`NULL`. Check the version with `camus-dump --version`, and update the tool when
+you update the server.
 
 A non-finite float is written as a cast, for example `CAST('NaN' AS float64)`
 or `CAST('-Infinity' AS float32)`. The dump then prints a note. An older

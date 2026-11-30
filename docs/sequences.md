@@ -188,6 +188,10 @@ SELECT setval('order_no', 5000, false);   -- next nextval returns 5000
 `setval` must be the full projection of a FROM-less `SELECT`, and a statement
 can have one `setval` call. Other forms return `CADB0547`.
 
+The value must be a constant expression or a parameter. A subquery, as in the
+PostgreSQL form `setval('s', (SELECT MAX(id) FROM t))`, returns an error. Read
+the highest value first, and then pass it to `setval`.
+
 If you move a counter down, the sequence can issue values that committed rows
 already have. If the sequence feeds a unique column, later inserts can then fail
 with a duplicate-key error. Check the table first, or move the sequence above

@@ -21,6 +21,7 @@ const sidebars = {
       items: [
         'why-camusdb',
         'intro',
+        'book',
         'concepts',
         {
           type: 'link',

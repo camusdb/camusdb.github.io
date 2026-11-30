@@ -6,6 +6,18 @@
 
 import camusTheme from './src/prism/camusTheme.js';
 
+// The Google Fonts subsets of JetBrains Mono leave out box-drawing characters,
+// arrows, and triangles. Query results in code blocks draw their tables with
+// box-drawing characters. Without the extra subset below, the browser takes
+// these characters from a fallback font with a different width (Consolas on
+// Windows), and the table borders don't line up with the rows.
+const codePointRange = (first, last) =>
+  Array.from({length: last - first + 1}, (_, i) => String.fromCodePoint(first + i)).join('');
+const monoSymbols =
+  codePointRange(0x2500, 0x257f) + // box drawing
+  codePointRange(0x2190, 0x2199) + // arrows
+  '▲▶▼◀'; // triangles
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'CamusDB',
@@ -35,6 +47,7 @@ const config = {
 
   stylesheets: [
     'https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap',
+    `https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=${encodeURIComponent(monoSymbols)}&display=swap`,
   ],
 
   // Even if you don't use internationalization, you can use this field to set

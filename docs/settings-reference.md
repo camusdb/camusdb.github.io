@@ -130,7 +130,7 @@ source `env` when the variable is set, and masks the three secrets.
 |-----|----------------------|------|--------|-------|-------------|
 | `authentication_enabled` | `CAMUSDB_AUTH_ENABLED` | bool | restart | cluster | `true` turns authentication on. Each request needs a valid token, and each statement checks privileges. Any other value, or no value, turns authentication off. |
 | `access_token_server_key` | `CAMUSDB_AUTH_TOKEN_KEY` | secret | restart | cluster | Key that hashes each access-token secret (HMAC) before the session catalog stores it. This means that a copy of the catalog doesn't give usable tokens. Required while authentication is on. At least 32 bytes. All nodes need the same value. |
-| `bootstrap_superuser` | `CAMUSDB_BOOTSTRAP_USER` | string | restart | node | Name of the first superuser. CamusDB creates it at the first start with authentication, when no user exists yet. After that, CamusDB ignores it and logs a warning. |
+| `bootstrap_superuser` | `CAMUSDB_BOOTSTRAP_USER` | string | restart | node | Name of the first superuser. CamusDB creates it at the first start with authentication, when no user exists yet. A user created while authentication is off counts. After that, the value is ignored, and no warning is logged. |
 | `bootstrap_superuser_password` | `CAMUSDB_BOOTSTRAP_PASSWORD` | secret | restart | node | Password of the bootstrap superuser. It is used once, and it isn't stored in cleartext. |
 | `node_secret` | `CAMUSDB_NODE_SECRET` | secret | restart | node | Shared secret for node-to-node forwarding routes while authentication is on. If it isn't set, those routes return an error on a cluster node. At least 32 bytes when set. All nodes need the same value. |
 
@@ -146,7 +146,7 @@ source `env` when the variable is set, and masks the three secrets.
 | `transaction_admission_wait_ms` | `0` | ms | runtime | cluster | How long a transaction queues at the admission gate before it is refused. `0` uses `kahuna.default_admission_wait_ms`. |
 | `range_lock_expires_ms` | `150000` | ms | runtime | cluster | Initial lease of a range lock. The coordinator renews it while the transaction lives. Must be at least twice `kahuna.collection_interval_ms`. `0` or less turns expiry off. |
 | `max_serializable_transaction_lifetime_ms` | `3600000` | ms | runtime | cluster | Longest time a serializable transaction may run. |
-| `transactional_ddl_enabled` | `false` | bool | runtime | cluster | Makes supported schema changes commit and roll back with an explicit transaction. See [Transactional schema changes](/docs/sql-transactions#transactional-schema-changes). |
+| `transactional_ddl_enabled` | `true` | bool | runtime | cluster | Makes supported schema changes commit and roll back with an explicit transaction. The default is `false` in 0.19.0. See [Transactional schema changes](/docs/sql-transactions#transactional-schema-changes). |
 | `transactional_ddl_resolve_after_ms` | `30000` | ms | runtime | node | Age at which the schema leader can resolve a pending schema change after an interrupted commit. `0` makes the change eligible at the next recovery pass. |
 | `transaction_finalize_retry_budget_ms` | `15000` | ms | runtime | cluster | How long `COMMIT` or `ROLLBACK` retries while the outcome is not known yet. At least `2000`, or `0` or less to turn retries off. |
 | `sequence_retry_budget_ms` | `10000` | ms | runtime | cluster | How long a call to an internal id counter (database id, table id) retries while storage asks for a retry. |
@@ -156,7 +156,7 @@ source `env` when the variable is set, and masks the three secrets.
 | `lock_escalation_threshold` | `1000` | int | runtime | cluster | Number of shared point locks in one table or index bucket after which a serializable read-write transaction locks the bucket with one shared lock. |
 | `optimistic_intent_wait_ms` | `100` | ms | runtime | cluster | How long an optimistic row read waits for another transaction's uncommitted write before reading the committed value below it. `0` disables the wait; Kahuna caps it at `1000`. |
 | `serializable_optimistic_point_locks` | `false` | bool | runtime | cluster | Serializable optimistic single-key reads use validation. `true` restores shared point locks; scans retain range locks. See [Locking strategy](/docs/serializable-transactions#pessimistic-and-optimistic-locking). |
-| `transaction_read_reuse_enabled` | `true` | bool | restart | node | Lets an optimistic Serializable `UPDATE` or `DELETE` reuse an earlier read by key when the transaction validates point reads at commit. `false` makes the write read the row again. |
+| `transaction_read_reuse_enabled` | `true` | bool | runtime | node | Lets an optimistic Serializable `UPDATE` or `DELETE` reuse an earlier read by key when the transaction validates point reads at commit. `false` makes the write read the row again. |
 | `lock_wait_deadline_ms` | `500` | ms | runtime | cluster | Longest time one lock acquisition can wait on a conflicting lock. See [Row-lock waits](/docs/serializable-transactions#row-lock-waits). |
 | `replication_wait_deadline_ms` | `5000` | ms | runtime | cluster | Longest time a lock or write waits on a key whose value is replicating, or whose previous writer committed but didn't settle yet. This wait isn't a lock conflict, and its budget is separate from `lock_wait_deadline_ms`. After the budget, the statement returns a retryable error. Must be above `0`. |
 | `max_mutations_per_transaction` | `20000` | int | runtime | cluster | Number of row and index-entry writes one transaction may make. `0` or less turns the limit off. |
@@ -420,7 +420,7 @@ table that doesn't set a value.
 | `orphan_reclaim_interval_ms` | `300000` | ms | runtime | cluster | How often one elected node reclaims expired dropped objects. `0` or less turns the sweep off. |
 | `fence_lease_ms` | `30000` | ms | runtime | cluster | Lease on the lock that a `DROP` or `RELINK` statement takes on a database or table. The reclaim sweep takes the same lock. A crashed holder frees it after the lease. |
 | `fence_lease_renew_interval_ms` | `10000` | ms | runtime | cluster | How often the holder renews that lease. Must be below `fence_lease_ms`. |
-| `keyspace_purge_batch_size` | `512` | keys | runtime | node | Keys per `DROP DATABASE` purge batch. A larger batch uses more memory and fewer Raft round trips. |
+| `keyspace_purge_batch_size` | `512` | keys | runtime | node | Keys per purge batch for dropped databases and background cleanup of dropped tables and indexes. A larger batch uses more memory and fewer Raft round trips. |
 
 ## Observability and the dashboard
 

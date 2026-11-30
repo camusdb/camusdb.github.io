@@ -8,14 +8,16 @@ Performance diagnostics show where a CamusDB node spends its time. They connect
 a slow result in your application to the server stage that caused it.
 
 Diagnostics are opt-in. When you turn them on, the server exports Prometheus
-metrics, and it can also export sampled OpenTelemetry traces.
+metrics. With an OTLP endpoint, it also pushes the metrics and sampled traces to
+an OpenTelemetry collector.
 
 - [Prometheus](https://prometheus.io/) is a monitoring system. It reads numeric
   metrics from an HTTP endpoint at a fixed interval, and it stores them for
   charts and alerts. Grafana is a common dashboard tool for Prometheus.
-- [OpenTelemetry](https://opentelemetry.io/) is a standard for traces. A trace
-  records the steps of one request and the time of each step. A collector
-  receives the traces, and a tracing tool shows them as a timeline.
+- [OpenTelemetry](https://opentelemetry.io/) is a standard for metrics and
+  traces. A trace records the steps of one request and the time of each step.
+  A collector receives the data, and a tracing tool shows a trace as a
+  timeline.
 
 ## Find which server stage is slow
 
@@ -66,7 +68,7 @@ diagnostics:
 | `diagnostics.enabled` | `false` | The main switch. While it is `false`, the other settings have no effect. |
 | `diagnostics.prometheus_enabled` | `false` | Serve the Prometheus scrape endpoint on the HTTP listener. |
 | `diagnostics.prometheus_path` | `/metrics` | The scrape path. It must start with `/`. |
-| `diagnostics.otlp_endpoint` | empty | The absolute URL of an OTLP collector for traces. Optional. |
+| `diagnostics.otlp_endpoint` | empty | The absolute URL of an OTLP collector. The server pushes the metrics and the sampled traces to it. Optional. |
 | `diagnostics.trace_sample_ratio` | `0.01` | The sample ratio for traces, from 0 to 1. |
 | `diagnostics.include_runtime_metrics` | `true` | Include .NET runtime metrics, such as garbage collector metrics. |
 

@@ -312,8 +312,10 @@ during an incident, note what it can do:
 - **A table that you dropped and created again:** the new table has a different
   internal ID, and its history doesn't include the old rows.
 - **Old snapshots:** time travel reaches only the row versions that storage
-  hasn't reclaimed. An older snapshot returns no rows, and no error. When a
-  recovery returns no rows, CamusDB logs a warning.
+  hasn't reclaimed. A snapshot that needs reclaimed versions returns
+  `CADB0847 SnapshotTooOld`. For more information, see
+  [Time travel reads](/docs/time-travel-reads). When a recovery returns no
+  rows, CamusDB logs a warning.
 
 During a copy, CamusDB stops reclamation of row versions at the snapshot of the
 copy. This protection starts when the copy starts. It can't bring back versions

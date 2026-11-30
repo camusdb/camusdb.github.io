@@ -280,6 +280,10 @@ The reasons match the conditions in
 - `transaction folds reads (optimistic read-set needs one session stream)`
 - `exclusive predicate locks (DML write path)`
 
+A join shows `distributed=no (not eligible)`. A
+[broadcast hash join](#broadcast-hash-joins) is decided at execution time. Only
+`EXPLAIN (ANALYZE)` shows it, as `ran=broadcast` on the `hash-join` row.
+
 `EXPLAIN (ANALYZE)` adds one `gather-span` row for each span. The row shows the
 partition and node that produced the rows:
 

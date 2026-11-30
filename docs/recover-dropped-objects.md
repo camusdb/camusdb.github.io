@@ -11,13 +11,13 @@ retention window, and a `RELINK` statement brings it back. This also helps after
 a wrong cleanup script or a destructive migration. In PostgreSQL or MySQL, you
 would restore a backup.
 
-A regular `DROP DATABASE` or `DROP TABLE` removes the object from the catalog,
-and you can use the name again immediately. The data of the object is retained
-as a recoverable orphan until the retention window ends.
+A regular drop of a root database or one of its tables frees the name when
+the drop takes effect. The dropped object is retained as an orphan for the
+retention window.
 
 ## Quick workflow
 
-Drop a database, then list the recoverable orphans:
+Drop a database, then list the recoverable orphans.
 
 ```camussql
 DROP DATABASE test;
@@ -32,7 +32,7 @@ SHOW ORPHAN DATABASES;
 └────┴─────────────┴──────────────────────────┴──────────────────────────┘
 ```
 
-The times are in UTC. Recover the database under a name, then check its tables:
+The times are in UTC. Recover the database under a name, then check its tables.
 
 ```camussql
 CREATE DATABASE test RELINK TO '2';
@@ -40,7 +40,7 @@ USE test;
 SHOW TABLES;
 ```
 
-The same pattern works for a table in the current database:
+The same pattern works for a table in the current database.
 
 ```camussql
 DROP TABLE orders;
@@ -64,7 +64,7 @@ You should treat the ID as an opaque string.
 
 ## Orphan table kinds
 
-The `kind` column of `SHOW ORPHAN TABLES` shows one of two kinds:
+The `kind` column of `SHOW ORPHAN TABLES` shows one of two kinds.
 
 | `kind` | What it is | Is `former_name` a live table? |
 | --- | --- | --- |
@@ -80,19 +80,17 @@ All database orphans come from a dropped database. For this reason,
 
 ## What a regular DROP does
 
-A regular drop is recoverable:
+A regular drop is recoverable.
 
 ```camussql
 DROP DATABASE sales;
 DROP TABLE orders;
 ```
 
-After the statement succeeds:
-
 - You can use the database or table name again immediately.
 - `SHOW DATABASES` and `SHOW TABLES` don't list the object.
 - Queries against the dropped object return an error.
-- The rows, indexes, constraints, and schema are retained as an orphan.
+- The orphan retains the table definition and data.
 - You can recover the orphan under a new name with `RELINK TO`.
 
 ```mermaid
@@ -110,7 +108,7 @@ stateDiagram-v2
 
 Object IDs aren't used again. If you drop `sales` and then create a new
 database named `sales`, the new database gets a new ID. The old data can still
-be recovered with its orphan ID:
+be recovered with its orphan ID.
 
 ```camussql
 DROP DATABASE sales;
@@ -128,7 +126,7 @@ different name.
 You can run `SHOW ORPHAN DATABASES` from any connection. It doesn't need a
 current database.
 
-To recover the database, create it under a new name with the orphan ID:
+To recover the database, create it under a new name with the orphan ID.
 
 ```camussql
 CREATE DATABASE sales_recovered RELINK TO '7';
@@ -142,14 +140,14 @@ dropped.
 ## Recover a table
 
 Table recovery applies to the current database. Select the database that had
-the table, then list its orphan tables:
+the table, then list its orphan tables.
 
 ```camussql
 USE sales;
 SHOW ORPHAN TABLES;
 ```
 
-Recover the table under a new name:
+Recover the table under a new name.
 
 ```camussql
 CREATE TABLE orders_recovered RELINK TO 'A0';
@@ -164,7 +162,7 @@ recovered rows before the constraint applies.
 
 ## Permanent drop with FORCE
 
-`FORCE` deletes the object immediately and permanently:
+`FORCE` makes the drop permanent.
 
 ```camussql
 DROP DATABASE staging FORCE;
@@ -173,11 +171,22 @@ DROP DATABASE IF EXISTS old_test FORCE;
 DROP TABLE IF EXISTS temp_rows FORCE;
 ```
 
-A forced drop doesn't create an orphan. You can't recover the object.
+A forced drop skips retention. The object is absent from the orphan list.
+
+`DROP TABLE ... FORCE` removes the table from the schema and frees its name.
+The rows and index entries are purged in the background after the drop takes
+effect. If a restart or a schema leader change interrupts cleanup, the purge
+resumes afterward. This also applies to `DROP TABLE` in a database branch.
+Orphans from earlier [truncations](/docs/truncate-table) remain recoverable
+during their retention window.
+
+In an explicit transaction, the table drop follows the rules for
+[transactional schema changes](/docs/sql-transactions#transactional-schema-changes).
+`DROP DATABASE ... FORCE` waits for its purge to finish.
 
 ## Retention settings
 
-Two settings control how long recovery is possible:
+Two settings control how long recovery is possible.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -185,7 +194,7 @@ Two settings control how long recovery is possible:
 | `orphan_reclaim_interval_ms` | `300000` (five minutes) | How often the background task deletes expired orphans. A value of `0` or less turns off the task. |
 
 Both are [runtime cluster settings](/docs/runtime-cluster-settings). You can
-also set them in `config.yml`:
+also set them in `config.yml`.
 
 ```yaml
 # Keep dropped databases and tables recoverable for 30 days.
@@ -214,10 +223,10 @@ is faster while the data is in the same cluster.
 ## Limits
 
 Recoverable drops apply to root databases and to the tables of root databases.
-They don't apply to:
+The following objects are ineligible for recovery.
 
 - Dropped columns.
-- Database branches. A dropped branch is deleted immediately.
+- Dropped database branches.
 - Tables dropped in a database branch.
 - Objects dropped with `FORCE`.
 - Orphans deleted after the retention window.

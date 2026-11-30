@@ -56,6 +56,7 @@ The HTTP status depends on the error code. For example:
 | `CADB0304` a foreign-key violation | 409 |
 | `CADB0557` a statement over `max_statement_bytes` | 413 |
 | `CADB0011` a missing table, or `CADB0406` a syntax error | 500 |
+| `CADB0502` a transaction conflict | 500 |
 
 Many errors map to HTTP 500, and some administrative endpoints, such as
 `/create-db`, use 500 for errors that a SQL endpoint maps to another status.

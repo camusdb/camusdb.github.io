@@ -45,8 +45,10 @@ Integer text can't have a fraction. This means that `to_int64('2.5')` returns
 Datetime text can have up to seven fractional digits, as in
 `2026-03-15T12:00:00.123Z`, or an offset, as in `2026-03-15T12:00:00+02:00`.
 The result is converted to UTC. Text that doesn't have an offset is read as
-UTC. Note that in the current release, text with both fractional seconds and an
-offset returns an error. A space in place of the `T` also returns an error. To
+UTC. Note that in the current release, text with fractional seconds must end in
+`Z`. Other text with fractional seconds returns an error. An hour-only offset, such
+as `+00`, also returns an error. Write `+00:00` or `Z`. A space in place of the
+`T` also returns an error. To
 read other formats, use `to_timestamp(text, pattern)` or
 `to_date(text, pattern)`. For more information, see
 [Pattern formatting and parsing](/docs/functions-datetime#pattern-formatting-and-parsing).

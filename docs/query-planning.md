@@ -293,7 +293,7 @@ result is the input of the next join. A smaller result early can save more work
 than a smaller result late.
 
 With `cost_based_join_order_enabled: true` and row counts for all base tables,
-the search considers up to **12 sources**. It uses the table sizes and the filter selectivity, with the costs of the join
+the search considers up to **30 sources**. It uses the table sizes and the filter selectivity, with the costs of the join
 algorithms.
 Statistics from `ANALYZE` improve the estimates. However, a row count is enough
 to use the search.
@@ -639,11 +639,11 @@ See [Query result cache](/docs/query-result-cache).
   logical plan.
 - Join-order search covers the connected left-deep orders. It doesn't search
   bushy plans, where both inputs of a join are joins. It doesn't consider the
-  later value of a row order. A query with more than 12 sources uses the rule
+  later value of a row order. A query with more than 30 sources uses the rule
   order.
 - A query with an outer join uses its declared join order.
-- The `FULL OUTER JOIN`, `NATURAL JOIN`, and `JOIN ... USING` forms return a
-  syntax error.
+- `FULL OUTER JOIN` returns `CADB0533`, or a syntax error when the left table
+  has an alias. `NATURAL JOIN` and `JOIN ... USING` return a syntax error.
 - A `RIGHT JOIN` whose left operand is a join returns `CADB0533`. Write it as a
   left join with the preserved table on the left.
 - `COUNT(DISTINCT ...)` isn't supported.

@@ -50,8 +50,9 @@ membership change at a time. As a result:
 Use the operator when you already run Kubernetes and want to run CamusDB on your
 own infrastructure. You don't need it in these cases:
 
-- Local development or a quick test. Run a standalone node, or the
-  Docker Compose cluster in [Cluster mode](/docs/cluster#run-a-local-cluster).
+- Local development or a quick test. Run a standalone node, or a local
+  cluster with Aspire as [Cluster mode](/docs/cluster#run-a-local-cluster)
+  describes.
 - Servers or virtual machines that don't use Kubernetes. Run each node directly, as
   [Cluster mode](/docs/cluster#run-a-cluster-node-manually) describes.
 

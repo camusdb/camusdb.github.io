@@ -417,7 +417,7 @@ selected twice isn't ambiguous.
 In a query that doesn't have `GROUP BY`, `ORDER BY` can also use a column that
 the select list doesn't include.
 
-Two `ORDER BY` forms return `CADB0400`.
+Three `ORDER BY` forms return `CADB0400`.
 
 - A table column in a query that has an aggregate and no `GROUP BY`, such as
   `SELECT COUNT(*) AS c FROM robots ORDER BY year`. Sort by the alias or by a
@@ -425,6 +425,11 @@ Two `ORDER BY` forms return `CADB0400`.
 - In a grouped query, an expression that is in neither the select list nor
   `GROUP BY`. The rows are sorted after the projection. Select the value, and
   sort by its alias.
+- A select-list column with a scalar subquery, named by its position. The
+  alias of a correlated subquery column also returns this error. You can sort
+  by the alias of an uncorrelated subquery column. For a correlated one, select
+  from a derived table, as in
+  `SELECT * FROM (SELECT id, (SELECT COUNT(*) FROM robots o WHERE o.year < r.year) AS older FROM robots r) AS t ORDER BY older`.
 
 If an index gives the requested order, the sort is skipped. This means that
 `ORDER BY` with `LIMIT` on an indexed column is much cheaper than a sort of the

@@ -19,9 +19,10 @@ conflict. You don't need to write the retry loop or the backoff.
 | [Python](/docs/python-driver#transactions-and-retries) | `camusdb.run_transaction(...)` | Begins and commits the transaction, and executes the callback again after a retryable conflict. `camusdb.aio.run_transaction(...)` is the asyncio form. |
 
 By default, the helpers make at most five attempts, including the first. The
-delay between attempts starts at 20 ms and doubles up to 400 ms, with 25%
-random jitter. When the attempts are used up, or the error isn't retryable, the helper
-raises the error.
+first retry waits 40 ms in the .NET and Python helpers, and 20 ms in the
+TypeScript helper. The delay doubles up to 400 ms, with 25% random jitter. When
+the attempts are used up, or the error isn't retryable, the helper raises the
+error.
 
 A statement or a transaction that you manage directly isn't replayed. Use a
 helper around the full business operation.

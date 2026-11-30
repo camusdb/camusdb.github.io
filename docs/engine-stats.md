@@ -17,7 +17,8 @@ The statement shows the metrics of the two libraries in the CamusDB process:
 [Kahuna](/docs/concepts#kahuna), the transactional key/value store, and
 [Kommander](/docs/concepts#kommander), the [Raft](/docs/concepts#raft) library
 that replicates the data across nodes. CamusDB reads their .NET metrics
-directly, and it adds a few counters.
+directly, and it adds a few counters. With performance diagnostics on, the
+statement also shows the server metrics, such as `camus.execute.duration`.
 
 `SHOW ENGINE STATS` inspects the engine. It doesn't show table statistics. For
 the optimizer's view of your data, see
@@ -70,7 +71,7 @@ and its `max` is 126 ms. To find the cause, see
 | Column | Meaning |
 |---|---|
 | `node` | The internal cluster address of the node that produced the row. |
-| `source` | `kommander`, `kahuna`, or `camusdb` for the counters that CamusDB maintains. |
+| `source` | `kommander` or `kahuna` for the library metrics. `camusdb` for the counters that CamusDB maintains. `camusdb.server` for the server metrics, which appear when [performance diagnostics](/docs/performance-diagnostics) are on. |
 | `metric` | The instrument name, as the library publishes it. |
 | `tags` | `k=v` pairs, separated by commas and sorted by key. Empty if the metric doesn't have tags. |
 | `kind` | `counter`, `histogram`, or `gauge`. |

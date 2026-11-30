@@ -111,6 +111,14 @@ that `DROP INDEX` needs the table, and `DROP INDEX robots_year_idx` returns
 index that a foreign key uses can't be dropped. It returns `CADB0530` until you
 drop the constraint. For a primary key, use `ALTER TABLE ... DROP PRIMARY KEY`.
 
+In autocommit mode, the drop waits for live nodes to remove the index from
+their schema. A background job then deletes its entries. You can reuse the
+index name as soon as the drop succeeds. If a restart or a schema leader
+change interrupts cleanup, the job resumes afterward.
+
+In an explicit transaction, the drop follows the rules for
+[transactional schema changes](/docs/sql-transactions#transactional-schema-changes).
+
 ## Rename an index
 
 ```camussql
