@@ -29,9 +29,9 @@ Install the fixture package that matches your xUnit version. Both fixture
 packages use the namespace `CamusDB.Testcontainers.Xunit`, and they include the
 base package as a dependency.
 
-The packages (version 0.17.0) start the server image `camusdb/camusdb:0.15.3` by
-default. Newer server images, such as `0.19.0`, are available. To use one, pass
-the image to the builder, as shown in [Configure the server](#configure-the-server).
+The packages (version 0.18.0) start the server image `camusdb/camusdb:0.19.0` by
+default. To use a different server image, pass the image to the builder, as
+shown in [Configure the server](#configure-the-server).
 
 The source and the integration tests are in
 [camusdb-testcontainers](https://github.com/camusdb/camusdb-testcontainers).
@@ -267,7 +267,7 @@ public override string ConnectionString
 
 ## Configure the server
 
-This example selects a newer image and changes three server options.
+This example pins the server image and changes three server options.
 
 ```csharp
 await using CamusDbContainer database = new CamusDbBuilder("camusdb/camusdb:0.19.0")
@@ -280,7 +280,7 @@ await database.StartAsync();
 
 | Builder option | Behavior |
 | --- | --- |
-| `new CamusDbBuilder(image)` | Selects the Docker image. The default is `camusdb/camusdb:0.15.3`. |
+| `new CamusDbBuilder(image)` | Selects the Docker image. The default is `camusdb/camusdb:0.19.0`. |
 | `WithMemoryProfile("dev")` | Selects the `dev` [memory profile](/docs/configuration#memory-profile), with about 96 MiB of server caches. It doesn't limit the total memory of the process. |
 | `WithPartitions(n)` | Sets the number of [partitions](/docs/concepts#partition). The image default is `4`. |
 | `WithSetting(key, value)` | Writes a setting to the `config.yml` file of the container. |
