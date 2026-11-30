@@ -105,8 +105,15 @@ key returns `CADB0400`. Before you log a connection string, use
 
 With several endpoints, requests rotate between the nodes, and a
 transaction continues on the node where it began. An endpoint that doesn't answer is skipped for
-30 seconds. The failed request raises `OperationalError` (`CADB0001`).
-It isn't sent to another node: it can already have executed. Connections
+30 seconds. The failed request raises `OperationalError`, and it isn't sent to
+another node. The code tells you if the request was sent:
+
+- `CADB0001`: the driver couldn't connect, so the request wasn't sent. It's
+  safe to send it again.
+- `CADB0000`: the connection failed after the request was sent. The request
+  can already have executed, so its outcome is unknown.
+
+The .NET and TypeScript drivers use the two codes in the same way. Connections
 to the same nodes share the rotation and health state in the process.
 
 ### Authentication
