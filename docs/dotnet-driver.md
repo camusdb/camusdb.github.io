@@ -555,7 +555,7 @@ for (int attempt = 1; ; attempt++)
         if (attempt >= MaxAttempts)
             throw;
 
-        await Task.Delay(20 * (1 << attempt));
+        await Task.Delay(Math.Min(20 * (1 << (attempt - 1)), 400));
     }
     catch
     {
@@ -565,8 +565,10 @@ for (int attempt = 1; ; attempt++)
 }
 ```
 
-The helper waits 40 ms before the first retry. The delay doubles up to 400 ms,
-with 25% random jitter.
+The helper waits 20 ms before the first retry. The delay doubles up to 400 ms,
+with 25% random jitter. This is the same schedule as the TypeScript and Python
+helpers. Before `CamusDB.Client` 0.19.10, the helper waits 40 ms before the first
+retry.
 
 ## Prepared statements
 
