@@ -9,7 +9,7 @@ example, you can filter for the rows of the current user, or record who wrote a
 row in an `INSERT`. A script can also check that it is connected to the right
 database. The functions don't take arguments.
 
-## The functions
+## The functions {#the-functions}
 
 | Function | Returns | Description |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ FROM orders
 WHERE owner = current_user();
 ```
 
-## NULL means no identity
+## NULL means no identity {#null-means-no-identity}
 
 While authentication is off, the server doesn't verify an identity. This means
 that `current_user()` returns `NULL`. For more information, see
@@ -41,7 +41,7 @@ that `current_user()` returns `NULL`. For more information, see
 privileges directly to users, and a session doesn't have a separate role.
 `current_role()` exists so that SQL written for other engines works.
 
-## The result cache isn't used
+## The result cache isn't used {#the-result-cache-isnt-used}
 
 The value of a session function depends on the session. The
 [query result cache](/docs/query-result-cache) of a node is shared by all its
@@ -50,7 +50,7 @@ get the identity of another user. For this reason, a query that calls a session
 function isn't cached. With a cache hint, the response has `cacheStatus`
 `bypass` and the reason `non-deterministic`.
 
-## Not allowed in DEFAULT or CHECK
+## Not allowed in DEFAULT or CHECK {#not-allowed-in-default-or-check}
 
 A `DEFAULT` or a `CHECK` condition is evaluated again on later writes, which
 don't have the session of the DDL statement. This means that the result would
@@ -77,14 +77,14 @@ A `DEFAULT` is for generators that execute once for each row, such as
 INSERT INTO orders (id, owner) VALUES (gen_id(), current_user());
 ```
 
-## is_superuser() needs no privilege
+## is_superuser() needs no privilege {#is_superuser-needs-no-privilege}
 
 The function answers for the session of the caller only. It can't ask about
 another user. A caller can already learn the same fact: a statement that needs a
 superuser returns an error for other users. This means that the function
 doesn't disclose new information.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Functions](/docs/functions) for the other categories.
 - [Authentication and authorization](/docs/sql-authentication) for users and

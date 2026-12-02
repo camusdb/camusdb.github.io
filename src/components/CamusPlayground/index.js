@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
+import Translate, {translate} from '@docusaurus/Translate';
 import styles from './styles.module.css';
 import {loadEngine} from './runtime';
 
@@ -52,27 +53,27 @@ INSERT INTO books (id, title, author, year, pages, price) VALUES
 
 export const defaultExamples = [
   {
-    label: 'Databases',
+    label: translate({id: 'playground.sql.example.databases', message: 'Databases'}),
     sql: 'SHOW DATABASES;',
   },
   {
-    label: 'Branching',
+    label: translate({id: 'playground.sql.example.branching', message: 'Branching'}),
     sql: 'CREATE DATABASE IF NOT EXISTS books_lab BRANCH FROM playground;\n\nSHOW DATABASES;\nSHOW BRANCHES FROM playground;',
   },
   {
-    label: 'Filter and sort',
+    label: translate({id: 'playground.sql.example.filterAndSort', message: 'Filter and sort'}),
     sql: 'SELECT title, author, year\nFROM books\nWHERE year < 1970\nORDER BY year;',
   },
   {
-    label: 'Join and group',
+    label: translate({id: 'playground.sql.example.joinAndGroup', message: 'Join and group'}),
     sql: 'SELECT a.country, COUNT(*) AS books, AVG(b.price) AS avg_price\nFROM books b\nJOIN authors a ON b.author = a.name\nGROUP BY a.country\nORDER BY books DESC;',
   },
   {
-    label: 'Subquery',
+    label: translate({id: 'playground.sql.example.subquery', message: 'Subquery'}),
     sql: "SELECT title, year\nFROM books\nWHERE author IN (SELECT name FROM authors WHERE country = 'UK')\nORDER BY year;",
   },
   {
-    label: 'JSONB documents',
+    label: translate({id: 'playground.sql.example.jsonbDocuments', message: 'JSONB documents'}),
     sql: `CREATE TABLE IF NOT EXISTS book_details (
   id INT64 PRIMARY KEY,
   details JSONB NOT NULL
@@ -102,7 +103,7 @@ WHERE details @> '{"tags":["science-fiction"],"available":true}'
 ORDER BY id;`,
   },
   {
-    label: 'Returning',
+    label: translate({id: 'playground.sql.example.returning', message: 'Returning'}),
     sql: `CREATE TABLE IF NOT EXISTS reading_list (
   id OID PRIMARY KEY NOT NULL DEFAULT (gen_id()),
   title STRING NOT NULL,
@@ -114,7 +115,7 @@ VALUES ('The Dispossessed'), ('Kindred')
 RETURNING id, title, added_at;`,
   },
   {
-    label: 'Foreign keys',
+    label: translate({id: 'playground.sql.example.foreignKeys', message: 'Foreign keys'}),
     sql: `CREATE TABLE IF NOT EXISTS publishers (
   code STRING PRIMARY KEY NOT NULL,
   name STRING NOT NULL
@@ -148,36 +149,44 @@ ORDER BY e.title;
 SHOW CREATE TABLE editions;`,
   },
   {
-    label: 'Use the index',
+    label: translate({id: 'playground.sql.example.useTheIndex', message: 'Use the index'}),
     sql: 'EXPLAIN SELECT title FROM books WHERE year = 1969;',
   },
   {
-    label: 'Update, then check',
+    label: translate({id: 'playground.sql.example.updateThenCheck', message: 'Update, then check'}),
     sql: "UPDATE books SET price = price * 0.9 WHERE year < 1960;\n\nSELECT title, price FROM books WHERE year < 1960 ORDER BY title;",
   },
   {
-    label: 'Your own table',
+    label: translate({id: 'playground.sql.example.yourOwnTable', message: 'Your own table'}),
     sql: "CREATE TABLE notes (id OID PRIMARY KEY NOT NULL, body STRING NOT NULL, stars INT64);\n\nINSERT INTO notes (id, body, stars) VALUES (GEN_ID(), 'Loved Solaris', 5), (GEN_ID(), 'Read Kindred next', NULL);\n\nSELECT body, stars FROM notes;",
   },
   {
-    label: 'Schema',
+    label: translate({id: 'playground.sql.example.schema', message: 'Schema'}),
     sql: 'SHOW TABLES;\n\nSHOW COLUMNS FROM books;',
   },
   {
-    label: 'Functions',
+    label: translate({id: 'playground.sql.example.functions', message: 'Functions'}),
     sql: "SELECT upper(title) AS shout, length(title) AS chars, md5(title) AS digest\nFROM books\nORDER BY chars DESC\nLIMIT 3;",
   },
 ];
 
 export const tutorialExamples = [
   {
-    label: 'Create database',
-    description: 'Creates the `factory` database. `IF NOT EXISTS` makes the statement safe to run again. After it runs, the database selector switches to `factory`, so the next steps run there.',
+    label: translate({id: 'playground.sql.tutorial.createDatabase.label', message: 'Create database'}),
+    description: translate({
+      id: 'playground.sql.tutorial.createDatabase.description',
+      message:
+        'Creates the `factory` database. `IF NOT EXISTS` makes the statement safe to run again. After it runs, the database selector switches to `factory`, so the next steps run there.',
+    }),
     sql: 'CREATE DATABASE IF NOT EXISTS factory;',
   },
   {
-    label: 'Create table',
-    description: 'Creates the `robots` table. `id` is an object ID and the primary key, `name` and `kind` are required strings, and `year` is 2024 when an insert leaves it out.',
+    label: translate({id: 'playground.sql.tutorial.createTable.label', message: 'Create table'}),
+    description: translate({
+      id: 'playground.sql.tutorial.createTable.description',
+      message:
+        'Creates the `robots` table. `id` is an object ID and the primary key, `name` and `kind` are required strings, and `year` is 2024 when an insert leaves it out.',
+    }),
     sql: `CREATE TABLE IF NOT EXISTS robots (
   id OID PRIMARY KEY NOT NULL,
   name STRING NOT NULL,
@@ -186,8 +195,12 @@ export const tutorialExamples = [
 );`,
   },
   {
-    label: 'Insert rows',
-    description: 'Adds four robots. `GEN_ID()` makes a unique ID for each row, and `DEFAULT` gives K-2SO the default year.',
+    label: translate({id: 'playground.sql.tutorial.insertRows.label', message: 'Insert rows'}),
+    description: translate({
+      id: 'playground.sql.tutorial.insertRows.description',
+      message:
+        'Adds four robots. `GEN_ID()` makes a unique ID for each row, and `DEFAULT` gives K-2SO the default year.',
+    }),
     sql: `INSERT INTO robots (id, name, kind, year)
 VALUES
   (GEN_ID(), 'R2-D2', 'utility', 1977),
@@ -196,16 +209,24 @@ VALUES
   (GEN_ID(), 'K-2SO', 'security', DEFAULT);`,
   },
   {
-    label: 'Query rows',
-    description: 'Reads the robots from 1977 or later, sorted by year and then by name.',
+    label: translate({id: 'playground.sql.tutorial.queryRows.label', message: 'Query rows'}),
+    description: translate({
+      id: 'playground.sql.tutorial.queryRows.description',
+      message:
+        'Reads the robots from 1977 or later, sorted by year and then by name.',
+    }),
     sql: `SELECT name, kind, year
 FROM robots
 WHERE year >= 1977
 ORDER BY year, name;`,
   },
   {
-    label: 'Add index',
-    description: 'Creates an index on `year`. `EXPLAIN` then shows the plan that CamusDB chooses for a lookup by year.',
+    label: translate({id: 'playground.sql.tutorial.addIndex.label', message: 'Add index'}),
+    description: translate({
+      id: 'playground.sql.tutorial.addIndex.description',
+      message:
+        'Creates an index on `year`. `EXPLAIN` then shows the plan that CamusDB chooses for a lookup by year.',
+    }),
     sql: `CREATE INDEX robots_year ON robots (year);
 
 EXPLAIN SELECT name
@@ -213,8 +234,12 @@ FROM robots
 WHERE year = 1977;`,
   },
   {
-    label: 'Update and delete',
-    description: 'Changes the kind of R2-D2, deletes T-800, and lists the robots that remain. CamusDB requires a `WHERE` clause on `UPDATE` and `DELETE`.',
+    label: translate({id: 'playground.sql.tutorial.updateAndDelete.label', message: 'Update and delete'}),
+    description: translate({
+      id: 'playground.sql.tutorial.updateAndDelete.description',
+      message:
+        'Changes the kind of R2-D2, deletes T-800, and lists the robots that remain. CamusDB requires a `WHERE` clause on `UPDATE` and `DELETE`.',
+    }),
     sql: `UPDATE robots
 SET kind = 'astromech'
 WHERE name = 'R2-D2';
@@ -227,8 +252,12 @@ FROM robots
 ORDER BY name;`,
   },
   {
-    label: 'Experiment',
-    description: 'Counts the robots of each kind with `GROUP BY`. Edit the SQL and try your own queries.',
+    label: translate({id: 'playground.sql.tutorial.experiment.label', message: 'Experiment'}),
+    description: translate({
+      id: 'playground.sql.tutorial.experiment.description',
+      message:
+        'Counts the robots of each kind with `GROUP BY`. Edit the SQL and try your own queries.',
+    }),
     sql: `SELECT kind, COUNT(*) AS robots
 FROM robots
 GROUP BY kind
@@ -456,14 +485,25 @@ function formatMs(value) {
   return value < 10 ? value.toFixed(1) : Math.round(value);
 }
 
+function readyText() {
+  return translate({id: 'playground.sql.status.ready', message: 'Ready'});
+}
+
 function describeOutcome(outcome) {
   const ms = formatMs(outcome.ms ?? 0);
-  if (!outcome.ok) return `failed · ${ms} ms`;
+  if (!outcome.ok) {
+    return translate({id: 'playground.sql.outcome.failed', message: 'failed · {ms} ms'}, {ms});
+  }
   if (outcome.columns) {
     const count = outcome.rows?.length ?? 0;
-    return `${count} row${count === 1 ? '' : 's'} · ${ms} ms`;
+    return count === 1
+      ? translate({id: 'playground.sql.outcome.oneRow', message: '{count} row · {ms} ms'}, {count, ms})
+      : translate({id: 'playground.sql.outcome.rows', message: '{count} rows · {ms} ms'}, {count, ms});
   }
-  return `${outcome.affected ?? 0} affected · ${ms} ms`;
+  return translate(
+    {id: 'playground.sql.outcome.affected', message: '{count} affected · {ms} ms'},
+    {count: outcome.affected ?? 0, ms},
+  );
 }
 
 function Status({state, text}) {
@@ -542,7 +582,11 @@ export function ResultCard({outcome}) {
           <strong>{outcome.code}</strong> {outcome.message}
         </p>
       ) : outcome.columns ? (
-        outcome.rows?.length ? <ResultTable outcome={outcome} /> : <EmptyResult>No rows.</EmptyResult>
+        outcome.rows?.length ? <ResultTable outcome={outcome} /> : (
+          <EmptyResult>
+            <Translate id="playground.sql.noRows">No rows.</Translate>
+          </EmptyResult>
+        )
       ) : null}
       {outcome.warning && <p className={styles.warningText}>{outcome.warning}</p>}
     </article>
@@ -557,12 +601,18 @@ export default function CamusPlayground({
   compact = false,
   guided = false,
   runExampleOnSelect = true,
-  title = 'CamusDB playground',
-  description = 'Run SQL against the real CamusDB engine in this browser tab.',
+  title = translate({id: 'playground.sql.title', message: 'CamusDB playground'}),
+  description = translate({
+    id: 'playground.sql.description',
+    message: 'Run SQL against the real CamusDB engine in this browser tab.',
+  }),
 }) {
   const [engine, setEngine] = useState(null);
   const [busy, setBusy] = useState(true);
-  const [status, setStatus] = useState({state: 'loading', text: 'Loading the engine...'});
+  const [status, setStatus] = useState({
+    state: 'loading',
+    text: translate({id: 'playground.sql.status.loading', message: 'Loading the engine...'}),
+  });
   const [sql, setSql] = useState(initialSql ?? examples[0]?.sql ?? '');
   const [activeIndex, setActiveIndex] = useState(() =>
     examples.findIndex((example) => example.sql === (initialSql ?? examples[0]?.sql)),
@@ -595,10 +645,21 @@ export default function CamusPlayground({
         }
 
         const playground = await loadEngine((loaded, total) => {
-          if (!cancelled) setStatus({state: 'loading', text: `Downloading engine... ${loaded}/${total}`});
+          if (!cancelled) {
+            setStatus({
+              state: 'loading',
+              text: translate(
+                {id: 'playground.sql.status.downloading', message: 'Downloading engine... {loaded}/{total}'},
+                {loaded, total},
+              ),
+            });
+          }
         });
         if (cancelled) return;
-        setStatus({state: 'loading', text: 'Starting the engine...'});
+        setStatus({
+          state: 'loading',
+          text: translate({id: 'playground.sql.status.starting', message: 'Starting the engine...'}),
+        });
 
         await playground.InitAsync();
         await playground.ResetAsync();
@@ -614,14 +675,17 @@ export default function CamusPlayground({
           await refreshDatabases(playground, 'playground');
           setEngine(playground);
           setBusy(false);
-          setStatus({state: 'ready', text: 'Ready'});
+          setStatus({state: 'ready', text: readyText()});
         }
       } catch (error) {
         if (!cancelled) {
           setBusy(false);
           setStatus({
             state: 'error',
-            text: `Engine failed to start: ${error.message}`,
+            text: translate(
+              {id: 'playground.sql.status.startFailed', message: 'Engine failed to start: {error}'},
+              {error: error.message},
+            ),
           });
         }
       }
@@ -681,7 +745,7 @@ export default function CamusPlayground({
     if (!engine || busy || !script) return;
 
     setBusy(true);
-    setStatus({state: 'loading', text: 'Running...'});
+    setStatus({state: 'loading', text: translate({id: 'playground.sql.status.running', message: 'Running...'})});
     try {
       const previousDatabases = databases;
       const outcomes = JSON.parse(await execute(engine, script, database));
@@ -694,11 +758,13 @@ export default function CamusPlayground({
       await refreshDatabases(engine, database, previousDatabases, !failed);
       setStatus({
         state: failed ? 'error' : 'ready',
-        text: failed ? 'A statement failed' : 'Ready',
+        text: failed
+          ? translate({id: 'playground.sql.status.statementFailed', message: 'A statement failed'})
+          : readyText(),
       });
     } catch (error) {
       setResults([{ok: false, sql: script, code: 'EngineError', message: error.message, ms: 0}]);
-      setStatus({state: 'error', text: 'Engine error'});
+      setStatus({state: 'error', text: translate({id: 'playground.sql.status.engineError', message: 'Engine error'})});
     } finally {
       setBusy(false);
     }
@@ -729,7 +795,7 @@ export default function CamusPlayground({
     if (!engine || busy) return;
 
     setBusy(true);
-    setStatus({state: 'loading', text: 'Resetting...'});
+    setStatus({state: 'loading', text: translate({id: 'playground.sql.status.resetting', message: 'Resetting...'})});
     try {
       await engine.ResetAsync();
       if (seed) {
@@ -745,9 +811,15 @@ export default function CamusPlayground({
         setCompletedSteps(0);
         if (examples.length) chooseExample(examples[0], 0);
       }
-      setStatus({state: 'ready', text: 'Ready'});
+      setStatus({state: 'ready', text: readyText()});
     } catch (error) {
-      setStatus({state: 'error', text: `Reset failed: ${error.message}`});
+      setStatus({
+        state: 'error',
+        text: translate(
+          {id: 'playground.sql.status.resetFailed', message: 'Reset failed: {error}'},
+          {error: error.message},
+        ),
+      });
     } finally {
       setBusy(false);
     }
@@ -761,7 +833,7 @@ export default function CamusPlayground({
       run(example.sql);
     } else {
       setResults([]);
-      setStatus((current) => (current.state === 'error' ? {state: 'ready', text: 'Ready'} : current));
+      setStatus((current) => (current.state === 'error' ? {state: 'ready', text: readyText()} : current));
     }
   }
 
@@ -787,7 +859,9 @@ export default function CamusPlayground({
         <div className={styles.headerControls}>
           <Status state={status.state} text={status.text} />
           <label className={styles.databaseControl}>
-            <span>Database</span>
+            <span>
+              <Translate id="playground.sql.database">Database</Translate>
+            </span>
             <select
               value={database}
               onChange={(event) => setDatabase(event.target.value)}
@@ -805,7 +879,9 @@ export default function CamusPlayground({
       <div className={styles.shell}>
         <div className={styles.editorPane}>
           {!guided && (
-            <div className={styles.exampleBar} aria-label="Example queries">
+            <div
+              className={styles.exampleBar}
+              aria-label={translate({id: 'playground.sql.exampleQueries', message: 'Example queries'})}>
               {examples.map((example, index) => (
                 <button
                   key={example.label}
@@ -825,7 +901,11 @@ export default function CamusPlayground({
               {guided && (
                 <div className={styles.stepHeader}>
                   <p className={styles.stepCount}>
-                    {activeIndex >= 0 && `Step ${activeIndex + 1} of ${examples.length}`}
+                    {activeIndex >= 0 &&
+                      translate(
+                        {id: 'playground.sql.step.count', message: 'Step {step} of {total}'},
+                        {step: activeIndex + 1, total: examples.length},
+                      )}
                     {activeExample && <span> · {activeExample.label}</span>}
                   </p>
                   <div className={styles.stepNav}>
@@ -833,15 +913,19 @@ export default function CamusPlayground({
                       type="button"
                       onClick={() => chooseStep(activeIndex - 1)}
                       disabled={!engine || busy || activeIndex <= 0}>
-                      ← Prev
+                      <Translate id="playground.sql.step.prev">← Prev</Translate>
                     </button>
                     <button
                       type="button"
                       className={styles.nextButton}
                       onClick={() => chooseStep(activeIndex + 1)}
                       disabled={!engine || busy || isLastStep || !stepComplete}
-                      title={stepComplete ? undefined : 'Run this step first'}>
-                      Next →
+                      title={
+                        stepComplete
+                          ? undefined
+                          : translate({id: 'playground.sql.step.runFirst', message: 'Run this step first'})
+                      }>
+                      <Translate id="playground.sql.step.next">Next →</Translate>
                     </button>
                   </div>
                 </div>
@@ -854,10 +938,19 @@ export default function CamusPlayground({
               {guided && activeIndex >= 0 && (
                 <p className={clsx(styles.stepHint, stepComplete && styles.stepDone)}>
                   {!stepComplete
-                    ? 'Click Run to finish this step. Next unlocks when it runs without an error.'
+                    ? translate({
+                        id: 'playground.sql.step.hint',
+                        message: 'Click Run to finish this step. Next unlocks when it runs without an error.',
+                      })
                     : isLastStep
-                      ? '✓ Tutorial complete. Keep experimenting with your own SQL.'
-                      : '✓ Step complete. Click Next to continue.'}
+                      ? translate({
+                          id: 'playground.sql.step.tutorialComplete',
+                          message: '✓ Tutorial complete. Keep experimenting with your own SQL.',
+                        })
+                      : translate({
+                          id: 'playground.sql.step.complete',
+                          message: '✓ Step complete. Click Next to continue.',
+                        })}
                 </p>
               )}
             </div>
@@ -906,42 +999,50 @@ export default function CamusPlayground({
               type="button"
               onClick={() => run()}
               disabled={!engine || busy || !sql.trim()}>
-              Run <kbd>{runKey}</kbd>
+              <Translate id="playground.sql.run">Run</Translate> <kbd>{runKey}</kbd>
             </button>
             {!guided && (
               <button
                 type="button"
                 onClick={runSelected}
                 disabled={!engine || busy || !selectedSql}>
-                Run selected <kbd>Shift {runKey}</kbd>
+                <Translate id="playground.sql.runSelected">Run selected</Translate>{' '}
+                <kbd>Shift {runKey}</kbd>
               </button>
             )}
             <button type="button" onClick={reset} disabled={!engine || busy}>
-              Reset data
+              <Translate id="playground.sql.resetData">Reset data</Translate>
             </button>
             {!compact && (
               <Link className={styles.docsLink} to="/docs/sql">
-                SQL reference
+                <Translate id="playground.sql.sqlReference">SQL reference</Translate>
               </Link>
             )}
           </div>
         </div>
 
-        <div className={styles.resultsPane} aria-label="Results">
+        <div
+          className={styles.resultsPane}
+          aria-label={translate({id: 'playground.sql.results', message: 'Results'})}>
           {results.length ? (
             results.map((outcome, index) => <ResultCard outcome={outcome} key={`${index}-${outcome.sql}`} />)
           ) : (
             <EmptyResult>
               {engine
-                ? 'Run a statement to see results here.'
-                : 'The engine is loading. The first load downloads the WebAssembly runtime.'}
+                ? translate({id: 'playground.sql.emptyResults', message: 'Run a statement to see results here.'})
+                : translate({
+                    id: 'playground.sql.engineLoading',
+                    message: 'The engine is loading. The first load downloads the WebAssembly runtime.',
+                  })}
             </EmptyResult>
           )}
         </div>
       </div>
 
       <p className={styles.note}>
-        Single-node, in-memory engine. Data stays in this tab and resets on reload.
+        <Translate id="playground.sql.note">
+          Single-node, in-memory engine. Data stays in this tab and resets on reload.
+        </Translate>
       </p>
     </section>
   );

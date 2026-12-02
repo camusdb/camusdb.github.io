@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
+import {translate} from '@docusaurus/Translate';
 import styles from './styles.module.css';
 
 const VISIT_KEY = 'camusdb:pyramid-entrance:v2';
@@ -295,11 +296,17 @@ export default function PyramidEntrance({targetRefs, networkRef, onActiveChange}
       className={styles.replay}
       type="button"
       onClick={() => replayRef.current?.()}
-      aria-label={active ? 'Skip pyramid assembly animation' : 'Play glass pyramid entrance animation'}>
+      aria-label={
+        active
+          ? translate({id: 'homepage.pyramid.skipLabel', message: 'Skip pyramid assembly animation'})
+          : translate({id: 'homepage.pyramid.playLabel', message: 'Play glass pyramid entrance animation'})
+      }>
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      {active ? 'Skip animation' : 'Play animation'}
+      {active
+        ? translate({id: 'homepage.pyramid.skip', message: 'Skip animation'})
+        : translate({id: 'homepage.pyramid.play', message: 'Play animation'})}
     </button>
   );
 }

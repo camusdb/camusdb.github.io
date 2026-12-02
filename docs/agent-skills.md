@@ -19,7 +19,7 @@ The skills and the [CamusDB MCP server](/docs/mcp-server) do different jobs:
 You can use either one alone. Together, the agent can apply the guidance to
 your real schemas and query plans through MCP.
 
-## Available skills
+## Available skills {#available-skills}
 
 | Skill | Use it to |
 | --- | --- |
@@ -42,7 +42,7 @@ yourself.
 The current plugin version is 0.4.0. It covers CamusDB changes through
 November 16, 2026.
 
-## Install for Claude Code
+## Install for Claude Code {#install-for-claude-code}
 
 Install the repository as a Claude Code plugin:
 
@@ -59,7 +59,7 @@ cd camusdb-skills
 ./install.sh --agent claude
 ```
 
-## Install for Codex or Cursor
+## Install for Codex or Cursor {#install-for-codex-or-cursor}
 
 Codex and Cursor read skills from `~/.agents/skills`:
 
@@ -71,7 +71,7 @@ cd camusdb-skills
 
 Run `./install.sh` with no `--agent` option to install for all supported agents.
 
-## Install in a project
+## Install in a project {#install-in-a-project}
 
 To give a team the same skill files through version control, copy the skills
 into the project:
@@ -84,7 +84,7 @@ This writes the skills to `.claude/skills` and `.agents/skills` in the project.
 Use `--copy` for a project. A symbolic link points to your local clone, and it
 doesn't work on another developer's machine.
 
-## Use the skills with MCP
+## Use the skills with MCP {#use-the-skills-with-mcp}
 
 Install the skills, and configure the [MCP server](/docs/mcp-server) in the same
 agent. Then describe the task in your own words. For example:
@@ -107,7 +107,7 @@ CamusDB user in its configuration, and that user's grants decide what the agent
 can change. Give that user only the privileges that the agent needs. You should
 use a [database branch](/docs/database-branching) for experiments.
 
-## Update or remove
+## Update or remove {#update-or-remove}
 
 A linked installation follows the local clone, so `git pull` updates it. After
 a copy installation, run the installer again. To remove the skills, run:

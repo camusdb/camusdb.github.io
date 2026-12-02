@@ -18,7 +18,7 @@ Each write is part of a transaction. If you don't open one, CamusDB opens a
 transaction for the statement and commits it. For work across several
 statements, see [Transactions in SQL](/docs/sql-transactions).
 
-## INSERT
+## INSERT {#insert}
 
 One statement can insert one row or many.
 
@@ -34,7 +34,7 @@ VALUES
 
 A multi-row `INSERT` is atomic: all rows are inserted, or none are.
 
-### Target each column once
+### Target each column once {#target-each-column-once}
 
 A column can be in an `INSERT` column list or an `UPDATE ... SET` list only
 once. This rule applies to all column lists of a write, such as the update part
@@ -48,7 +48,7 @@ subquery works in `UPDATE ... SET` and `WHERE`, and in `DELETE ... WHERE`. Its
 outer row is the target row, and they read at the statement timestamp. See
 [subquery rules](/docs/joins-and-subqueries#subqueries-in-where).
 
-### Defaults
+### Defaults {#defaults}
 
 In `INSERT ... VALUES` and `UPSERT ... VALUES`, write `DEFAULT` to use the
 same value you would get by omitting the column. With the example
@@ -82,7 +82,7 @@ INSERT INTO robots (id, name) VALUES (STR_ID('507f1f77bcf86cd799439011'), 'C-3PO
 `GEN_ID()` creates a new object ID. `STR_ID()` reads an existing object ID from
 its hexadecimal string. See [Object ID functions](/docs/functions-object-id).
 
-### INSERT ... SELECT
+### INSERT ... SELECT {#insert--select}
 
 `INSERT ... SELECT` copies a query result into an existing table.
 
@@ -162,7 +162,7 @@ The skipped row doesn't count as affected.
 The clause comes after `VALUES` or the source `SELECT`, and before
 `RETURNING`. It also works with identity override clauses.
 
-#### Choose a conflict target
+#### Choose a conflict target {#choose-a-conflict-target}
 
 The target sets which unique indexes decide whether to skip or update a row.
 
@@ -182,7 +182,7 @@ don't have an index entry.
 Proposed rows must pass the `NOT NULL` and `CHECK` checks before conflict
 handling. `DO NOTHING` doesn't skip an invalid row.
 
-#### Conditional updates and repeated keys
+#### Conditional updates and repeated keys {#conditional-updates-and-repeated-keys}
 
 Add `WHERE` after `SET` to update only selected conflicts.
 
@@ -201,7 +201,7 @@ also if its condition skipped the first conflict. Two proposed rows with the
 same key return `CADB0400` (`InvalidInput`). With `DO NOTHING`, the later copies
 are skipped after the first insert.
 
-#### UPSERT shorthand
+#### UPSERT shorthand {#upsert-shorthand}
 
 `UPSERT INTO` uses the primary key as its conflict target and replaces each
 listed non-key column with its proposed value.
@@ -227,7 +227,7 @@ list, all columns are included. A list with only primary-key columns doesn't cha
 existing row. Supply the key that you want to match. A new generated primary
 key doesn't match a different unique key, such as an email address.
 
-#### Transactions, triggers, and limits
+#### Transactions, triggers, and limits {#transactions-triggers-and-limits}
 
 CamusDB locks the conflicting keys before it checks the latest committed
 values, also in optimistic mode. Concurrent upserts can return retryable
@@ -261,7 +261,7 @@ supported either. The name of a user-declared primary-key constraint can't be a
 conflict target. Use the primary-key columns or `<table>_pkey`. The upsert
 keywords, such as `UPSERT` and `EXCLUDED`, can also be identifiers.
 
-## UPDATE
+## UPDATE {#update}
 
 Change selected columns of the rows that match a condition. Columns that aren't
 in `SET` don't change.
@@ -292,7 +292,7 @@ and all constraints.
 CamusDB updates the affected indexes and fires the `UPDATE` triggers of the
 table. A constraint or trigger failure rolls back the changes of the statement.
 
-### Limit updated rows
+### Limit updated rows {#limit-updated-rows}
 
 Place `LIMIT` after `WHERE`, before an optional `RETURNING` list.
 
@@ -322,7 +322,7 @@ WHERE id = @id;
 For the supported subquery forms, see
 [subquery rules](/docs/joins-and-subqueries#subqueries-in-where).
 
-## DELETE
+## DELETE {#delete}
 
 `DELETE` removes the rows that match a condition, with their index entries.
 
@@ -354,7 +354,7 @@ of the subquery makes the `NOT IN` condition unknown. See
 `OFFSET` aren't supported. To match rows through other tables, use
 [`DELETE ... USING`](#joined-writes).
 
-### Limit deleted rows
+### Limit deleted rows {#limit-deleted-rows}
 
 Bound a cleanup operation with a literal or parameterized `LIMIT`.
 
@@ -385,7 +385,7 @@ To delete expired rows continuously, use [row-level TTL](/docs/row-level-ttl).
 To empty a full table, use [TRUNCATE](/docs/truncate-table). It doesn't delete
 rows one by one, and its transaction and trigger behavior is different.
 
-## A WHERE clause is mandatory
+## A WHERE clause is mandatory {#a-where-clause-is-mandatory}
 
 `UPDATE` and `DELETE` need a `WHERE` clause. If you forget the filter, the
 statement returns `CADB0400` and changes no rows. This applies to a bare
@@ -504,7 +504,7 @@ returned rows.
 
 <span id="insert-returning"></span>
 
-### What RETURNING can contain
+### What RETURNING can contain {#what-returning-can-contain}
 
 The `RETURNING` list is a select list over the target table.
 
@@ -526,7 +526,7 @@ before any row is written.
 | A sequence call, such as `nextval` | `CADB0547` `SequenceCallNotAllowedHere` |
 | A name that is not a column of the target table | `CADB0404` `UnknownColumn` |
 
-### What values come back
+### What values come back {#what-values-come-back}
 
 `RETURNING` returns the stored row, after defaults and type conversion.
 
@@ -549,7 +549,7 @@ Inserted rows are returned in insert order. For `INSERT ... SELECT`, this is the
 order of the source query. `UPDATE` and `DELETE` return rows in the order that
 CamusDB changes them. Don't depend on that order.
 
-### Transactions and retries
+### Transactions and retries {#transactions-and-retries}
 
 An autocommit write with `RETURNING` that is sent to a query endpoint uses a
 read-write transaction. CamusDB commits the write before it sends the schema or
@@ -560,7 +560,7 @@ In an explicit transaction, the rows are returned before the final `COMMIT`, as
 for any other statement. If the transaction rolls back, the writes are
 removed.
 
-### Privileges
+### Privileges {#privileges}
 
 A write with `RETURNING` needs the write privilege and `SELECT` on the target
 table. The `RETURNING` list reads stored values, including defaults.
@@ -570,7 +570,7 @@ For example, a user with only `UPDATE` can run a regular `UPDATE`, but
 For `INSERT ... SELECT ... RETURNING`, the source tables also need `SELECT`, as
 they do for a regular `INSERT ... SELECT`.
 
-### Size limits
+### Size limits {#size-limits}
 
 Returned rows that are collected before the commit also follow
 `max_buffered_result_rows` (1,000,000) and `max_buffered_result_bytes` (256 MiB
@@ -599,7 +599,7 @@ For large returned row sets, you have two options.
 See the [HTTP API](/docs/http-api#post-execute-sql-non-query) and
 [gRPC API](/docs/grpc-api#sql-service) references for the request fields.
 
-## Concurrent updates and deletes
+## Concurrent updates and deletes {#concurrent-updates-and-deletes}
 
 One `UPDATE` or `DELETE` statement is protected from concurrent commits to the
 same row. CamusDB finds the candidate rows, takes exclusive row locks, reads
@@ -651,7 +651,7 @@ the target columns with the alias. A bare column name that the target and a
 source both have is ambiguous (`CADB0400`). A self join needs an alias on at
 least one copy of the target.
 
-### Matching and concurrent writes
+### Matching and concurrent writes {#matching-and-concurrent-writes}
 
 The statement collects the matching target keys and source values before it
 writes. A self join therefore reads the rows as the matching phase found them.
@@ -682,7 +682,7 @@ WHERE d.account_id = a.id;
 
 A `DELETE` removes a target row once, also if it matches several source rows.
 
-### Joined-write limits
+### Joined-write limits {#joined-write-limits}
 
 - `WHERE` is required. Use `WHERE TRUE` when all matching rows must change.
 - `LIMIT` isn't supported in these forms, or in an `UPDATE` or `DELETE` whose

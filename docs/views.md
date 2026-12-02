@@ -54,7 +54,7 @@ CREATE TABLE archived_orders (
 
 </details>
 
-## Quick example
+## Quick example {#quick-example}
 
 Create a view for open orders and read it like a table:
 
@@ -98,7 +98,7 @@ CREATE VIEW order_summary (order_id, who, amount) AS
   SELECT id, customer, total FROM orders;
 ```
 
-## How CamusDB reads a view
+## How CamusDB reads a view {#how-camusdb-reads-a-view}
 
 Before CamusDB plans a statement, it replaces each view reference with the
 view's query, as a subquery in the `FROM` clause. A query on a view is planned
@@ -138,7 +138,7 @@ For more information, see [Copying query results](/docs/insert-select-and-ctas).
 You can also write through a simple view. See
 [Write through a view](#write-through-a-view).
 
-## Write through a view
+## Write through a view {#write-through-a-view}
 
 DML statements can target a view whose body reads one table, as in PostgreSQL.
 CamusDB rewrites the statement into the same statement on the table. This means
@@ -165,7 +165,7 @@ If the view doesn't have a check option, an `INSERT` can write a row that the
 view doesn't show, for example a row with `customer = 'globex'`. To prevent this, use
 [`WITH CHECK OPTION`](#with-check-option).
 
-### Which views you can write through
+### Which views you can write through {#which-views-you-can-write-through}
 
 You can write through a view if its body reads exactly one table, or one view
 that you can write through. The body also can't have any of the following:
@@ -195,7 +195,7 @@ Upserts, such as `INSERT ... ON CONFLICT`, can't target a view. Joined writes,
 such as `UPDATE ... FROM`, can't target a view either. They return `CADB0533`.
 Write to the table.
 
-### WITH CHECK OPTION
+### WITH CHECK OPTION {#with-check-option}
 
 With a check option, a row written through the view must be a row that the view
 shows. Otherwise, the statement returns `CADB0527`, and it doesn't write rows:
@@ -222,7 +222,7 @@ If the query reads another view, that underlying view is checked at write time.
 For example, a write through a view over an aggregate view returns `CADB0525`.
 Replacing an underlying view with an aggregate view can cause the same error.
 
-### Privileges for writes
+### Privileges for writes {#privileges-for-writes}
 
 You need the write privilege of the statement on the view, for example `INSERT`.
 You don't need a grant on the table. The owner of the view needs that
@@ -231,14 +231,14 @@ read. If the owner doesn't have it, the write returns `CADB0517`. The message
 names the owner. A subquery that you write in the statement reads its
 tables with your privileges.
 
-## What a view body can contain
+## What a view body can contain {#what-a-view-body-can-contain}
 
 The query in a view definition is called the view body. Subqueries in the
 body's `WHERE` clause follow the same rules as in a top-level query. This
 includes correlated subqueries and `EXISTS`. Subqueries read their tables with the view owner's privileges, like
 the rest of the body.
 
-### Set operations
+### Set operations {#set-operations}
 
 A body can combine queries with `UNION`, `INTERSECT`, and `EXCEPT`, including
 the `ALL` variants:
@@ -271,7 +271,7 @@ A recursive CTE is stored with its `WITH RECURSIVE` clause, wrapped in a
 subquery.
 `SHOW CREATE VIEW` prints that form, and the output parses again.
 
-## Checks when you create a view
+## Checks when you create a view {#checks-when-you-create-a-view}
 
 When you run `CREATE VIEW`, CamusDB resolves each name in the body. A mistake shows up when you create the view, before anyone reads it:
 
@@ -285,7 +285,7 @@ CamusDB doesn't execute the body at creation. For example,
 appears when you read the view. Unknown names and known type errors fail at
 creation.
 
-### Name each output column
+### Name each output column {#name-each-output-column}
 
 Each expression in the select list needs a name:
 
@@ -346,7 +346,7 @@ That statement returns error `CADB0400`.
 An index hint on a view reference is also an error, because a view doesn't have
 indexes.
 
-## Replace a view
+## Replace a view {#replace-a-view}
 
 `CREATE OR REPLACE VIEW` can change the body and add columns at the end. It must
 keep the names, types, and order of the existing columns:
@@ -372,7 +372,7 @@ CREATE OR REPLACE VIEW v AS
   SELECT id, customer, total FROM orders WHERE status = 'closed';
 ```
 
-## Rename a view
+## Rename a view {#rename-a-view}
 
 ```camussql
 ALTER VIEW open_orders RENAME TO active_orders;
@@ -380,7 +380,7 @@ ALTER VIEW open_orders RENAME TO active_orders;
 
 Views that read the renamed view continue to work.
 
-## Schema changes under a view
+## Schema changes under a view {#schema-changes-under-a-view}
 
 A view tracks the tables and columns it reads by internal ID. This means that
 renames don't affect the view, and a drop that would break the view fails.
@@ -417,7 +417,7 @@ A column rename fails in two cases:
    output column or a base column, and CamusDB doesn't guess which one you
    meant.
 
-### Drop a table, view, or column
+### Drop a table, view, or column {#drop-a-table-view-or-column}
 
 A drop fails if a view depends on the object:
 
@@ -457,7 +457,7 @@ reads at each refresh.
 Note that the check can miss a column reference that CamusDB can't link to
 exactly one table. A view with such a reference doesn't block the column drop.
 
-### Cycles
+### Cycles {#cycles}
 
 A view can't depend on itself. CamusDB checks for cycles when you run
 `CREATE VIEW` or `CREATE OR REPLACE VIEW`:
@@ -471,7 +471,7 @@ CREATE OR REPLACE VIEW b AS SELECT id FROM a;
 [`max_view_expansion_depth`](#configuration) also limits how deeply views can
 nest.
 
-### Size limits
+### Size limits {#size-limits}
 
 The nesting depth doesn't limit how much a view expands to. For example, when
 each of ten views reads the view below it twice, a read of the top view expands
@@ -491,7 +491,7 @@ each of ten views reads the view below it twice, a read of the top view expands
 The view limits return `CADB0563`, and the message names the setting. See
 [Configuration](#configuration).
 
-### Reserved name prefixes
+### Reserved name prefixes {#reserved-name-prefixes}
 
 Names of tables and views, including materialized views, can't start with
 `__camus_rel_`.
@@ -503,7 +503,7 @@ CREATE TABLE __camus_rel_7 (id INT64 PRIMARY KEY);
 -- CADB0400: table name '__camus_rel_7' starts with '__camus_rel_', which is reserved
 ```
 
-## Ownership and security
+## Ownership and security {#ownership-and-security}
 
 A view reads its tables with the privileges of its owner. A user with access to
 the view can read the rows and columns that it exposes, even if the user can't
@@ -550,7 +550,7 @@ Ownership rules:
   revoked later, a read of the outer view returns `CADB0517`, and the message
   names the owner.
 
-## Views and the result cache
+## Views and the result cache {#views-and-the-result-cache}
 
 Queries that read a view aren't served from the
 [query result cache](/docs/query-result-cache). The cache tracks changes to
@@ -563,7 +563,7 @@ read from storage.
 Materialized views are physical tables. The cache handles them like any other
 table.
 
-## Inspect views
+## Inspect views {#inspect-views}
 
 ```camussql
 SHOW VIEWS;
@@ -609,12 +609,12 @@ SHOW CREATE VIEW v;
 You can run the output to recreate the view. It parses back into the same
 query.
 
-## In a cluster
+## In a cluster {#in-a-cluster}
 
 In a cluster, you can send view DDL to any node. See
 [Distributed schema](/docs/distributed-schema#how-a-schema-change-flows).
 
-## Configuration
+## Configuration {#configuration}
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -631,7 +631,7 @@ These are runtime cluster settings. A value of `0` or less turns off a limit.
 For more information, see [Configuration](/docs/configuration) and
 [`SHOW VARIABLES`](/docs/show-variables).
 
-## Differences from PostgreSQL
+## Differences from PostgreSQL {#differences-from-postgresql}
 
 | Area | CamusDB | Notes |
 | --- | --- | --- |
@@ -646,12 +646,12 @@ For more information, see [Configuration](/docs/configuration) and
 | `*` combined with other columns | Not allowed | See [`SELECT *` is expanded at creation](#select-star). |
 | `AS OF SYSTEM TIME` in a body | Not allowed | See [Not allowed in a view body](#not-allowed-in-a-view-body). |
 
-## Not implemented yet
+## Not implemented yet {#not-implemented-yet}
 
 - **Column renames in two cases.** See
   [Rename tables and columns](#a-rename-is-transparent).
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Materialized views](/docs/materialized-views) for stored results.
 - [Inspecting the database](/docs/sql-inspection) for the `SHOW` statements.

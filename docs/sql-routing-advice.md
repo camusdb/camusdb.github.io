@@ -32,7 +32,7 @@ The [.NET driver](/docs/dotnet-driver#learned-routing) and the
 learned routing. You need the rest of this page if you write your own client,
 or if you want to know why a response has no advice.
 
-## When advice appears
+## When advice appears {#when-advice-appears}
 
 A successful response has advice if all the following are true:
 
@@ -76,7 +76,7 @@ The response has a `routing` object next to the rows:
 In gRPC, the advice is the `routing` field of the response. A streamed query
 sends one `RoutingAdvice` message after the rows.
 
-## Eligible statements
+## Eligible statements {#eligible-statements}
 
 A response names a node if the statement uses one base table, and all the key
 spaces of that table are on one partition. With
@@ -100,7 +100,7 @@ Other statements get a `clear` advice, or no advice:
 | Queries with a [cache hint](/docs/query-result-cache), such as `{cache=name}` | `clear`, reason `cacheAffinity` |
 | Statements without a table, such as `SHOW TABLES` and `SELECT 1` | No `routing` object |
 
-## Metadata
+## Metadata {#metadata}
 
 | Field | Meaning |
 | --- | --- |
@@ -118,7 +118,7 @@ old leader is forwarded, and the result is correct. If the server can't build
 the advice after a statement succeeds, the response doesn't have advice. The
 statement result is the same.
 
-## Transactions
+## Transactions {#transactions}
 
 Statements in an explicit transaction can also get advice. However, advice
 doesn't move a running transaction. The transaction executes on the endpoint
@@ -137,7 +137,7 @@ split during the transaction can add forwarding, but the results are correct.
 A table whose rows are already split gets a coordinator that isn't pinned.
 Autocommit statements aren't pinned.
 
-## Configuration
+## Configuration {#configuration}
 
 ```yaml
 sql_routing_advice_enabled: true

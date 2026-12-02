@@ -32,7 +32,7 @@ shows the client connections of the node. `SHOW TRANSACTIONS` shows the
 explicit transactions that clients keep open, also the ones that wait between
 statements. The cluster forms ask each member and merge the rows.
 
-## Running queries
+## Running queries {#running-queries}
 
 `SHOW QUERIES` returns one row for each statement that is executing on the
 node, oldest first. The output includes the `SHOW QUERIES` statement.
@@ -95,7 +95,7 @@ A statement that returns rows is listed until its cursor ends. If a client reads
 slowly, the query is visible, and `rows_returned` grows as the client reads
 rows.
 
-## Client connections
+## Client connections {#client-connections}
 
 `SHOW CONNECTIONS` returns one row for each client TCP or QUIC connection of
 the node. It tracks the client ports of the node, including the gRPC port. QUIC
@@ -134,7 +134,7 @@ SHOW CONNECTIONS;
 HTTP/2 can carry many concurrent calls on one connection. This means that one
 gRPC channel usually appears as one connection row.
 
-## Cancel a query
+## Cancel a query {#cancel-a-query}
 
 `CANCEL QUERY '<query_id>'` asks CamusDB to stop one running query. You can send
 the cancel to any node. The id identifies the node that owns the query, and the
@@ -160,7 +160,7 @@ those rows before the error.
 | `CADB0553` | The node that can own the query didn't answer before the timeout. The query can continue to execute. |
 | `CADB0554` | The cancelled statement returns this code to its client. |
 
-## Open transactions
+## Open transactions {#open-transactions}
 
 `SHOW TRANSACTIONS` returns one row for each open explicit transaction of the
 node, oldest first. An explicit transaction is one that a client began with
@@ -189,7 +189,7 @@ statement isn't listed. `SHOW QUERIES` shows that statement.
 | `holds_ddl_lock` | `true` when its DDL has the DDL lock of the database (transactional DDL). The other DDL statements of that database wait for it. |
 | `error` | `NULL` for normal rows. The cluster forms use it when a node didn't answer. |
 
-## Kill a transaction
+## Kill a transaction {#kill-a-transaction}
 
 `KILL TRANSACTION '<transaction_id>'` rolls back one open transaction and
 releases its locks. When the kill succeeds, the transaction is gone from
@@ -224,7 +224,7 @@ that the transaction committed.
 | `CADB0569` | The kill is in effect, but the rollback failed. The storage node releases the locks when the session of the transaction expires. |
 | `CADB0501` | A commit or rollback of the transaction won, or the outcome of its last commit isn't known yet. |
 
-## Find and end a blocking transaction
+## Find and end a blocking transaction {#find-and-end-a-blocking-transaction}
 
 Writes to a table fail with a conflict or lock error, or a schema change waits,
 and `SHOW QUERIES` shows no statement that explains it. Often an idle
@@ -252,7 +252,7 @@ transaction has the locks.
 If you don't kill it, the idle reaper rolls the transaction back after
 `transaction_idle_timeout_ms` (5 minutes by default).
 
-## Visibility and permissions
+## Visibility and permissions {#visibility-and-permissions}
 
 When authentication is off, all callers see all the rows, they can cancel any
 cancellable query, and they can kill any transaction.
@@ -268,7 +268,7 @@ A cancel of the query of another user returns `CADB0551`, and a kill of the
 transaction of another user returns `CADB0566`: the same errors as an unknown
 id. This means that ids don't disclose the activity of other users.
 
-## Cluster forms
+## Cluster forms {#cluster-forms}
 
 The `SHOW CLUSTER` forms ask each cluster member for its local rows. If a node doesn't answer before
 `cluster_activity_peer_timeout_ms`, it gives one row with `node` and `error`
@@ -282,7 +282,7 @@ the connections between nodes from frequent dashboard polling.
 
 On a standalone node, the cluster forms return the same rows as the local forms.
 
-## Runtime settings
+## Runtime settings {#runtime-settings}
 
 The following runtime settings control the feature. Their scope is the node,
 and you can change them with
@@ -304,7 +304,7 @@ When `query_activity_enabled` is off, new statements aren't listed, and
 `CANCEL QUERY` can't find them. Statements that are already listed leave the
 list when they finish. `SHOW CONNECTIONS` continues to work.
 
-## Limits
+## Limits {#limits}
 
 - Typed row APIs, such as `/query` and the gRPC `CamusRows` service, aren't
   listed. They don't send SQL text.

@@ -27,7 +27,7 @@ For application parameters and results, see the type mappings of the
 to the transport format. The SQL types below describe the values and rules that
 your application uses.
 
-## Type reference
+## Type reference {#type-reference}
 
 | SQL type | Stores | Indexable | Notes |
 | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ CREATE TABLE events (
 );
 ```
 
-## Type aliases
+## Type aliases {#type-aliases}
 
 | Alias | Canonical type |
 | --- | --- |
@@ -101,7 +101,7 @@ Store UUID identifiers in a `UUID` or `GUID` column. CamusDB stores a native
 UUID as a compact 128-bit value with a fixed-width, order-preserving index
 encoding. It takes less space than UUID text in a `STRING` column.
 
-## Integer type names
+## Integer type names {#integer-type-names}
 
 Choose an integer declaration that matches the values your application stores.
 
@@ -142,7 +142,7 @@ their widths. Use `BIGINT` or `INT64` when values can be larger than 32 bits.
 separate bounds, and a generated value outside the column range fails the
 write.
 
-## Integer overflow
+## Integer overflow {#integer-overflow}
 
 `INT64` ranges from `-9223372036854775808` to `9223372036854775807`. A result
 outside that range returns `CADB0420` (`IntegerValueOutOfRange`), for example
@@ -163,7 +163,7 @@ divided by `-1` is `0`; dividing it by `-1` raises `CADB0420`.
 An overflow fails the statement. In an explicit transaction, it also
 [aborts the transaction](/docs/sql-transactions#failed-statements).
 
-## Floating-point values
+## Floating-point values {#floating-point-values}
 
 `FLOAT64` and `FLOAT32` support infinity and NaN, following PostgreSQL's
 comparison rules. Use a string conversion to construct them.
@@ -217,7 +217,7 @@ and all NaNs share a key above infinity. Drop and recreate the affected index;
 indexes containing neither value need no rebuild. See
 [Drop an index](/docs/sql-indexes#drop-an-index).
 
-## Exact decimal numbers
+## Exact decimal numbers {#exact-decimal-numbers}
 
 `NUMERIC` stores exact decimal values with the same range as Spanner GoogleSQL
 `NUMERIC`: 38 total digits with 9 digits after the decimal point. The largest
@@ -257,7 +257,7 @@ The result type of arithmetic depends on the operands.
 
 `ARRAY(NUMERIC)` is not supported yet.
 
-## String and bytes length
+## String and bytes length {#string-and-bytes-length}
 
 `STRING(N)`, CHAR(N), and VARCHAR(N) accept at most `N` Unicode code points.
 An emoji such as `🙂` counts as one, and it fits in `CHAR(1)`. A bare `STRING`
@@ -292,7 +292,7 @@ Strings compare in binary UTF-16 code-unit order, also in sorting and in
 indexes. There is no locale-sensitive collation and no `COLLATE`
 clause. Use `LOWER` when a comparison must ignore case.
 
-### Characters and valid Unicode
+### Characters and valid Unicode {#characters-and-valid-unicode}
 
 Text lengths and positions count Unicode code points, as in `length`,
 `substring`, and the regex functions. For example,
@@ -313,7 +313,7 @@ valid text and can't detect the change. Validate text at the boundaries of your
 application. [Regex matching](/docs/functions-regex#matching-rules) uses UTF-16
 units, and its results for emoji can differ from PostgreSQL.
 
-### Large values
+### Large values {#large-values}
 
 A large value, such as a long `STRING`, can be stored compressed, or under a
 separate key outside the row. Each column has a storage strategy, such as the
@@ -333,7 +333,7 @@ The strategy doesn't change the values that queries return. It changes the I/O
 of queries and the size of each stored row version. See
 [Large Values](/docs/storage-layout).
 
-## Arrays
+## Arrays {#arrays}
 
 `ARRAY(T)` stores an ordered list of values of one type. The element type must
 be scalar.
@@ -372,7 +372,7 @@ SET labels = ARRAY[]
 WHERE id = STR_ID('507f1f77bcf86cd799439011');
 ```
 
-## SQL literal formats
+## SQL literal formats {#sql-literal-formats}
 
 | Type | SQL literal form | Example |
 | --- | --- | --- |
@@ -400,7 +400,7 @@ offset such as `+00`, which pg_dump writes, returns an error. Write `+00:00` or
 returned in canonical form: lowercase, with hyphens. Invalid input, such as a
 malformed date or UUID, returns `CADB0400` (`InvalidInput`).
 
-#### Typed date/time literals
+#### Typed date/time literals {#typed-datetime-literals}
 
 A typed literal, such as `DATE '2026-03-15'` or
 `TIMESTAMP '2026-03-15T12:00:00Z'`, is the same as a cast of its text.
@@ -419,7 +419,7 @@ For a default, put a typed literal in parentheses:
 character, the error shows the code point and the position, and an ASCII
 replacement when one exists.
 
-## String literals
+## String literals {#string-literals}
 
 CamusDB supports two forms of string literal.
 
@@ -475,7 +475,7 @@ kept: `E'\d+'` stores `d+`. For a literal backslash, use a regular string.
 parser can read again. They use the regular form, and they use `E'...'` if the
 value contains a control character.
 
-### Bytes literals
+### Bytes literals {#bytes-literals}
 
 Use `X'...'` for a typed bytes literal.
 
@@ -494,7 +494,7 @@ A hexadecimal number such as `0xFF` isn't a valid literal, and it returns
 is known, for example in a write to a `BYTES` column. `X'...'` has the bytes
 type, and it is the recommended literal.
 
-### Array literals
+### Array literals {#array-literals}
 
 Use `ARRAY[...]` for an inline array value. Each element can be any scalar
 expression.
@@ -527,7 +527,7 @@ VALUES (GEN_ID(), ARRAY[]);
 
 Nested array literals return an error.
 
-## Intervals
+## Intervals {#intervals}
 
 Use intervals for rolling time windows and elapsed durations. A
 calendar month follows the calendar: January 31 plus one month is the last day
@@ -543,7 +543,7 @@ SELECT CAST('2024-01-31' AS DATE) + INTERVAL '1 month';
 SELECT finished_at - started_at AS duration FROM jobs;
 ```
 
-### Literals and casts
+### Literals and casts {#literals-and-casts}
 
 | Form | Example |
 | --- | --- |
@@ -571,7 +571,7 @@ must be numeric: `INTERVAL '3' HOUR` works; `INTERVAL '1 day' HOUR` fails.
 Only text casts to an interval. Give numeric values a unit, or multiply them
 by an interval: `days_to_ship * INTERVAL '1 day'`.
 
-### Arithmetic and comparison
+### Arithmetic and comparison {#arithmetic-and-comparison}
 
 | Expression | Result |
 | --- | --- |
@@ -605,7 +605,7 @@ For an indexed timestamp, keep the column outside the calculation:
 `created_at + INTERVAL '7 days' > now()` does not provide that range bound.
 Use `EXPLAIN` to inspect the plan.
 
-### Results and limitations
+### Results and limitations {#results-and-limitations}
 
 The drivers return interval results as ISO-8601 strings, such as `P1Y2M3DT4H5M6.5S`. Zero is `PT0S`; mixed signs are preserved,
 for example `P-1DT2H`. Casting an interval to `STRING` or concatenating it
@@ -628,7 +628,7 @@ A comparison with the string `'1 day'` returns an error. Compare with
 For functions such as calendar ages and time buckets, see
 [Interval functions](/docs/functions-datetime#interval-functions).
 
-## Casts
+## Casts {#casts}
 
 `CAST(value AS type)` works with scalar types. The PostgreSQL shorthand
 `value::type` is equivalent.
@@ -649,7 +649,7 @@ SELECT "42"::INT64 + 1;
 See [Conversion Functions](/docs/functions-conversion) for the equivalent `to_*`
 functions.
 
-### Casting to a length
+### Casting to a length {#casting-to-a-length}
 
 An explicit cast to `STRING(N)` returns the first `N` Unicode code points.
 A cast to `BYTES(N)` returns the first `N` bytes. Shorter values and `NULL`
@@ -668,7 +668,7 @@ in casts too. The length must be a positive integer. An invalid length returns
 If a view or `CHECK` constraint was created by a build that discarded the
 length when saving the cast, recreate it to apply the length.
 
-### Casting floats to integers
+### Casting floats to integers {#casting-floats-to-integers}
 
 A cast of a float to an integer rounds halfway values away from zero. For
 example, `CAST(2.5 AS INT64)` is 3, and `CAST(-2.5 AS INT64)` is -3. The same
@@ -684,7 +684,7 @@ Stored `CHECK` expressions use the current rounding for later writes. A
 materialized view has its old values until the next refresh. During a rolling
 upgrade, keep the nodes on the same version when results must agree.
 
-### Conversions on write
+### Conversions on write {#conversions-on-write}
 
 When `INSERT` or `UPDATE` writes a value to a column, the conversions in this
 table happen automatically.
@@ -702,7 +702,7 @@ Other pairs return `CADB0401`. For example, `'30'` in an `INT64` column and
 these columns. Expressions don't convert strings: `SELECT '5' + 1` returns
 `CADB0400`.
 
-## Comparing different types
+## Comparing different types {#comparing-different-types}
 
 A comparison of two types that don't have a comparison rule returns an error. It doesn't return
 `false`. For example, `5 = '5'` returns `CADB0400` (`InvalidInput`). Write
@@ -728,7 +728,7 @@ A new CHECK definition with known incompatible types is rejected at definition
 time. A type error while CamusDB evaluates an existing check fails the
 write with `CADB0303`.
 
-## Errors before reading rows
+## Errors before reading rows {#errors-before-reading-rows}
 
 Some errors are found from the types alone, before rows are read. They fail the
 statement also on an empty table or with `WHERE FALSE`. An unused branch fails
@@ -753,7 +753,7 @@ divisions for this check. Stored view and `CHECK` definitions report constant
 division errors when they are used. CTAS and materialized view creation execute
 the query immediately.
 
-## Conditional result types
+## Conditional result types {#conditional-result-types}
 
 `CASE`, `COALESCE`, `IFNULL`, `NVL`, `IF`, `GREATEST`, and `LEAST` return one
 common type for all branches. The value of a branch is converted to that type
@@ -787,7 +787,7 @@ and queries over empty tables. `CASE` and `IF` select one branch. The null
 functions, such as `COALESCE`, stop at the first value that isn't `NULL`. See
 [Null functions](/docs/functions-null) for examples and `IF` syntax.
 
-## Reserved type keywords
+## Reserved type keywords {#reserved-type-keywords}
 
 The type names and their aliases are reserved keywords.
 

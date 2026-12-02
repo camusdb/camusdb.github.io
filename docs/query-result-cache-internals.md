@@ -21,7 +21,7 @@ The page also uses two more terms.
   CamusDB computed a strict entry. Strict validation compares the
   `LastModified` value of each dependency with it.
 
-## The read path
+## The read path {#the-read-path}
 
 For an eligible query, `QueryExecutor` follows six steps (see
 `QueryWithCache`).
@@ -98,7 +98,7 @@ generation of the row bucket increases with any write to the table. The row buck
 A join can't use this path. It reads the buckets of more than one table, and
 one bucket wouldn't cover the others.
 
-## Dependency capture
+## Dependency capture {#dependency-capture}
 
 Scan and join operators send what they read to a collector for the request, the
 `QueryDependencyCollector`. CamusDB attaches the collector only on the cache
@@ -128,7 +128,7 @@ Two limits can cut the set.
   change. A set that is too wide is safe, and it only evicts the entry more
   often.
 
-## Same-node invalidation
+## Same-node invalidation {#same-node-invalidation}
 
 CamusDB invalidates entries at the transaction boundary. Batch writes and
 single-row writes get the same coverage.
@@ -161,7 +161,7 @@ database or table. The cost of an invalidation depends on the key spaces
 that a write touched and the entries that overlap them. It doesn't depend on
 the total number of cached entries.
 
-## The publish gate
+## The publish gate {#the-publish-gate}
 
 The gate prevents a race. A query misses and executes, and it publishes an
 entry at the same time that a write commits to the same key space. If the publish happened
@@ -232,7 +232,7 @@ The protocol can reject a publish that would have been safe. The query then
 executes again because another row in the same bucket changed. A stale entry
 can't remain after a committed write.
 
-## TTL and strict validation
+## TTL and strict validation {#ttl-and-strict-validation}
 
 The guarantees above don't cover writes on other nodes. A commit on another
 node doesn't change the in-memory index of this node. Two mechanisms limit the
@@ -281,7 +281,7 @@ Correctness also depends on two rules.
 Strict validation can cost as much as a range scan. Use it when you need
 correct results across several nodes.
 
-## The fingerprint
+## The fingerprint {#the-fingerprint}
 
 Two queries that differ in meaning must not share an entry.
 
@@ -313,7 +313,7 @@ queries that differ only in their constants. The result fingerprint adds the
 literal values back. The plan cache ignores them on purpose, but the result
 cache must include them.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Query result cache](/docs/query-result-cache)
 - [Transactions and isolation](/docs/serializable-transactions)

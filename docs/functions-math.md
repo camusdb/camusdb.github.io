@@ -31,7 +31,7 @@ returns `CADB0400`. Cast the value first, for example
 | `sign(value)` | `INT64` | The sign of `value`: `-1`, `0`, or `1`. |
 | `random()` | `FLOAT64` | A volatile value at or above `0.0` and below `1.0`. |
 
-## Examples
+## Examples {#examples}
 
 ```camussql
 SELECT abs(year - 2000) AS delta
@@ -67,7 +67,7 @@ The return type depends on the input type:
   or `NUMERIC` input returns `NUMERIC`. A `FLOAT64` input returns `FLOAT64`.
 - Logarithms and `exp` return `FLOAT64`, also for `NUMERIC` arguments.
 
-## Trigonometry and angles
+## Trigonometry and angles {#trigonometry-and-angles}
 
 Use these functions for geometry and periodic measurements. They return
 `FLOAT64`, also for `INT64` and `NUMERIC` inputs. A `NULL` argument returns
@@ -107,7 +107,7 @@ The following rules apply to special values:
 - A conversion that overflows, or that underflows a finite value to zero,
   returns `CADB0421`.
 
-## Errors
+## Errors {#errors}
 
 The following inputs return an error:
 

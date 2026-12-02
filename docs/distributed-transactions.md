@@ -43,7 +43,7 @@ Two components do this work:
   [Raft](/docs/concepts#raft) consensus algorithm. Raft commits a write when a
   [majority](/docs/concepts#majority) of the copies of the partition have it.
 
-## Guarantees across partitions
+## Guarantees across partitions {#guarantees-across-partitions}
 
 A distributed transaction has the guarantees of a local SQL transaction:
 
@@ -61,7 +61,7 @@ client can continue it across requests with the transaction id. This is the
 best way to get a consistent report across partitions. For more information,
 see [Serializable read-only transactions](/docs/transactions-locking-internals#serializable-read-only-transactions).
 
-## How a commit works
+## How a commit works {#how-a-commit-works}
 
 In PostgreSQL, one server decides whether a transaction committed. In a
 cluster, two keys can belong to partitions with different
@@ -128,7 +128,7 @@ on one leader. The CamusDB cluster tests cover this path. For the order in
 which Kahuna commits the participants and makes the decision durable, see
 [Transaction internals](/docs/transactions-locking-internals#the-durability-of-a-commit-decision).
 
-## Durability across a leader change
+## Durability across a leader change {#durability-across-a-leader-change}
 
 Committed transactional writes go through the same replicated log as other
 writes: the [write-ahead log](/docs/concepts#wal) of the partition. A
@@ -151,7 +151,7 @@ This protects commits during failures:
 This means that a SQL transaction can't be partly committed. It commits
 through the replicated commit path, or it fails and can be retried.
 
-## Internal retries
+## Internal retries {#internal-retries}
 
 The storage layer can retry one part of a transaction without applying it
 twice. Each registered operation has an operation id. If a write reaches a
@@ -163,7 +163,7 @@ These retries are internal. If an explicit serializable transaction fails, your
 application must execute it again from `BEGIN`. The next attempt can see
 different data.
 
-## Conflict detection
+## Conflict detection {#conflict-detection}
 
 The current implementation uses the following mechanisms:
 
@@ -174,14 +174,14 @@ The current implementation uses the following mechanisms:
 - Transaction timestamps from the HLC.
 - Read dependency checks and write intent checks in the Kahuna coordinator.
 
-### Write-write conflicts
+### Write-write conflicts {#write-write-conflicts}
 
 When two transactions update the same key, one of them must wait, abort, or
 fail to prepare. They can't both commit conflicting writes to the same key.
 With the default pessimistic locking, the second update waits until the first
 transaction commits or rolls back. Then it applies its change to the new value.
 
-### Phantom protection
+### Phantom protection {#phantom-protection}
 
 Each scan in a serializable read-write transaction takes a shared range lock
 over the [span](/docs/concepts#ranges-and-spans) that it reads. A span is a
@@ -193,7 +193,7 @@ A concurrent transaction can't insert, change, or delete a row in a locked
 range until the lock holder commits or rolls back. This prevents phantoms.
 Other readers can continue.
 
-### Read-write conflicts
+### Read-write conflicts {#read-write-conflicts}
 
 The Kahuna coordinator also checks the read set. It looks for data that the
 transaction read and that changed before the commit.
@@ -206,7 +206,7 @@ the `default_transaction_locking` setting. For more information, see
 
 When your application gets a serialization failure, retry the transaction.
 
-## How HLC timestamps fit in
+## How HLC timestamps fit in {#how-hlc-timestamps-fit-in}
 
 A distributed transaction needs an order that is the same on all nodes. CamusDB
 gets this order from Hybrid Logical Clock (HLC) timestamps, through Kahuna.
@@ -243,7 +243,7 @@ start of transaction A, the commit timestamp of B moves forward to match. B
 can't commit with an older timestamp, because that would break the serial
 order.
 
-## Retryable failures
+## Retryable failures {#retryable-failures}
 
 Most failures abort the transaction with no committed changes. Examples are
 a conflict and a failed prepare. Execute the transaction again from `BEGIN`.
@@ -258,7 +258,7 @@ level, see
 [Transactions and isolation](/docs/serializable-transactions#isolation-levels).
 Serializable is the default. Read Committed is available if you select it.
 
-## See also
+## See also {#see-also}
 
 - [Transactions and isolation](/docs/serializable-transactions)
 - [Retries and conflicts](/docs/serializable-retries)

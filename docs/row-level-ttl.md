@@ -12,7 +12,7 @@ The parameters follow a common SQL convention for row-level TTL, also in their
 names and defaults. Some parameters accept fewer values than that convention, and
 some aren't supported. See [Parameter limits](#limits-of-the-parameters).
 
-## Replace your cleanup jobs
+## Replace your cleanup jobs {#replace-your-cleanup-jobs}
 
 TTL means time to live: how long a row remains in the table before it is removed.
 Many tables contain data that is useful only for a limited time.
@@ -37,7 +37,7 @@ expired row until the sweep reaches it. Read
 [Expired rows stay visible](#the-one-thing-to-know-an-expired-row-stays-visible)
 before you rely on TTL for correctness.
 
-## Turn it on
+## Turn it on {#turn-it-on}
 
 The node switch `ttl_enabled` is on by default. To use TTL on a table, name its
 expiry column.
@@ -56,7 +56,7 @@ expire. Use it to keep a row forever. You don't need a separate flag column.
 `ttl_enabled: false` stops the sweep on the node, and no expired rows are
 deleted on that node.
 
-### Turn it off
+### Turn it off {#turn-it-off}
 
 ```camussql
 ALTER TABLE sessions SET (ttl_pause = 'true');   -- stop sweeping, keep the configuration
@@ -66,7 +66,7 @@ ALTER TABLE sessions RESET (ttl);                -- remove all TTL parameters
 `RESET` can also take one parameter, as in `RESET (ttl_job_cron)`. This sets that
 parameter back to its node default.
 
-## Parameters
+## Parameters {#parameters}
 
 Set parameters with `ALTER TABLE t SET (key = value, ...)`, and clear them with
 `RESET`.
@@ -100,7 +100,7 @@ SHOW CREATE TABLE sessions;
 -- CREATE TABLE `sessions` (...) WITH (ttl_expiration_expression = 'expires_at', ttl_grace_ms = 5000);
 ```
 
-### Node defaults
+### Node defaults {#node-defaults}
 
 Each tuning parameter of a table has a node default. Set one policy for the
 cluster, and override it only on the tables that need a different value.
@@ -140,7 +140,7 @@ The sweep deletes rows in the background, and it doesn't check foreign keys. Bot
 return `CADB0533`: turning on TTL for a referenced table, and adding a foreign
 key that references a TTL table.
 
-## Tuning
+## Tuning {#tuning}
 
 Tune `ttl_delete_rate_limit` first. It controls the effect of the sweep on the
 cluster. The batch sizes control the size of each transaction. The default of
@@ -180,7 +180,7 @@ after its expiry time, which covers writers with slow clocks. To keep a row for
 30 days, set the column to 30 days ahead. Don't use a 30-day grace period for
 this.
 
-## Monitoring
+## Monitoring {#monitoring}
 
 ```camussql
 SHOW ENGINE STATS LIKE 'ttl.%';
@@ -268,7 +268,7 @@ One parameter is a CamusDB extension.
 - `ttl_grace_ms` adds a grace period after the expiry time. A column name alone
   can't express a grace period.
 
-## How it works
+## How it works {#how-it-works}
 
 A planner works on one elected node for each database. When the interval of a
 table has passed, the planner creates a run. A run records the table, one expiry

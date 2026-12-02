@@ -13,7 +13,7 @@ between PostgreSQL major versions with `pg_dump` and `psql`.
 You can also use a logical dump to copy a server to a new environment through
 SQL, as an alternative to a [physical backup](/docs/backup-and-restore).
 
-## Storage revisions
+## Storage revisions {#storage-revisions}
 
 Some releases change the layout of the data on disk. A storage revision marks
 such a change. A server of a new revision opens a separate revision directory
@@ -24,7 +24,7 @@ To move data from one revision to the next, dump it with
 The users, grants, and sessions are in the same storage revision as the rows.
 This means that the new server also starts with an empty user catalog.
 
-## What the dump includes
+## What the dump includes {#what-the-dump-includes}
 
 `camus-dump` writes a SQL file for each database, with the following objects in
 load order:
@@ -48,7 +48,7 @@ With `--all-users`, the dump also writes `users.sql` with the accounts and
 A branch is dumped as the full data that the branch can read. The reimported
 copy is a normal database. It isn't linked to the original parent.
 
-### Recreate what the dump leaves out
+### Recreate what the dump leaves out {#recreate-what-the-dump-leaves-out}
 
 | Object | Before the move | After the reimport |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ flowchart TD
     B --> V["Verify, then take<br/>a new full backup"]
 ```
 
-### Extensions and inline code
+### Extensions and inline code {#extensions-and-inline-code}
 
 The extension DLLs aren't in the dump. Before you load it, install the same
 extension builds and their dependencies on each target node. Then configure
@@ -89,7 +89,7 @@ Note that `camus-dump` includes extensions from version 0.16.0, and inline
 functions and triggers from version 0.18.0. With an older version, recreate
 them from your own scripts.
 
-## Dump
+## Dump {#dump}
 
 Run the dump before the upgrade, or run the previous CamusDB version on the old
 revision directory:
@@ -126,7 +126,7 @@ camus-cli -c "Endpoint=http://db1.internal:5095;Database=shop" \
   -e "SELECT COUNT(*) FROM orders"
 ```
 
-## Reimport
+## Reimport {#reimport}
 
 Start the new CamusDB version on the target `data_dir`. If authentication is
 enabled, create the bootstrap superuser as described in
@@ -158,7 +158,7 @@ Load the objects in this order:
 database, and load the file again. You can repeat `CREATE DATABASE IF NOT EXISTS`.
 However, the `INSERT` statements fail on rows that were already loaded.
 
-## Verify
+## Verify {#verify}
 
 After the load, run the following checks:
 
@@ -179,7 +179,7 @@ the descending indexes in `SHOW INDEXES`.
 Take a new full [physical backup](/docs/backup-and-restore) after the
 verification. Then remove the old revision directories from all nodes.
 
-## Batch size and large values
+## Batch size and large values {#batch-size-and-large-values}
 
 For the effect of `--batch` and `--defer-indexes` on a restore, see
 [Shaping the output](/docs/camus-dump#shaping-the-output). Two limits apply to

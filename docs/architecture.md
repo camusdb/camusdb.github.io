@@ -21,7 +21,7 @@ disk. CamusDB divides that work into two layers:
 The SQL layer doesn't know which node owns a key, and the storage layer doesn't
 know what a table is. This is why the same SQL works on one node or on a cluster.
 
-## Overview
+## Overview {#overview}
 
 A CamusDB process is a standalone node or one node of a cluster.
 
@@ -71,7 +71,7 @@ flowchart LR
     end
 ```
 
-## Layers
+## Layers {#layers}
 
 Each layer gives the layer above it a smaller interface:
 
@@ -87,7 +87,7 @@ Each layer gives the layer above it a smaller interface:
 | Consensus and WAL | Order the replicated partition log entries with [Kommander](https://kahunakv.github.io/kommander.github.io/), and recover committed state. |
 | Persistent storage | Store the key/value state and the partition WAL on disk. |
 
-## SQL and query layer
+## SQL and query layer {#sql-and-query-layer}
 
 The SQL layer gives applications a relational model, and the layers below it
 work on key/value entries. The planner and executor support the usual
@@ -98,7 +98,7 @@ see [SELECT](/docs/sql-queries) and
 pipeline, see [Query planning](/docs/query-planning) and
 [Query planner internals](/docs/query-planner-internals).
 
-## Catalog and schema
+## Catalog and schema {#catalog-and-schema}
 
 The catalog stores the descriptors of all schema objects. Each row records its schema version. This means that a stored row
 is decoded with the schema layout that wrote it.
@@ -116,7 +116,7 @@ Online schema changes go through several stages. A node that is behind can't
 do regular work on a table until it has the committed schema. For more
 information, see [Distributed schema changes](/docs/distributed-schema).
 
-## Storage layer
+## Storage layer {#storage-layer}
 
 CamusDB maps each relational object to a key/value key:
 
@@ -132,7 +132,7 @@ storage layer handles the routing and the replication of the keys.
 
 For the key layout and the value encoding, see [Storage](/docs/storage).
 
-## Storage components
+## Storage components {#storage-components}
 
 Three embedded components store the key/value entries:
 
@@ -157,7 +157,7 @@ settings, see [Storage](/docs/storage#the-rocksdb-backend) and
 lower-level details, see
 [the Kahuna storage overview](https://kahunakv.github.io/docs/storage/overview/).
 
-## Transactions
+## Transactions {#transactions}
 
 All SQL work happens in transactions. Kahuna provides the multi-version reads
 and the commit coordination.
@@ -173,7 +173,7 @@ For the guarantees, see [Transactions and isolation](/docs/serializable-transact
 For the commit flow across partitions and the timestamp model, see
 [Distributed transactions and HLC](/docs/distributed-transactions).
 
-## Replication and recovery
+## Replication and recovery {#replication-and-recovery}
 
 In cluster mode, each key belongs to a Raft partition. Each partition elects a
 leader that orders its writes, and
@@ -196,7 +196,7 @@ stored, which limits the replay.
 
 For the recovery path, see [WAL and recovery](/docs/wal-recovery).
 
-## Deployment modes
+## Deployment modes {#deployment-modes}
 
 | Mode | Description |
 | --- | --- |
@@ -206,7 +206,7 @@ For the recovery path, see [WAL and recovery](/docs/wal-recovery).
 For startup commands, see [Cluster mode](/docs/cluster). For the settings, see
 [Configuration](/docs/configuration).
 
-## Suggested reading order
+## Suggested reading order {#suggested-reading-order}
 
 For the user-facing model, start with [SQL overview](/docs/sql) and
 [SELECT](/docs/sql-queries). [Concepts](/docs/concepts) defines the distributed

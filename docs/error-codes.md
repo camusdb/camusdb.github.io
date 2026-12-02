@@ -32,7 +32,7 @@ Unary and streaming gRPC calls carry the same domain code in the
 
 </details>
 
-## Code ranges
+## Code ranges {#code-ranges}
 
 | Range | Area |
 | --- | --- |
@@ -48,7 +48,7 @@ Most codes are errors that users see. Some codes report corruption or an
 unexpected internal state. See
 [Corruption and internal-state errors](#corruption-and-internal-state-errors).
 
-## Common user-facing errors
+## Common user-facing errors {#common-user-facing-errors}
 
 | Code | Name | When it is generated |
 | --- | --- | --- |
@@ -161,7 +161,7 @@ unexpected internal state. See
 | `CADB0847` | `SnapshotTooOld` | Retention removed history that a snapshot read needs. HTTP 409. Use a newer timestamp or a new transaction. |
 | `CADB0849` | `ReadOnlyTransaction` | A write, or `nextval()` or `setval()`, in a read-only transaction. The statement doesn't change anything, and it aborts the transaction. HTTP 400; gRPC `FAILED_PRECONDITION`. See [Read-only transactions](/docs/sql-transactions#read-only-transactions). |
 
-## Backup and restore errors
+## Backup and restore errors {#backup-and-restore-errors}
 
 Only the backup and point-in-time recovery administration API raises
 `CADB07xx` codes. Each code maps to a specific HTTP status. See
@@ -187,7 +187,7 @@ Only the backup and point-in-time recovery administration API raises
 | `CADB070F` | `BackupInsecureRoot` | The backup or restore root is a symlink, or is group- or world-writable. |
 | `CADB0710` | `PitrBootstrapFailed` | A joining node could not seed itself from a restored backup chain. The restored data root may be missing, its WAL may not be empty, the chain or MAC may be invalid, or the seeded point may be outside the leader's retained log window. |
 
-## C# extension errors
+## C# extension errors {#c-extension-errors}
 
 These codes cover the loading of extension assemblies, and the code that they run. See [C# Extensions](/docs/csharp-extensions)
 for deployment and transaction behavior.
@@ -232,7 +232,7 @@ for deployment and transaction behavior.
 | `CADB0835` | `ExtensionClusterMismatch` | A responding cluster node does not load the target build for an install or update. |
 | `CADB0836` | `TriggerRowMappingInvalid` | A typed trigger row class does not fit its table; the message lists the mapping problems. |
 
-## Inline C# errors
+## Inline C# errors {#inline-c-errors}
 
 These cover [inline functions and triggers](/docs/csharp-extensions#inline-functions).
 Compilation/policy errors name the offending source positions where available.
@@ -250,7 +250,7 @@ Compilation/policy errors name the offending source positions where available.
 | `CADB0846` | `TriggerOwnerMissing` | The trigger owner's account no longer exists. HTTP 403. |
 | `CADB0848` | `InlineDefinitionRateExceeded` | A user who isn't a superuser executed more `CREATE [OR REPLACE] FUNCTION` and `CREATE TRIGGER ... LANGUAGE csharp` statements than `max_inline_definitions_per_user_per_minute` allows. The message says when the next one can execute. HTTP 429. |
 
-## Corruption and internal-state errors
+## Corruption and internal-state errors {#corruption-and-internal-state-errors}
 
 These codes usually report storage corruption or an unexpected engine state. They rarely point to an ordinary application
 mistake.
@@ -269,7 +269,7 @@ mistake.
 | `CADB0541` | `LargeValueNotResolved` | An internal read path attempted to decode an out-of-line value that was not fetched first. Report it. |
 | `CADB0837` | `StorageCorrupted` | The storage engine found damage. HTTP 500; gRPC `DATA_LOSS`. Don't retry, and don't treat it as an empty result. See [storage health](/docs/cluster#check-storage-health). |
 
-## Retry guidance
+## Retry guidance {#retry-guidance}
 
 You can usually retry after these codes:
 
@@ -353,7 +353,7 @@ These codes usually need an operator to investigate. A retry before the investig
 - `CADB0706` `BackupCorruptArtifact`
 - `CADB070F` `BackupInsecureRoot`
 
-## Related pages
+## Related pages {#related-pages}
 
 - [HTTP API](/docs/http-api)
 - [gRPC API](/docs/grpc-api)

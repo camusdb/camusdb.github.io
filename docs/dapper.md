@@ -13,13 +13,13 @@ infer, such as native arrays and wide `NUMERIC` values.
 To compare the .NET packages and their target frameworks, see
 [Which .NET package to use](/docs/dotnet-driver#which-net-package-to-use).
 
-## How the adapter works
+## How the adapter works {#how-the-adapter-works}
 
 The package builds on `CamusDB.Client`. A `CamusConnection` is a regular ADO.NET
 connection. This means that Dapper's `QueryAsync` and `ExecuteAsync` work on it
 directly. The adapter adds parameter helpers and type handlers.
 
-## Install
+## Install {#install}
 
 ```bash
 dotnet add package CamusDB.Dapper
@@ -28,7 +28,7 @@ dotnet add package CamusDB.Dapper
 `CamusDB.Dapper` depends on `CamusDB.Client`. You can also add a direct
 reference to `CamusDB.Client`, if your project lists each database dependency.
 
-## Register the handlers
+## Register the handlers {#register-the-handlers}
 
 Call `CamusDapper.Register()` once at application startup. You can call it
 more than once.
@@ -48,7 +48,7 @@ that type.
 | `TimeSpan` / `CamusInterval` | `INTERVAL` |
 | `JsonDocument` / `JsonElement` / `JsonNode` / `JsonObject` / `JsonArray` | `JSONB` |
 
-## Open a connection
+## Open a connection {#open-a-connection}
 
 The connection string is the same as for the .NET driver.
 
@@ -71,7 +71,7 @@ For the options, such as authentication and gRPC, see
 emit the traces and metrics of the driver. For more information, see
 [OpenTelemetry](/docs/dotnet-driver#opentelemetry).
 
-## Query rows
+## Query rows {#query-rows}
 
 Dapper maps the columns of each row to the properties of your class.
 
@@ -116,7 +116,7 @@ long count = await connection.ExecuteScalarAsync<long>(
     "SELECT COUNT(*) FROM robots");
 ```
 
-## CamusDB values
+## CamusDB values {#camusdb-values}
 
 Dapper types a parameter by its .NET type. This works for most values,
 including a `string` object id, a `Guid` for a `UUID` column, and a `decimal`
@@ -143,7 +143,7 @@ IEnumerable<Robot> robots = await connection.QueryAsync<Robot>(
     parameters);
 ```
 
-## Intervals
+## Intervals {#intervals}
 
 After `CamusDapper.Register()`, a `TimeSpan` or `CamusInterval` parameter is
 sent as ISO-8601 interval text. An interval result is read into either type.
@@ -160,7 +160,7 @@ Otherwise, an expression such as `created_at + @duration` returns an error. A
 `DataException`. Use `CamusInterval` for calendar intervals. For more
 information, see [Intervals](/docs/dotnet-driver#intervals).
 
-## JSON documents
+## JSON documents {#json-documents}
 
 After `CamusDapper.Register()`, you can use the `System.Text.Json` document
 types as parameters, and as properties that read a `JSONB` column. To bind JSON
@@ -176,7 +176,7 @@ The exact JSON text is preserved, and JSON `null` is different from SQL `NULL`.
 For more information, see
 [JSON documents](/docs/dotnet-driver#json-documents).
 
-## Object ids
+## Object ids {#object-ids}
 
 After `CamusDapper.Register()`, Dapper can bind and read `CamusObjectIdValue`.
 
@@ -199,7 +199,7 @@ await connection.ExecuteAsync(
 A model can also store an object id as a `string`. The server converts a
 `string` parameter when you compare it with an `OID` column, or write it to one.
 
-## Numeric values
+## Numeric values {#numeric-values}
 
 A `decimal` parameter binds as `NUMERIC`. A `NUMERIC` column can be read into a
 `decimal` property when the value fits in .NET `decimal`. For a wider value,
@@ -214,7 +214,7 @@ await connection.ExecuteAsync(
 To read each digit of a wide value, use a `string` property. Dapper maps the
 `NUMERIC` column to it.
 
-## Arrays
+## Arrays {#arrays}
 
 By default, Dapper expands an array parameter into a list for `IN @values`.
 
@@ -270,7 +270,7 @@ Register the array handlers at startup, before the first query. Dapper caches
 how it binds the parameters of each SQL text. A statement that ran before the
 registration can still expand its array.
 
-## Transactions
+## Transactions {#transactions}
 
 Pass the `CamusTransaction` of the .NET driver to each Dapper call.
 

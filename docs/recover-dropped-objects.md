@@ -15,7 +15,7 @@ A regular drop of a root database or one of its tables frees the name when
 the drop takes effect. The dropped object is retained as an orphan for the
 retention window.
 
-## Quick workflow
+## Quick workflow {#quick-workflow}
 
 Drop a database, then list the recoverable orphans.
 
@@ -62,7 +62,7 @@ CREATE TABLE orders RELINK TO '2';
 `RELINK TO` takes the `id` from `SHOW ORPHAN TABLES` or `SHOW ORPHAN DATABASES`.
 You should treat the ID as an opaque string.
 
-## Orphan table kinds
+## Orphan table kinds {#orphan-table-kinds}
 
 The `kind` column of `SHOW ORPHAN TABLES` shows one of two kinds.
 
@@ -78,7 +78,7 @@ table in `former_name` doesn't change. For more information, see
 All database orphans come from a dropped database. For this reason,
 `SHOW ORPHAN DATABASES` doesn't have a `kind` column.
 
-## What a regular DROP does
+## What a regular DROP does {#what-a-regular-drop-does}
 
 A regular drop is recoverable.
 
@@ -121,7 +121,7 @@ CREATE DATABASE sales_before_migration RELINK TO '7';
 The new database stays online while you recover the previous data under a
 different name.
 
-## Recover a database
+## Recover a database {#recover-a-database}
 
 You can run `SHOW ORPHAN DATABASES` from any connection. It doesn't need a
 current database.
@@ -137,7 +137,7 @@ SHOW TABLES;
 The recovered database has the tables and data that it had when it was
 dropped.
 
-## Recover a table
+## Recover a table {#recover-a-table}
 
 Table recovery applies to the current database. Select the database that had
 the table, then list its orphan tables.
@@ -160,7 +160,7 @@ might have changed while the child table was dropped. To add a foreign key
 again, use `ALTER TABLE ... ADD CONSTRAINT`. That statement checks the
 recovered rows before the constraint applies.
 
-## Permanent drop with FORCE
+## Permanent drop with FORCE {#permanent-drop-with-force}
 
 `FORCE` makes the drop permanent.
 
@@ -184,7 +184,7 @@ In an explicit transaction, the table drop follows the rules for
 [transactional schema changes](/docs/sql-transactions#transactional-schema-changes).
 `DROP DATABASE ... FORCE` waits for its purge to finish.
 
-## Retention settings
+## Retention settings {#retention-settings}
 
 Two settings control how long recovery is possible.
 
@@ -205,7 +205,7 @@ orphan_reclaim_interval_ms: 300000
 The `expires_at` column shows when the orphan can be deleted. You can recover it
 until the background task actually deletes it.
 
-## Practical uses
+## Practical uses {#practical-uses}
 
 - Recover from an accidental `DROP DATABASE` or `DROP TABLE`.
 - Undo a migration script that dropped the wrong table.
@@ -220,7 +220,7 @@ Recoverable drops don't replace backups. You need
 retention, and for the loss of a cluster or a storage volume. A recoverable drop
 is faster while the data is in the same cluster.
 
-## Limits
+## Limits {#limits}
 
 Recoverable drops apply to root databases and to the tables of root databases.
 The following objects are ineligible for recovery.
@@ -234,7 +234,7 @@ The following objects are ineligible for recovery.
 For more information about branches, see
 [Database branching](/docs/database-branching).
 
-## Errors
+## Errors {#errors}
 
 | Error | When it happens |
 | --- | --- |
@@ -242,7 +242,7 @@ For more information about branches, see
 | `CADB0012` `DatabaseAlreadyExists` | `CREATE DATABASE ... RELINK TO` names an existing database, or an orphan that was already recovered. |
 | `CADB0013` `TableAlreadyExists` | `CREATE TABLE ... RELINK TO` names an existing table, or an orphan that was already recovered. |
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Databases](/docs/databases)
 - [Tables and columns](/docs/sql-schema)

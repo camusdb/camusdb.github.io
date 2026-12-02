@@ -15,7 +15,7 @@ the adapter is built on. The source and an example application are in
 [camusdb-prisma](https://github.com/camusdb/camusdb-prisma). This page
 describes version 0.2.0 of the adapter.
 
-## Install
+## Install {#install}
 
 The adapter needs Prisma 7.10 or later (7.x or 8.x), the `camusdb` driver
 0.15.0 or later, and Node.js `^20.19.0 || >=22.12.0`. The repository tests it
@@ -30,7 +30,7 @@ Keep `prisma` and `@prisma/client` on the same version. To start a server, see
 the [installation guide](/docs/intro). The examples use REST at
 `http://localhost:5095`.
 
-## Define and generate a client
+## Define and generate a client {#define-and-generate-a-client}
 
 Create `prisma/schema.prisma`:
 
@@ -97,7 +97,7 @@ npx camusdb-prisma migrate dev --name init
 The CLI creates the database if it doesn't exist. If you manage database
 creation separately, pass `--no-create-database`.
 
-## Query your models
+## Query your models {#query-your-models}
 
 In an ESM application at the project root:
 
@@ -154,7 +154,7 @@ const publishedAuthors = await prisma.user.count({
 });
 ```
 
-## Choose relation enforcement
+## Choose relation enforcement {#choose-relation-enforcement}
 
 | Mode | Behavior | Considerations |
 | --- | --- | --- |
@@ -176,7 +176,7 @@ author User @relation(fields: [authorId], references: [id], onDelete: Restrict, 
 A cycle across two or more tables returns `CADB0416`. A table can reference
 itself. See [Foreign keys](/docs/foreign-keys).
 
-## Migrations
+## Migrations {#migrations}
 
 Use `camusdb-prisma` for schema changes. The standard `prisma migrate dev` needs
 a MySQL wire connection, and it can't connect to CamusDB.
@@ -215,7 +215,7 @@ For the connection and path flags, run `npx camusdb-prisma --help`. To see the
 CamusSQL translation of a MySQL DDL file, run
 `npx camusdb-prisma translate migration.sql`.
 
-### Keep the snapshot and read the warnings
+### Keep the snapshot and read the warnings {#keep-the-snapshot-and-read-the-warnings}
 
 Commit the full `prisma/migrations` directory. It has these files:
 
@@ -243,7 +243,7 @@ length of a column in place. The translator applies changes to nullability, and
 it warns about the others. For a type change, use a new column:
 add it and copy the values. Then drop the old column, and rename the new one.
 
-## Type mapping
+## Type mapping {#type-mapping}
 
 | Prisma field | CamusDB storage |
 | --- | --- |
@@ -272,7 +272,7 @@ it (`P2002`). The adapter finds identity columns with `DESCRIBE`, and it uses
 MySQL types that CamusDB doesn't have, such as `@db.Time`, return an error in
 the translator.
 
-## Transactions and errors
+## Transactions and errors {#transactions-and-errors}
 
 `prisma.$transaction` uses CamusDB transactions. For example, with the models
 above:
@@ -308,7 +308,7 @@ Other CamusDB errors stay raw database errors. The error payloads of the adapter
 have `originalCode` and `originalMessage`. See
 [Transactions](/docs/sql-transactions) and [Error codes](/docs/error-codes).
 
-## Raw SQL and C# extensions
+## Raw SQL and C# extensions {#raw-sql-and-c-extensions}
 
 `$queryRaw` and `$executeRaw` take CamusSQL. Raw statements aren't translated
 from MySQL. Quote table and column names with backticks, especially reserved
@@ -329,7 +329,7 @@ by hand. Put it in a directory whose name sorts after the existing migrations,
 and run `migrate deploy`. The file must contain CamusSQL, and it isn't
 translated. Schema diffs don't track these objects.
 
-## Query limitations
+## Query limitations {#query-limitations}
 
 - JSON fields return text. Filters in JSON documents don't work.
 - Database foreign keys support only `Restrict` and `NoAction`. For cascading

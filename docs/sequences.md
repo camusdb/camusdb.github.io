@@ -34,7 +34,7 @@ the point of contention of a table. `CACHE` reduces how often the counter
 commits. However, a sequence with a cache is a shared counter too, unlike an
 `OID` or UUID generator.
 
-## Quick start
+## Quick start {#quick-start}
 
 Create a sequence, then use `nextval` as a column default:
 
@@ -72,7 +72,7 @@ CREATE TABLE invoices (
 
 CamusDB creates the sequence of the identity column, and the column owns it.
 
-## Create a sequence
+## Create a sequence {#create-a-sequence}
 
 ```camussql
 CREATE SEQUENCE [IF NOT EXISTS] name [ option ... ];
@@ -107,7 +107,7 @@ name of a table in the same database.
 sequence issues each value once, unless you move the counter back with `setval`
 or a restart.
 
-## Use values
+## Use values {#use-values}
 
 | Function | Meaning |
 | --- | --- |
@@ -116,7 +116,7 @@ or a restart.
 | `lastval()` | Returns the last value that this transaction drew from any sequence. |
 | `setval('s', n [, is_called])` | Moves the counter. |
 
-### `nextval`
+### `nextval` {#nextval}
 
 Use `nextval` in a column default or in an insert value:
 
@@ -147,7 +147,7 @@ In `INSERT ... VALUES`, a column with a sequence default draws a value when
 you omit the column or write `DEFAULT`. See
 [Defaults in writes](/docs/sql-writes#defaults) for the rules on updates.
 
-### `currval` and `lastval`
+### `currval` and `lastval` {#currval-and-lastval}
 
 `currval` and `lastval` are scoped to the transaction:
 
@@ -176,7 +176,7 @@ An autocommit statement is a separate transaction. This means that a later
 statement can't read the value that an earlier autocommit statement drew. It
 returns `CADB0546`.
 
-### `setval`
+### `setval` {#setval}
 
 Use `setval` to move a free-standing sequence:
 
@@ -197,7 +197,7 @@ already have. If the sequence feeds a unique column, later inserts can then fail
 with a duplicate-key error. Check the table first, or move the sequence above
 the highest stored value.
 
-## Identity columns
+## Identity columns {#identity-columns}
 
 An identity column is a table column with an owned sequence:
 
@@ -240,7 +240,7 @@ CREATE TABLE invoices (
 );
 ```
 
-### Owned sequences
+### Owned sequences {#owned-sequences}
 
 An identity sequence belongs to its column:
 
@@ -276,7 +276,7 @@ Use this form if the tables must share one counter. A `DROP SEQUENCE` of a
 sequence that a column default uses returns `CADB0548`. Remove the defaults
 first.
 
-## Truncate and identity
+## Truncate and identity {#truncate-and-identity}
 
 ```camussql
 TRUNCATE TABLE orders CONTINUE IDENTITY;  -- default
@@ -287,7 +287,7 @@ TRUNCATE TABLE orders RESTART IDENTITY;
 table own. A free-standing sequence that a default calls isn't reset. Another
 table can use the same counter.
 
-## Change or drop a sequence
+## Change or drop a sequence {#change-or-drop-a-sequence}
 
 ```camussql
 ALTER SEQUENCE order_no RESTART WITH 500;
@@ -311,7 +311,7 @@ ALTER SEQUENCE order_no MINVALUE 100 START WITH 100;
 returns `CADB0538`. A move of the counter takes effect at once, and a `ROLLBACK`
 can't undo it.
 
-## Inspect sequences
+## Inspect sequences {#inspect-sequences}
 
 ```camussql
 SHOW SEQUENCES;
@@ -344,7 +344,7 @@ SHOW SEQUENCES LIKE 's';        -- reserved_upto is 1000
 With the default `CACHE 1`, `reserved_upto` advances one value at a time. With a
 larger cache, it shows the top of the reserved block.
 
-## Distributed behavior
+## Distributed behavior {#distributed-behavior}
 
 Sequences are durable and
 [replicated](/docs/concepts#replica-and-replication-factor) (copied to other
@@ -368,7 +368,7 @@ nodes). However, they are counters, and the following properties apply:
 
 These rules are similar to those of PostgreSQL.
 
-## Branches, backups, and drops
+## Branches, backups, and drops {#branches-backups-and-drops}
 
 A drop of a database removes its sequence counters.
 
@@ -380,7 +380,7 @@ Backups contain the sequence records. A restore puts the counters back at the
 reserved ceiling, with the rows. This means that you don't need to set them
 again. See [Backup and restore](/docs/backup-and-restore).
 
-## Privileges
+## Privileges {#privileges}
 
 Sequence statements use database privileges:
 
@@ -393,7 +393,7 @@ Sequence statements use database privileges:
 | `nextval`, `setval` | `Update` |
 | `currval`, `lastval` | `Select` |
 
-## Errors
+## Errors {#errors}
 
 | Code | Meaning |
 | --- | --- |
@@ -406,7 +406,7 @@ Sequence statements use database privileges:
 | `CADB0548` | An identity column owns the sequence, or a column default uses it. |
 | `CADB0535` | The [partition](/docs/concepts#partition) of the sequence didn't have a confirmed leader for the retry window. Retry the statement. |
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Tables and columns](/docs/sql-schema)
 - [Data types](/docs/data-types)

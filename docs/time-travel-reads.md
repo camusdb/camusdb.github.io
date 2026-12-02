@@ -13,7 +13,7 @@ You can use it after a change to see the earlier state. For example, you can
 investigate an incident, or find the values that an accidental update
 overwrote. By default, you can read up to one hour back.
 
-## Quick example
+## Quick example {#quick-example}
 
 ```camussql
 SELECT *
@@ -27,7 +27,7 @@ WHERE id = 9910;
 The first query reads `leaderboard` as it was ten seconds ago. The second reads
 `accounts` at an absolute UTC timestamp.
 
-### Read a row as it was before an update
+### Read a row as it was before an update {#read-a-row-as-it-was-before-an-update}
 
 Create an account and record the current time:
 
@@ -89,7 +89,7 @@ WHERE id = 9910;
 
 The historical read returns the balance that the update overwrote.
 
-## Syntax
+## Syntax {#syntax}
 
 Write `AS OF SYSTEM TIME` after the `FROM` clause and before the other clauses:
 
@@ -128,7 +128,7 @@ FROM (
 ) AS ids AS OF SYSTEM TIME '-10m';
 ```
 
-## Timestamp values
+## Timestamp values {#timestamp-values}
 
 The clause takes one of the following values:
 
@@ -141,7 +141,7 @@ The clause takes one of the following values:
 
 A relative offset must be negative.
 
-## Consistency
+## Consistency {#consistency}
 
 CamusDB stores several committed versions of each row, called
 [revisions](/docs/concepts#mvcc). For each row, a historical read sees the
@@ -161,7 +161,7 @@ doesn't take locks, and it doesn't block writes.
 Commit times come from the cluster clock. For more information, see
 [Distributed transactions and HLC](/docs/distributed-transactions).
 
-## Copy historical data
+## Copy historical data {#copy-historical-data}
 
 `INSERT INTO ... SELECT` and `CREATE TABLE ... AS SELECT` can read their source
 at a past time. Put the clause on the outer source query. A clause in a subquery
@@ -190,7 +190,7 @@ see [Copying query results](/docs/insert-select-and-ctas).
 To restore a dropped table or database, use
 [Recover dropped objects](/docs/recover-dropped-objects).
 
-## Restrictions
+## Restrictions {#restrictions}
 
 - A historical `SELECT` must run in autocommit mode. In an explicit
   transaction, it returns `CADB0409`. The transaction is then rolled back.
@@ -200,7 +200,7 @@ To restore a dropped table or database, use
   subquery of a write returns `CADB0409`.
 - The time must be in the past and after the Unix epoch.
 
-## How far back you can read
+## How far back you can read {#how-far-back-you-can-read}
 
 Old revisions are removed in the background. A historical read can use only the
 revisions that are left. Two `config.yml` keys under `kahuna:` control how long
@@ -224,14 +224,14 @@ If a read needs revisions that were removed, it returns
 read older than the retention age can succeed if the old revisions weren't
 removed yet. A retry at the same time will fail again. Read at a newer time.
 
-## Truncated tables
+## Truncated tables {#truncated-tables}
 
 A historical read of a table that was truncated after the requested time
 returns `CADB0537` `SnapshotPrecedesContentsGeneration`. To read the old rows,
 recover them with `RELINK` and read the recovered table. For more information,
 see [TRUNCATE TABLE](/docs/truncate-table#time-travel).
 
-## Errors
+## Errors {#errors}
 
 | Error | Cause | What to do |
 | --- | --- | --- |

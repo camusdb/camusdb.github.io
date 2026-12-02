@@ -15,7 +15,7 @@ filters, defaults, and `CHECK` constraints.
 
 All three functions return `NULL` for a `NULL` array.
 
-## Length
+## Length {#length}
 
 Use `cardinality` when an empty array must count as `0`:
 
@@ -33,7 +33,7 @@ SELECT array_length(ARRAY[], 1);
 SELECT array_length(ARRAY['a', 'b'], 2);
 ```
 
-## Membership
+## Membership {#membership}
 
 `array_contains(array, value)` follows the same three-valued logic as
 `value IN (...)`:
@@ -57,7 +57,7 @@ comparisons such as `value > ALL(array)`. See
 
 CamusDB does not support `@>` or `<@` yet.
 
-## Check constraints
+## Check constraints {#check-constraints}
 
 Array functions are deterministic, so you can use them in a `CHECK` constraint:
 

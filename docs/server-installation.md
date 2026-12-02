@@ -17,7 +17,7 @@ application. The three methods run the same server with the same SQL APIs.
 | Homebrew | Homebrew on macOS or Linux | You want a native command or a background service, with the runtime included. |
 | Docker | A running Docker engine | You want a container that stores its data in a named volume. |
 
-## Install and start
+## Install and start {#install-and-start}
 
 Choose one method. The examples start a standalone node with the REST API on
 port `5095` and gRPC on port `5096`. Stop a node that uses these ports before
@@ -128,7 +128,7 @@ For a fixed server version, use a version tag, such as `0.18.5`, in place of
 </TabItem>
 </Tabs>
 
-## Check the node
+## Check the node {#check-the-node}
 
 From another terminal, check that the node responds.
 
@@ -145,7 +145,7 @@ database and run your first queries, follow the
 [tutorial](/docs/intro#connect-with-the-sql-shell). You must create a database
 before you use it.
 
-## Configuration and data
+## Configuration and data {#configuration-and-data}
 
 The table shows the default locations. Some locations come first, such as a
 `camusdb.yml` file in the working directory. For the full order, see
@@ -170,7 +170,7 @@ A foreground node writes to its console. For the Docker container, use
 For the settings, such as the ports and TLS, see the
 [settings reference](/docs/settings-reference).
 
-## Run a cluster
+## Run a cluster {#run-a-cluster}
 
 The commands on this page run one standalone node. For a local cluster, start
 with [the Aspire sample](/docs/aspire#try-the-three-node-notes-example), or

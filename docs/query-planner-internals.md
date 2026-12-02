@@ -12,7 +12,7 @@ Start with [Query planning](/docs/query-planning) for SQL examples and tuning,
 and [EXPLAIN](/docs/explain) to read a plan. This page follows the same concepts
 into the implementation.
 
-## What the planner decides
+## What the planner decides {#what-the-planner-decides}
 
 The planner is between the SQL layer and the transactional KV store that
 [Kahuna](/docs/concepts#kahuna) provides in each node. It answers these
@@ -36,7 +36,7 @@ The optimizer has these levels:
 3. A weighted cost model. See [Statistics and cost](#statistics-and-cost).
 4. A search over access paths and join orders.
 
-## The pipeline
+## The pipeline {#the-pipeline}
 
 Each `SELECT` follows this pipeline:
 
@@ -66,7 +66,7 @@ flowchart TD
 | Physical plan | `QueryPlan` and `PhysicalPlanNode` | The chosen operator tree, and a flat list of steps for the single-table path. |
 | Results | `QueryResultRow` | The output rows. |
 
-## Logical plans and physical plans
+## Logical plans and physical plans {#logical-plans-and-physical-plans}
 
 The logical model records what the query asks for. The physical plan records
 how CamusDB gets the result. For example:
@@ -78,7 +78,7 @@ how CamusDB gets the result. For example:
 Expressions stay AST subtrees until execution. The structured models mostly
 describe the shape of the query and the relations between its sources.
 
-## Two execution paths
+## Two execution paths {#two-execution-paths}
 
 | Path | Use | Main executor |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ The two paths must agree on all visible behavior. The tree path walks the plan
 recursively, and then it uses the shared post-scan pipeline for the later
 stages.
 
-## Parse and build
+## Parse and build {#parse-and-build}
 
 The parser supports these forms:
 
@@ -102,7 +102,7 @@ The parser supports these forms:
 `SelectQueryCreator` turns the parsed tree into a `SelectQuery` record. The
 record has a field for each clause, such as `Where`, and an `IsDistinct` flag.
 
-## Binding
+## Binding {#binding}
 
 `QueryBinder` does the following:
 
@@ -114,11 +114,11 @@ record has a field for each clause, such as `Where`, and an `IsDistinct` flag.
   the projections.
 - It prepares `EXISTS` subqueries in the subquery registry for execution.
 
-## Single-table planning
+## Single-table planning {#single-table-planning}
 
 The single-table planner works in phases.
 
-### 1. Scan selection
+### 1. Scan selection {#1-scan-selection}
 
 The planner analyzes the condition, and it picks one of these scans:
 
@@ -156,13 +156,13 @@ candidates with a full scan, and it uses the cheapest estimate. Ordering and
 The scans that find rows for `UPDATE` and `DELETE` use the heuristic mode. This
 prevents unexpected growth of exclusive lock ranges.
 
-### 2. Filter absorption
+### 2. Filter absorption {#2-filter-absorption}
 
 The planner chooses the scan bounds first. Then it removes from the runtime
 filter each comparison that the bounds already imply. The remaining comparisons
 are the residual filter.
 
-### 3. Sort elision
+### 3. Sort elision {#3-sort-elision}
 
 If the scan already gives rows in the requested order, the planner sets
 `OutputOrdering`. It doesn't add a `SortNode`.
@@ -171,7 +171,7 @@ Index order has a direction. A scan over `(year ASC)` serves `ORDER BY year ASC`
 and a scan over `(year DESC)` serves `ORDER BY year DESC`. A different direction
 needs a `SortNode`. A forward index scan isn't inverted.
 
-### 4. DISTINCT strategy
+### 4. DISTINCT strategy {#4-distinct-strategy}
 
 For `SELECT DISTINCT`, the planner chooses one of these:
 
@@ -182,12 +182,12 @@ For `SELECT DISTINCT`, the planner chooses one of these:
 A streaming distinct can also give a matching `ORDER BY`. Then the plan doesn't
 need a `SortNode`.
 
-### 5. Limit pushdown
+### 5. Limit pushdown {#5-limit-pushdown}
 
 When the query is simple, the planner pushes the row limit into the scan, and
 the KV read can stop early.
 
-### 6. Building the operator chain
+### 6. Building the operator chain {#6-building-the-operator-chain}
 
 The planner builds a chain of operators from the leaf to the root:
 
@@ -197,7 +197,7 @@ The planner builds a chain of operators from the leaf to the root:
 | A grouped query | `Scan -> [Filter] -> Aggregate -> [Having] -> [Sort] -> [Project] -> [Limit]` |
 | A distinct query | `Scan -> [Filter] -> [Aggregate] -> [Having] -> [Project] -> Distinct -> [Sort] -> [Limit]` |
 
-### Reading fewer columns
+### Reading fewer columns {#reading-fewer-columns}
 
 `ProjectionPushdownPlanner` and `RequiredColumnAnalyzer` find the columns that
 execution needs. The set includes the columns that later stages use, such as join keys, in
@@ -208,7 +208,7 @@ This is different from index-only execution. Partial decoding saves work on a
 fetched row, and a covering index avoids the row fetch. Both must keep the
 columns that later stages need, also if those columns aren't in the result.
 
-## Join planning
+## Join planning {#join-planning}
 
 `JoinQueryPlanner` plans queries with several sources:
 
@@ -239,7 +239,7 @@ preserved left input is the probe side. Unmatched left rows get `NULL` values
 for the right columns. A merge join reads two ordered inputs, and it buffers the
 current run of equal keys.
 
-## The join predicate graph
+## The join predicate graph {#the-join-predicate-graph}
 
 Before it chooses an order, the planner must know which conditions connect
 which sources. `JoinPredicatePushdown` separates single-source `WHERE` filters
@@ -261,7 +261,7 @@ The graph splits top-level `AND`s, and not other Boolean expressions. An `OR`
 expression is one conjunct. A literal `TRUE` doesn't connect sources. This means
 that the `ON TRUE` of a normalized comma join doesn't force a cross product.
 
-### Moving a condition to the earliest eligible join
+### Moving a condition to the earliest eligible join {#moving-a-condition-to-the-earliest-eligible-join}
 
 For each proposed source order, `JoinGraph.BuildTree` attaches a movable
 conjunct at the join where its last referenced source enters the tree. A
@@ -291,7 +291,7 @@ order. Another order attaches the same conditions at different joins.
 filter. This means that a condition taken from `WHERE` isn't evaluated again
 there.
 
-### Conditions that restrict movement
+### Conditions that restrict movement {#conditions-that-restrict-movement}
 
 A cross-table `WHERE` conjunct enters the graph if all these conditions are
 true:
@@ -323,12 +323,12 @@ can execute before a later join removes a row, and it can raise an error on that
 row. Single-table scan pushdown has the same effect. Don't use the order of SQL
 conditions to guard an unsafe expression.
 
-## Join-order search
+## Join-order search {#join-order-search}
 
 There are two ways to select an order. Both keep the order of outer joins after
 normalization. A `RIGHT JOIN` is already a left join with swapped inputs.
 
-### Heuristic order and cross-product repair
+### Heuristic order and cross-product repair {#heuristic-order-and-cross-product-repair}
 
 `JoinOrderOptimizer` gives each leaf a score:
 
@@ -352,7 +352,7 @@ This repair doesn't need statistics. It is available with the cost-based flag
 off, before row counts load, above the 12-source limit, and when the dynamic
 program doesn't find a full plan.
 
-### Dynamic programming over subsets
+### Dynamic programming over subsets {#dynamic-programming-over-subsets}
 
 `JoinEnumerator` uses a bottom-up dynamic program, in the style of System R. It
 stores the cheapest plan for each subset of sources, and it doesn't search each
@@ -382,7 +382,7 @@ for the best cost wins. The winning order is rebuilt through the
 graph. This means that order search and cache replay use the same attachment
 rule.
 
-### Costing one join step
+### Costing one join step {#costing-one-join-step}
 
 Let `L` be the estimated rows of the current left result, `R` the right rows
 after the pushed filter, and `S` the cost of scanning the right table. The
@@ -428,7 +428,7 @@ estimate is above 100 rows. **The dynamic program doesn't cost merge joins.**
 This means that the final operator isn't always the operator that the search
 priced.
 
-### One cardinality estimate per subset
+### One cardinality estimate per subset {#one-cardinality-estimate-per-subset}
 
 A cached best plan for `{A,B,C}` needs one row estimate, for any join tree of
 those sources. `EstimateSubsetRows` derives it from the set of tables and
@@ -468,7 +468,7 @@ These classes improve estimates, and they don't add join edges.
 `a.key = b.key AND b.key = c.key` doesn't connect `a` and `c` directly for the
 search.
 
-## Plan cache
+## Plan cache {#plan-cache}
 
 `PlanCache` is an LRU cache in each process, and it is thread-safe. It is off by
 default, with a capacity of 512 entries when it is on. The key combines the
@@ -526,7 +526,7 @@ A literal-independent cache trades planning time for sensitivity to skew. A
 cached index choice or join order can be valid, but less efficient for another
 value. New statistics invalidate the entry, but different literals don't.
 
-## Physical plan nodes
+## Physical plan nodes {#physical-plan-nodes}
 
 | Node | Meaning |
 | --- | --- |
@@ -551,9 +551,9 @@ value. New statistics invalidate the entry, but different literals don't.
 `QueryPlan` also has a flat `Steps` view for the linear executor. The tree and
 the list reference the same node instances.
 
-## Execution
+## Execution {#execution}
 
-### Single-table path
+### Single-table path {#single-table-path}
 
 `QueryExecutor` walks the flat list of steps, and it chains
 `IAsyncEnumerable<QueryResultRow>` operators. A scan reads rows from `KvTableStore`, and it decodes them with `RowEncoder`.
@@ -567,7 +567,7 @@ are these operators:
 - `QueryDistincter`
 - `QueryLimiter`
 
-### Join path
+### Join path {#join-path}
 
 `QueryJoinExecutor` walks the plan tree recursively:
 
@@ -591,7 +591,7 @@ are these operators:
 
 The result then goes through the shared post-scan pipeline.
 
-## EXPLAIN internals
+## EXPLAIN internals {#explain-internals}
 
 `PlanRenderer` is the renderer for planner diagnostics. It gives the node names,
 the detail of each node, and a depth-first walk of the nodes for `EXPLAIN`. It
@@ -606,7 +606,7 @@ The right side is named in the join detail, and it doesn't have a separate row.
 The detail can also show runtime facts, such as `ran=grace-hash`, and the
 join-order estimate of the search.
 
-### Rendering distributed plan properties
+### Rendering distributed plan properties {#rendering-distributed-plan-properties}
 
 `PlanRenderer.Render(plan, includeDistributedProperties: true)` adds
 distributed-plan metadata to the line of each node:
@@ -624,7 +624,7 @@ table-scan(table=robots) order=[year ASC] decomposable=true dist=partitioned(id)
 Internal tools and tests use this mode. The SQL `EXPLAIN` statement doesn't show
 it.
 
-## Statistics and cost
+## Statistics and cost {#statistics-and-cost}
 
 `StatisticsManager` stores advisory table statistics in Kahuna:
 
@@ -716,7 +716,7 @@ The lookup gives no result for a leaf, and the search uses its statistics, when
 the scan finds more than twice the row limit (a stale row count hid a larger
 table), or when the filter passes more than 64 rows.
 
-### Estimate traces and distinct lookup keys
+### Estimate traces and distinct lookup keys {#estimate-traces-and-distinct-lookup-keys}
 
 `EXPLAIN (ANALYZE)` shows `estimate_trace`, a JSON explanation of the row
 estimate of each node. It records the rules and statistics that
@@ -732,7 +732,7 @@ each keyed row counts as a probe. The formula assumes evenly spread values, and 
 number of probes. When the probed rows are more than the memo can hold, the
 model charges a probe for each keyed row.
 
-## Cost model boundaries
+## Cost model boundaries {#cost-model-boundaries}
 
 The cost model is an approximation with separate uses. `PlanCost.Total` gives a weight of 1.0 to each storage
 operation, such as a range entry, and 0.1 to each in-memory row. Then it adds `NetworkFactor`. These units compare alternatives.
@@ -753,7 +753,7 @@ join duplicated its rows.
 The two search flags are true by default. If you turn them off, the heuristic
 paths apply. The cost annotations and the cross-product repair stay.
 
-## Metadata and distributed execution
+## Metadata and distributed execution {#metadata-and-distributed-execution}
 
 Physical nodes also have metadata, such as `OutputOrdering` and
 `CanDecomposeToLocalPlusMerge`. The metadata describes the order and the
@@ -768,7 +768,7 @@ joins can send a limited build side for remote probes. Outer joins don't use
 this path. See [Distributed queries](/docs/distributed-queries) and
 [Spill to disk](/docs/spill-to-disk).
 
-## Current gaps
+## Current gaps {#current-gaps}
 
 | Boundary | Effect |
 | --- | --- |
@@ -783,7 +783,7 @@ this path. See [Distributed queries](/docs/distributed-queries) and
 | `LOGICAL` renders the physical tree | It doesn't show separate rewrite stages. |
 | Forward index order | An index scan can't be reversed for the opposite direction. |
 
-## Finding the implementation
+## Finding the implementation {#finding-the-implementation}
 
 In the engine repository, the query controllers below are in
 `CamusDB.Core/Commands/Executor/Controllers/Queries/`, unless another path is
@@ -810,7 +810,7 @@ attachment and cache replay, among other cases. The other planner tests, such as
 `CamusDB.Cluster.Tests/TestClusterBroadcastJoin.cs` tests the distributed join
 path. Start with these tests before you change the planner.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Query planning](/docs/query-planning) for the visible capabilities.
 - [EXPLAIN](/docs/explain) to inspect a plan.

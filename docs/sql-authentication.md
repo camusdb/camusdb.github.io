@@ -8,7 +8,7 @@ Authentication checks who a client is. Authorization checks what that client can
 do. With both enabled, each client connects as a named user, and each user can read
 or change only the databases and tables that you grant to it.
 
-## When to enable authentication
+## When to enable authentication {#when-to-enable-authentication}
 
 Authentication is off by default, which makes a local node easy to start. With
 authentication off, any client that can reach the node's network port has full
@@ -28,7 +28,7 @@ You can leave it off for local development and for a test node on a private
 machine. An existing development deployment continues to work until an operator
 enables authentication.
 
-## What changes when you enable it
+## What changes when you enable it {#what-changes-when-you-enable-it}
 
 With authentication enabled, CamusDB fails closed:
 
@@ -44,7 +44,7 @@ CamusDB stores a password only as a salted PBKDF2-HMAC-SHA256 verifier. Regular
 client requests send a short-lived bearer token, and the password isn't sent
 again.
 
-## Enable authentication
+## Enable authentication {#enable-authentication}
 
 Set the authentication switch and the secrets with environment variables or a
 secret provider. Don't put a token key or a bootstrap password in `config.yml`.
@@ -88,7 +88,7 @@ optional. If it isn't set, routes from peers return an error.
 
 There is no default user and no default password.
 
-## Login and logout
+## Login and logout {#login-and-logout}
 
 For application code, set the user and password in your
 [.NET](/docs/dotnet-driver#authentication),
@@ -178,7 +178,7 @@ Renew before the deadline.
 A password change, a `DROP USER`, or a call to `/logout` makes the user's tokens
 invalid.
 
-## gRPC tokens
+## gRPC tokens {#grpc-tokens}
 
 A gRPC client sends the same bearer token in the request metadata:
 
@@ -207,7 +207,7 @@ See [gRPC API](/docs/grpc-api) for the service reference.
 
 </details>
 
-## TLS
+## TLS {#tls}
 
 With auth enabled, a plaintext request from another host returns `CADB0519`
 (HTTP 400) by default, also when it doesn't carry a credential. Requests from loopback are
@@ -234,7 +234,7 @@ camusdb --require-tls-when-auth-enabled false
 This setting isn't a secret, and it belongs in the regular configuration. Don't
 turn it off for a node that clients can reach directly.
 
-### TLS between nodes
+### TLS between nodes {#tls-between-nodes}
 
 In a cluster with authentication, the nodes also authenticate each other.
 Replication traffic between nodes doesn't carry a user token. Each node proves
@@ -262,7 +262,7 @@ when `raft_mutual_tls_enabled` is off. A single-node cluster doesn't need it.
 Also set the same `CAMUSDB_NODE_SECRET` on all nodes. For the keys, see the
 [settings reference](/docs/settings-reference).
 
-## Manage users
+## Manage users {#manage-users}
 
 User management statements are server-level statements. They don't need a
 database, but they require a superuser.
@@ -304,7 +304,7 @@ password. A superuser doesn't need the current password to reset the password of
 user. A password change makes the user's existing tokens invalid, including
 the token of the request.
 
-### List accounts
+### List accounts {#list-accounts}
 
 Use `SHOW USERS` to list the user catalog:
 
@@ -327,7 +327,7 @@ The result has one row per account, ordered by user name:
 The output doesn't include password hashes or other password material. `SHOW USERS` requires a superuser, because it shows all accounts
 on the server.
 
-## Grant privileges
+## Grant privileges {#grant-privileges}
 
 Use `GRANT` and `REVOKE` to manage privileges on objects:
 
@@ -397,7 +397,7 @@ get the grants of the old table.
 `GRANT` doesn't create users, and it can't make a user a superuser. Only the
 bootstrap sets the superuser attribute.
 
-## Apply authorization changes
+## Apply authorization changes {#apply-authorization-changes}
 
 Most privilege changes don't need a manual flush:
 
@@ -416,7 +416,7 @@ again. With a TTL of `0`, changes apply on all nodes immediately, and each
 request does a catalog lookup. Long-lived gRPC batch streams resolve
 authorization again on the same schedule.
 
-### gRPC batch streams and token expiry
+### gRPC batch streams and token expiry {#grpc-batch-streams-and-token-expiry}
 
 A `BatchExecute` stream sends its bearer token once, when the stream opens. The
 token lifetime limits how long the token can open a new stream or make a unary
@@ -445,7 +445,7 @@ need to log in again.
 log in again. Use it to make credentials outside the server invalid. Regular
 grant changes don't need it.
 
-## Enforcement rules
+## Enforcement rules {#enforcement-rules}
 
 With auth enabled, CamusDB checks each statement before it is executed.
 
@@ -537,7 +537,7 @@ One rule is stricter than necessary. An `UPDATE` or `DELETE` with a subquery
 that reads another table needs the write privilege on that second table. `SELECT`
 would be enough.
 
-## Runtime defaults
+## Runtime defaults {#runtime-defaults}
 
 These defaults are process-level security settings:
 
@@ -557,7 +557,7 @@ These defaults are process-level security settings:
 
 All these settings need a restart, except `require_tls_when_auth_enabled`.
 
-## Errors
+## Errors {#errors}
 
 An authentication error doesn't show which credential was wrong.
 

@@ -1,0 +1,98 @@
+{
+  "link.title.Get started": {
+    "message": "Primeros pasos",
+    "description": "The title of the footer links column with title=Get started in the footer"
+  },
+  "link.title.Features": {
+    "message": "Funcionalidades",
+    "description": "The title of the footer links column with title=Features in the footer"
+  },
+  "link.title.Connect": {
+    "message": "Conectar",
+    "description": "The title of the footer links column with title=Connect in the footer"
+  },
+  "link.title.Project": {
+    "message": "Proyecto",
+    "description": "The title of the footer links column with title=Project in the footer"
+  },
+  "link.item.label.Install CamusDB": {
+    "message": "Instalar CamusDB",
+    "description": "The label of footer link with label=Install CamusDB linking to /docs/intro"
+  },
+  "link.item.label.Why CamusDB?": {
+    "message": "¿Por qué CamusDB?",
+    "description": "The label of footer link with label=Why CamusDB? linking to /docs/why-camusdb"
+  },
+  "link.item.label.Try it in the browser": {
+    "message": "Pruébalo en el navegador",
+    "description": "The label of footer link with label=Try it in the browser linking to /playground"
+  },
+  "link.item.label.Kubernetes Operator": {
+    "message": "Operador de Kubernetes",
+    "description": "The label of footer link with label=Kubernetes Operator linking to /docs/kubernetes-operator"
+  },
+  "link.item.label.Architecture": {
+    "message": "Arquitectura",
+    "description": "The label of footer link with label=Architecture linking to /docs/architecture"
+  },
+  "link.item.label.Serializable transactions": {
+    "message": "Transacciones Serializable",
+    "description": "The label of footer link with label=Serializable transactions linking to /docs/serializable-transactions"
+  },
+  "link.item.label.Cluster mode": {
+    "message": "Modo clúster",
+    "description": "The label of footer link with label=Cluster mode linking to /docs/cluster"
+  },
+  "link.item.label.Query planning": {
+    "message": "Planificación de consultas",
+    "description": "The label of footer link with label=Query planning linking to /docs/query-planning"
+  },
+  "link.item.label.Database branching": {
+    "message": "Ramas de base de datos",
+    "description": "The label of footer link with label=Database branching linking to /docs/database-branching"
+  },
+  "link.item.label.Time-travel reads": {
+    "message": "Lecturas históricas",
+    "description": "The label of footer link with label=Time-travel reads linking to /docs/time-travel-reads"
+  },
+  "link.item.label.Vector search": {
+    "message": "Búsqueda vectorial",
+    "description": "The label of footer link with label=Vector search linking to /docs/vector-search"
+  },
+  "link.item.label..NET driver": {
+    "message": "Driver de .NET",
+    "description": "The label of footer link with label=.NET driver linking to /docs/dotnet-driver"
+  },
+  "link.item.label.EF Core provider": {
+    "message": "Proveedor de EF Core",
+    "description": "The label of footer link with label=EF Core provider linking to /docs/ef-core"
+  },
+  "link.item.label.TypeScript connector": {
+    "message": "Conector de TypeScript",
+    "description": "The label of footer link with label=TypeScript connector linking to /docs/typescript-connector"
+  },
+  "link.item.label.Python driver": {
+    "message": "Driver de Python",
+    "description": "The label of footer link with label=Python driver linking to /docs/python-driver"
+  },
+  "link.item.label.HTTP API": {
+    "message": "API HTTP",
+    "description": "The label of footer link with label=HTTP API linking to /docs/http-api"
+  },
+  "link.item.label.MCP server": {
+    "message": "Servidor MCP",
+    "description": "The label of footer link with label=MCP server linking to /docs/mcp-server"
+  },
+  "link.item.label.GitHub": {
+    "message": "GitHub",
+    "description": "The label of footer link with label=GitHub linking to https://github.com/camusdb/camusdb"
+  },
+  "link.item.label.Caraxes fault tests": {
+    "message": "Pruebas de fallos con Caraxes",
+    "description": "The label of footer link with label=Caraxes fault tests linking to /docs/caraxes"
+  },
+  "link.item.label.Blog": {
+    "message": "Blog",
+    "description": "The label of footer link with label=Blog linking to /blog"
+  }
+}

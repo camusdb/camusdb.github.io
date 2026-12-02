@@ -1,0 +1,227 @@
+# Spanish translation guide
+
+This guide covers the Spanish (`es`) translation of the CamusDB docs site. The
+terms and the vocabulary come from the Spanish edition of the CamusDB book, and
+the author approved them. Use them in docs pages and in UI text.
+
+## Files
+
+| What | English source | Spanish file |
+| --- | --- | --- |
+| A docs page | `docs/<page>.md` | `i18n/es/docusaurus-plugin-content-docs/current/<page>.md` |
+| Sidebar labels | `sidebars.js` | `i18n/es/docusaurus-plugin-content-docs/current.json` |
+| Navbar and footer | `docusaurus.config.js` | `i18n/es/docusaurus-theme-classic/navbar.json`, `footer.json` |
+| Blog title and description | `docusaurus.config.js` | `i18n/es/docusaurus-plugin-content-blog/options.json` |
+| Text in React code (`translate()`, `<Translate>`) | `src/` | `i18n/es/code.json` |
+
+A page with no Spanish file shows the English text under `/es/`, with a notice
+at the top. This means that you can translate one page at a time.
+
+After you add a `translate()` call or a `<Translate>` element in `src/`, run
+`npm run write-translations -- --locale es`. It adds the new IDs to
+`i18n/es/code.json` with the English text, and it keeps the translations that
+are already there. Then translate the new entries. It also adds the
+`copyright` entry back to `i18n/es/docusaurus-theme-classic/footer.json`.
+Delete that entry, because `docusaurus.config.js` computes the year at build
+time and a copy in the JSON file keeps the year fixed.
+
+## Translate a page
+
+1. Make sure that each heading of the English page has an explicit ID, such as
+   `## Create a sequence {#create-a-sequence}`. If a heading has none, run
+   `npx docusaurus write-heading-ids . docs/<page>.md`. Don't do this for
+   `docs/why-camusdb.md`: in its Spanish file, add the IDs that the English
+   headings get from their text. `--check` (step 3) shows them.
+2. Copy the English page to the Spanish path, and translate it. Translate the
+   `title`, `sidebar_label`, and `description` front matter, and keep the other
+   front matter keys.
+3. Run `python3 scripts/translation-status.py --check docs/<page>.md`. It
+   compares the code blocks and the heading IDs with the English page. It also
+   reports the Spanish words that this guide replaces with an English term,
+   words used only in Spain, "usted", dashes used as punctuation, and lines
+   that look like English. A line marked `check` is correct in some senses
+   only: read it and decide.
+4. Run `python3 scripts/translation-status.py --mark docs/<page>.md`. It writes
+   `translation_source` to the front matter of the Spanish page. This records
+   the English text that the translation matches.
+5. Look at the page with `npm run start`, at http://localhost:3000/es/.
+
+## Update a page
+
+`python3 scripts/translation-status.py` lists the translated pages. A `stale`
+page has an English page that changed after the translation. Run
+`python3 scripts/translation-status.py --diff docs/<page>.md` to see the
+English changes, apply them to the Spanish page, then run `--check` and
+`--mark` again.
+
+## Voice
+
+- Write neutral Latin American Spanish, and address the reader as "tú". Avoid
+  regional slang and words used only in Spain ("computadora", not "ordenador";
+  "archivo", not "fichero").
+- Keep the voice of the English page: short sentences, the active voice, and
+  plain words. Don't make the Spanish more formal or longer than it needs to be.
+- Translate the facts of the English page, and add or remove none. The English
+  page is the source. If you find an error, fix the English page first.
+- Use Spanish punctuation, with opening marks (¿ ¡), and no em dashes.
+
+## What not to translate
+
+- Code, SQL keywords, identifiers, table and column names, setting names, error
+  codes, command output, and file paths.
+- Link targets. A link such as `/docs/cluster` gets the `/es/` prefix
+  automatically.
+- The keyword of an admonition, such as `:::note`. The theme translates its
+  title.
+
+Translate the comments inside code blocks, the labels of Mermaid diagrams, and
+the `label`, `sub`, `center`, and `title` props of the `ArchDiagram` and
+`ReplicaRing` diagrams. When a page names a UI control, such as the **Run**
+button of the playground, use its Spanish label from `i18n/es/code.json`.
+
+## Terms
+
+Use one term for one concept. Use these terms:
+
+| Concept | English term | Spanish term |
+| --- | --- | --- |
+| The product | CamusDB | CamusDB |
+| Its SQL dialect | CamusDB SQL | SQL de CamusDB |
+| One server process | node | nodo |
+| A group of nodes | cluster | clúster |
+| One node, no peers | standalone mode | modo standalone |
+| Unit of replication | partition | partición |
+| A node's copy of a partition | replica | réplica |
+| Consensus algorithm | Raft | Raft |
+| The replica that orders writes | leader | líder |
+| Other replicas | follower | follower |
+| More than half the voters | majority (quorum) | mayoría (quórum) |
+| Non-voting replica | learner | learner |
+| Voting replica | voter | votante |
+| Keys that share a prefix | key space | espacio de claves |
+| Continuous part of a key space | range | rango |
+| Run of keys between bounds | span | span |
+| Placement by hash | hash routing | enrutamiento por hash |
+| Placement by key order | key-range sharding | sharding por rangos de claves |
+| Write-ahead log | write-ahead log (WAL) | write-ahead log (WAL) |
+| Multiversion concurrency control | MVCC | MVCC |
+| Stored version of a key | revision | revisión |
+| Hybrid logical clock | hybrid logical clock (HLC) | reloj lógico híbrido (HLC) |
+| Atomic commit protocol | two-phase commit (2PC) | commit en dos fases (2PC) |
+| Provisional write and lock | write intent | write intent |
+| A claim that expires | lease | lease |
+| Retry the whole transaction | retry from `BEGIN` | reintentar desde `BEGIN` |
+| A copy-on-write fork | database branch | rama de base de datos |
+| Reads of the past | time-travel read | lectura histórica (*time travel*) |
+| A dropped object kept for recovery | orphan | objeto huérfano |
+| Bring an orphan back | relink | revincular (`RELINK`) |
+| Fault injection tool | Caraxes | Caraxes |
+| C# code in the server | C# extension | extensión de C# |
+| Busy key that limits throughput | hot spot, hot row | hot spot, hot row |
+| Operations per second | throughput | throughput |
+
+Write an English term in italics after the Spanish term at its first use on a
+page, when the reader is likely to meet the English term in tools or other
+docs: "réplica seguidora (*follower*)".
+
+## English words that Spanish-speaking developers use
+
+Spanish-speaking developers say many technical terms in English. Use the term in
+the "Use" column, in these senses:
+
+| Spanish in the first draft | Use | Gender |
+| --- | --- | --- |
+| bloqueo, bloqueos | lock, locks | el |
+| bloqueo optimista / pesimista (the mode) | locking optimista / pesimista | el |
+| interbloqueo | deadlock | el |
+| trabajador, trabajadores | worker, workers | el |
+| registro (in the sense of a log) | log | el |
+| registro de escritura anticipada | write-ahead log (WAL) | el |
+| instantánea | snapshot | el |
+| volcado | dump | el |
+| disparador | trigger | el |
+| almacén de clave/valor | key/value store | el |
+| tramo | span | el |
+| panel, tablero (a dashboard) | dashboard | el |
+| rendimiento (operations per second) | throughput | el |
+| prueba de rendimiento | benchmark | el |
+| particionado por rangos de claves | sharding por rangos de claves | el |
+| conmutación por error | failover | el |
+| copia de seguridad, copias de seguridad | backup, backups | el |
+| marca de tiempo | timestamp | el |
+| tiempo de espera (a timeout) | timeout | el |
+| lote, lotes | batch, batches | el |
+| punto caliente | hot spot | el |
+| fila caliente | hot row | la |
+| concesión temporal | lease | el |
+| intención de escritura | write intent | el |
+| aprendiz | learner | el |
+| seguidor, réplica seguidora | follower | el |
+| modo autónomo | modo standalone | el |
+| recolector de basura | garbage collector | el |
+| en línea (inline code, inline functions) | inline | (adjective) |
+| recorrido, escaneo (a scan) | scan | el |
+| hilo, hilos | thread, threads | el |
+| carga de trabajo | workload | el |
+| fragmento (a shard of a database or of a counter) | shard | el |
+| fragmentación, fragmentar (sharding) | sharding, hacer sharding | el |
+| redistribución de fragmentos (*resharding*) | resharding | el |
+| manual de operación (*runbook*) | runbook | el |
+| retraso de replicación (*replication lag*) | lag de replicación | el |
+| actualización escalonada (*rolling upgrade*) | rolling upgrade | el |
+| tabla de clasificación (a leaderboard) | leaderboard | el |
+| reinicio escalonado (*rolling restart*) | rolling restart | el |
+| retención de instantánea (*snapshot hold*) | snapshot hold | el |
+| token de portador | bearer token | el |
+| token de renovación | refresh token | el |
+| malla de servicios | service mesh | el |
+| límite de frecuencia (a rate limit) | rate limit | el |
+| cerebro dividido (*split brain*) | split brain | el |
+| bifurcación (the fork point of a branch) | fork | el |
+| fusión (*merge*) | merge | el |
+| cambio de base (*rebase*) | rebase | el |
+| capa privada (*overlay*) | overlay | el |
+| lápida (*tombstone*) | tombstone | el |
+| piso de snapshots (*snapshot floor*) | snapshot floor | el |
+| punto de control (a database checkpoint) | checkpoint | el |
+| revertir, reversión (a transaction rollback) | hacer rollback, rollback | el |
+| corte (*cutover*) | cutover | el |
+| sesgo de lectura | read skew | el |
+| espera-muere | wait-die | el |
+| recolección de basura | garbage collection | el |
+| plazo de elección | timeout de elección | el |
+| sonda (a health probe) | probe | el |
+| compilación (a build) | build | el |
+| confirmar, confirmación (commit) | hacer commit, commit | el |
+| espera creciente o exponencial (*backoff*) | backoff | el |
+| variación aleatoria (*jitter*) | jitter | el |
+| latidos (*heartbeats*) | heartbeats | el |
+| relleno (*backfill*) | backfill | el |
+| tabla de salida (*outbox*) | tabla outbox | la |
+| tabla de preparación (*staging*) | tabla de staging | la |
+| prueba de resistencia (*soak*) | soak test | el |
+| agrupador de conexiones (*pooler*) | pooler de conexiones | el |
+| confirmación automática (*autocommit*) | autocommit | el |
+| sesgo de escritura (*write skew*) | write skew | el |
+| derrame, desborde o volcado a disco (*spill*) | spill a disco | el |
+| copia en escritura (*copy-on-write*) | copy-on-write | (noun or adjective) |
+| operaciones en vivo (*live ops*) | live ops | las |
+| pista (*hint*) | hint | el |
+
+Keep these Spanish terms: consulta, esquema, índice, líder, réplica, partición, clúster,
+caché, rango, espacio de claves, enrutamiento por hash, votante, rama, reintento,
+despliegue, biblioteca, de guardia, simulacro, lectura histórica (*time travel*), trazas,
+protocolo de red, objeto huérfano, revisión, reloj lógico híbrido, commit en dos fases.
+
+- **Roman type.** Write these English terms in roman type, with no italics.
+  Form the plural with "-s" or "-es" as in English (locks, batches).
+- **No double terms.** Write "failover", not "conmutación por error
+  (*failover*)".
+- **Only that sense.** "registro" for a record stays. "rendimiento" for
+  performance in general stays. "tiempo de espera" for a wait, not a timeout,
+  stays. "en línea" for online stays.
+- **Verbs.** Write "hacer commit" (not "confirmar"), "hacer rollback", "tomar un
+  lock", "liberar el lock", "hacer un dump", "hacer un backup", "el cliente
+  recibe un timeout". Don't make Spanish verbs from English words ("lockear",
+  "commitear"). For "committed" as an adjective, write "commit confirmado" or
+  "que hizo commit".

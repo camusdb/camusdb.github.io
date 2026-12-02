@@ -25,7 +25,7 @@ the optimizer's view of your data, see
 [`SHOW STATISTICS FOR <table>`](/docs/show-statistics) and
 [Query planning](/docs/query-planning).
 
-## Tell a spike from a pattern
+## Tell a spike from a pattern {#tell-a-spike-from-a-pattern}
 
 Kommander logs latency warnings like this one:
 
@@ -66,7 +66,7 @@ stall. Sustained pressure looks different. In the output above, the
 and its `max` is 126 ms. To find the cause, see
 [Correlate a slow dispatch with a background cycle](#correlate-a-slow-dispatch-with-a-background-cycle).
 
-## Result columns
+## Result columns {#result-columns}
 
 | Column | Meaning |
 |---|---|
@@ -82,7 +82,7 @@ and its `max` is 126 ms. To find the cause, see
 The rows are sorted by `source`, then `metric`, then `tags`. This means that you
 can compare the output of two executions line by line.
 
-## Read the window correctly
+## Read the window correctly {#read-the-window-correctly}
 
 Note the following when you read the numbers:
 
@@ -100,7 +100,7 @@ Note the following when you read the numbers:
   process only. This means that you can inspect a slow node directly. To see the
   full cluster, query each node. The `node` column names the node of each row.
 
-## Correlate a slow dispatch with a background cycle
+## Correlate a slow dispatch with a background cycle {#correlate-a-slow-dispatch-with-a-background-cycle}
 
 A latency spike once a minute usually has one cause: a periodic background
 cycle that competes with the Raft executor. The executor dispatches the Raft
@@ -146,7 +146,7 @@ These metrics are useful starting points:
 | `raft.transport.channels_in_transient_failure` | The channels between nodes that are in TransientFailure now, tagged by peer. Use it to find a peer that is unreachable or stuck. |
 | `kahuna.kv.write.batches` and `kahuna.kv.write.entries` | Write aggregation. Entries divided by batches is the average coalescing factor. |
 
-## Permissions
+## Permissions {#permissions}
 
 While authentication is on, `SHOW ENGINE STATS` needs a superuser. A `MONITOR`
 grant isn't enough. `SHOW DATABASES` shows only what the caller can reach.
@@ -155,7 +155,7 @@ the full node, and a grant on one database can't narrow that view.
 
 While authentication is off, any client can execute the statement.
 
-## Configuration
+## Configuration {#configuration}
 
 ```yml
 engine_metrics_enabled: true   # default
@@ -175,7 +175,7 @@ the OpenTelemetry and Prometheus export. You can turn on either one, or
 both. For more information, see
 [Performance diagnostics](/docs/performance-diagnostics).
 
-## Statement-statistics capacity
+## Statement-statistics capacity {#statement-statistics-capacity}
 
 When [statement statistics](/docs/statement-stats) are on, the `camusdb` source
 has two more rows: `statement_stats.shapes`, the current number of shapes, and
@@ -204,7 +204,7 @@ fallback also writes a rate-limited warning to the server log, with the
 database and the build size. To fix it, turn on spill to disk, or review the
 [build limits](/docs/spill-to-disk#hash-join-limits-with-spill-disabled).
 
-## Related
+## Related {#related}
 
 - [Statement statistics](/docs/statement-stats) for running totals by query
   shape.

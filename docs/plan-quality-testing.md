@@ -16,7 +16,7 @@ fails the gate.
 - [Contributor guide](https://github.com/camusdb/camusdb/blob/main/docs/plan-quality-harness.md),
   including how to add a query
 
-## What it checks
+## What it checks {#what-it-checks}
 
 The harness executes each query with `EXPLAIN (ANALYZE)` and as a normal query. It
 records the following measurements:
@@ -53,7 +53,7 @@ The report lists these changes as notes for review:
 - Work that went down past the limits. Update the baseline to keep the gain.
 - A maximum q-error that moved by more than 2 times.
 
-## Test suites
+## Test suites {#test-suites}
 
 | Suite | Coverage | When it's tested |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ generators use fixed seeds and load the rows in a stable order. The harness also
 uses `ANALYZE` on each table. It turns off the background jobs and the caches
 that change the counters, such as automatic analyze and the plan cache.
 
-## Run locally
+## Run locally {#run-locally}
 
 Run the small suite, as the pull request check does:
 
@@ -106,7 +106,7 @@ The following environment variables change a run:
 | `PLAN_QUALITY_QUERY_TIMEOUT_SEC` | `60` | The time limit for one query. The nightly Join Order Benchmark job uses `120`. |
 | `PLAN_QUALITY_UPDATE_BASELINE` | Not set | `1` writes a new baseline. See [Update a baseline](#update-a-baseline). |
 
-## Read a report
+## Read a report {#read-a-report}
 
 Each run writes a Markdown report and a JSON report, also when the gate fails.
 For the small suite at scale 1, the files are `small-sf1-report.md` and
@@ -127,7 +127,7 @@ geometric mean of the work ratios. Then look at these sections:
 The sections that end with "(not graded)" are for investigation. The JSON report
 has the counters of each plan node, for automated comparison.
 
-## Update a baseline
+## Update a baseline {#update-a-baseline}
 
 Update a baseline when a planner change is intended, and you reviewed its
 results and work:
@@ -146,7 +146,7 @@ Commit the baseline with the planner change, and describe why the plans moved.
 The baselines are in `CamusDB.PlanQuality.Tests/Baselines`, one file for each
 suite and scale.
 
-## Randomized SQL testing
+## Randomized SQL testing {#randomized-sql-testing}
 
 `CamusDB.SqlFuzz.Tests` generates random SQL. It compares queries that must
 return the same rows, and it finds wrong results that no error shows. A second
@@ -195,7 +195,7 @@ uses a new seed each night and uploads the findings. Note the following limits:
 For all settings, see the
 [fuzzer guide](https://github.com/camusdb/camusdb/blob/main/docs/sql-fuzzer.md).
 
-## Comparison with SQLite and PostgreSQL
+## Comparison with SQLite and PostgreSQL {#comparison-with-sqlite-and-postgresql}
 
 The Join Order Benchmark also gives a reference comparison with SQLite and
 PostgreSQL. The three databases get the same generated rows and indexes. Each
@@ -216,7 +216,7 @@ have different storage and execution designs, and a few hard queries can
 decide the total time. This is why the gate grades work counters and result
 hashes.
 
-## Single-node scope
+## Single-node scope {#single-node-scope}
 
 The suites test one CamusDB node. They don't grade
 [distributed queries](/docs/distributed-queries) or data placement. Those need

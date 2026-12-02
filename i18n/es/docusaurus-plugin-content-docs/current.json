@@ -1,0 +1,234 @@
+{
+  "version.label": {
+    "message": "Next",
+    "description": "The label for version current"
+  },
+  "sidebar.tutorialSidebar.category.Start here": {
+    "message": "Empieza aquí",
+    "description": "The label for category 'Start here' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.SQL": {
+    "message": "SQL",
+    "description": "The label for category 'SQL' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Schema": {
+    "message": "Esquema",
+    "description": "The label for category 'Schema' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Writing data": {
+    "message": "Escritura de datos",
+    "description": "The label for category 'Writing data' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Reading data": {
+    "message": "Lectura de datos",
+    "description": "The label for category 'Reading data' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Views": {
+    "message": "Vistas",
+    "description": "The label for category 'Views' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Functions": {
+    "message": "Funciones",
+    "description": "The label for category 'Functions' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Query performance": {
+    "message": "Rendimiento de consultas",
+    "description": "The label for category 'Query performance' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Operations": {
+    "message": "Operaciones",
+    "description": "The label for category 'Operations' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Transactions": {
+    "message": "Transacciones",
+    "description": "The label for category 'Transactions' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Deployment": {
+    "message": "Despliegue",
+    "description": "The label for category 'Deployment' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Background jobs": {
+    "message": "Tareas en segundo plano",
+    "description": "The label for category 'Background jobs' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Monitoring": {
+    "message": "Monitoreo",
+    "description": "The label for category 'Monitoring' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Internals": {
+    "message": "Funcionamiento interno",
+    "description": "The label for category 'Internals' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Storage and durability": {
+    "message": "Almacenamiento y durabilidad",
+    "description": "The label for category 'Storage and durability' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Execution and concurrency": {
+    "message": "Ejecución y concurrencia",
+    "description": "The label for category 'Execution and concurrency' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Reference": {
+    "message": "Referencia",
+    "description": "The label for category 'Reference' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category..NET": {
+    "message": ".NET",
+    "description": "The label for category '.NET' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.TypeScript": {
+    "message": "TypeScript",
+    "description": "The label for category 'TypeScript' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Protocol reference": {
+    "message": "Referencia de protocolos",
+    "description": "The label for category 'Protocol reference' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.link.Playground": {
+    "message": "Playground",
+    "description": "The label for link 'Playground' in sidebar 'tutorialSidebar', linking to '/playground'"
+  },
+  "sidebar.tutorialSidebar.doc.SQL overview": {
+    "message": "Descripción general de SQL",
+    "description": "The label for the doc item 'SQL overview' in sidebar 'tutorialSidebar', linking to the doc sql"
+  },
+  "sidebar.tutorialSidebar.doc.JSON documents": {
+    "message": "Documentos JSON",
+    "description": "The label for the doc item 'JSON documents' in sidebar 'tutorialSidebar', linking to the doc json"
+  },
+  "sidebar.tutorialSidebar.doc.Tables and columns": {
+    "message": "Tablas y columnas",
+    "description": "The label for the doc item 'Tables and columns' in sidebar 'tutorialSidebar', linking to the doc sql-schema"
+  },
+  "sidebar.tutorialSidebar.doc.Schema comments": {
+    "message": "Comentarios del esquema",
+    "description": "The label for the doc item 'Schema comments' in sidebar 'tutorialSidebar', linking to the doc comment-on"
+  },
+  "sidebar.tutorialSidebar.doc.Insert, update, delete": {
+    "message": "Insertar, actualizar y eliminar",
+    "description": "The label for the doc item 'Insert, update, delete' in sidebar 'tutorialSidebar', linking to the doc sql-writes"
+  },
+  "sidebar.tutorialSidebar.doc.Copying query results": {
+    "message": "Copiar resultados de consultas",
+    "description": "The label for the doc item 'Copying query results' in sidebar 'tutorialSidebar', linking to the doc insert-select-and-ctas"
+  },
+  "sidebar.tutorialSidebar.doc.Emptying a table": {
+    "message": "Vaciar una tabla",
+    "description": "The label for the doc item 'Emptying a table' in sidebar 'tutorialSidebar', linking to the doc truncate-table"
+  },
+  "sidebar.tutorialSidebar.doc.SELECT": {
+    "message": "SELECT",
+    "description": "The label for the doc item 'SELECT' in sidebar 'tutorialSidebar', linking to the doc sql-queries"
+  },
+  "sidebar.tutorialSidebar.doc.SELECT without FROM": {
+    "message": "SELECT sin FROM",
+    "description": "The label for the doc item 'SELECT without FROM' in sidebar 'tutorialSidebar', linking to the doc sql-fromless-select"
+  },
+  "sidebar.tutorialSidebar.doc.Overview": {
+    "message": "Descripción general",
+    "description": "The label for the doc item 'Overview' in sidebar 'tutorialSidebar', linking to the doc functions"
+  },
+  "sidebar.tutorialSidebar.doc.Set-returning functions": {
+    "message": "Funciones que devuelven conjuntos",
+    "description": "The label for the doc item 'Set-returning functions' in sidebar 'tutorialSidebar', linking to the doc functions-set-returning"
+  },
+  "sidebar.tutorialSidebar.doc.C# extensions": {
+    "message": "Extensiones de C#",
+    "description": "The label for the doc item 'C# extensions' in sidebar 'tutorialSidebar', linking to the doc csharp-extensions"
+  },
+  "sidebar.tutorialSidebar.doc.Transactions in SQL": {
+    "message": "Transacciones en SQL",
+    "description": "The label for the doc item 'Transactions in SQL' in sidebar 'tutorialSidebar', linking to the doc sql-transactions"
+  },
+  "sidebar.tutorialSidebar.doc.EXPLAIN": {
+    "message": "EXPLAIN",
+    "description": "The label for the doc item 'EXPLAIN' in sidebar 'tutorialSidebar', linking to the doc explain"
+  },
+  "sidebar.tutorialSidebar.doc.SHOW STATISTICS": {
+    "message": "SHOW STATISTICS",
+    "description": "The label for the doc item 'SHOW STATISTICS' in sidebar 'tutorialSidebar', linking to the doc show-statistics"
+  },
+  "sidebar.tutorialSidebar.doc.Result cache": {
+    "message": "Caché de resultados",
+    "description": "The label for the doc item 'Result cache' in sidebar 'tutorialSidebar', linking to the doc query-result-cache"
+  },
+  "sidebar.tutorialSidebar.doc.Result cache internals": {
+    "message": "Caché de resultados: funcionamiento interno",
+    "description": "The label for the doc item 'Result cache internals' in sidebar 'tutorialSidebar', linking to the doc query-result-cache-internals"
+  },
+  "sidebar.tutorialSidebar.doc.Query activity": {
+    "message": "Actividad de consultas",
+    "description": "The label for the doc item 'Query activity' in sidebar 'tutorialSidebar', linking to the doc query-activity"
+  },
+  "sidebar.tutorialSidebar.doc.SQL routing advice": {
+    "message": "Recomendaciones de enrutamiento de SQL",
+    "description": "The label for the doc item 'SQL routing advice' in sidebar 'tutorialSidebar', linking to the doc sql-routing-advice"
+  },
+  "sidebar.tutorialSidebar.doc.Distributed queries": {
+    "message": "Consultas distribuidas",
+    "description": "The label for the doc item 'Distributed queries' in sidebar 'tutorialSidebar', linking to the doc distributed-queries"
+  },
+  "sidebar.tutorialSidebar.doc.SHOW RANGES": {
+    "message": "SHOW RANGES",
+    "description": "The label for the doc item 'SHOW RANGES' in sidebar 'tutorialSidebar', linking to the doc show-ranges"
+  },
+  "sidebar.tutorialSidebar.doc.Parameters and prepared statements": {
+    "message": "Parámetros y sentencias preparadas",
+    "description": "The label for the doc item 'Parameters and prepared statements' in sidebar 'tutorialSidebar', linking to the doc prepared-statements"
+  },
+  "sidebar.tutorialSidebar.doc.Inspecting the database": {
+    "message": "Inspeccionar la base de datos",
+    "description": "The label for the doc item 'Inspecting the database' in sidebar 'tutorialSidebar', linking to the doc sql-inspection"
+  },
+  "sidebar.tutorialSidebar.doc.Transactions and isolation": {
+    "message": "Transacciones y aislamiento",
+    "description": "The label for the doc item 'Transactions and isolation' in sidebar 'tutorialSidebar', linking to the doc serializable-transactions"
+  },
+  "sidebar.tutorialSidebar.doc.Retries and conflicts": {
+    "message": "Reintentos y conflictos",
+    "description": "The label for the doc item 'Retries and conflicts' in sidebar 'tutorialSidebar', linking to the doc serializable-retries"
+  },
+  "sidebar.tutorialSidebar.doc.Settings reference": {
+    "message": "Referencia de configuración",
+    "description": "The label for the doc item 'Settings reference' in sidebar 'tutorialSidebar', linking to the doc settings-reference"
+  },
+  "sidebar.tutorialSidebar.doc.Runtime cluster settings": {
+    "message": "Configuración del clúster en ejecución",
+    "description": "The label for the doc item 'Runtime cluster settings' in sidebar 'tutorialSidebar', linking to the doc runtime-cluster-settings"
+  },
+  "sidebar.tutorialSidebar.doc.Authentication and authorization": {
+    "message": "Autenticación y autorización",
+    "description": "The label for the doc item 'Authentication and authorization' in sidebar 'tutorialSidebar', linking to the doc sql-authentication"
+  },
+  "sidebar.tutorialSidebar.doc.Backup and restore": {
+    "message": "Backup y restauración",
+    "description": "The label for the doc item 'Backup and restore' in sidebar 'tutorialSidebar', linking to the doc backup-and-restore"
+  },
+  "sidebar.tutorialSidebar.doc.Logical dump and reimport": {
+    "message": "Dump lógico y reimportación",
+    "description": "The label for the doc item 'Logical dump and reimport' in sidebar 'tutorialSidebar', linking to the doc logical-dump-and-reimport"
+  },
+  "sidebar.tutorialSidebar.doc.Node resource stats": {
+    "message": "Estadísticas de recursos del nodo",
+    "description": "The label for the doc item 'Node resource stats' in sidebar 'tutorialSidebar', linking to the doc node-stats"
+  },
+  "sidebar.tutorialSidebar.doc.SHOW VARIABLES": {
+    "message": "SHOW VARIABLES",
+    "description": "The label for the doc item 'SHOW VARIABLES' in sidebar 'tutorialSidebar', linking to the doc show-variables"
+  },
+  "sidebar.tutorialSidebar.doc.Plan quality testing": {
+    "message": "Pruebas de calidad de planes",
+    "description": "The label for the doc item 'Plan quality testing' in sidebar 'tutorialSidebar', linking to the doc plan-quality-testing"
+  },
+  "sidebar.tutorialSidebar.doc.TypeScript driver": {
+    "message": "Driver de TypeScript",
+    "description": "The label for the doc item 'TypeScript driver' in sidebar 'tutorialSidebar', linking to the doc typescript-connector"
+  },
+  "sidebar.tutorialSidebar.doc.HTTP/JSON protocol": {
+    "message": "Protocolo HTTP/JSON",
+    "description": "The label for the doc item 'HTTP/JSON protocol' in sidebar 'tutorialSidebar', linking to the doc http-api"
+  },
+  "sidebar.tutorialSidebar.doc.gRPC protocol": {
+    "message": "Protocolo gRPC",
+    "description": "The label for the doc item 'gRPC protocol' in sidebar 'tutorialSidebar', linking to the doc grpc-api"
+  }
+}

@@ -18,7 +18,7 @@ scene next to a SQL console. When you select a server, it becomes the query
 coordinator, and the node inspector shows it. The
 [tutorial](/docs/intro#try-it-in-your-browser) also has an embedded SQL editor.
 
-## Data center
+## Data center {#data-center}
 
 When you open the data center, it starts four CamusDB engines, with eight data
 [partitions](/docs/concepts#partition) and
@@ -75,7 +75,7 @@ doesn't prove that a majority agrees, or that the replicas are up to date. The
 scene refreshes once a second while no engine operation is in progress. The
 data is in memory, and a reload or **Reset data center** removes it.
 
-## SQL and data
+## SQL and data {#sql-and-data}
 
 The SQL console is available at once. When the engines are ready, use
 **Run query** or **Cmd/Ctrl + Enter** to execute SQL through the selected
@@ -94,7 +94,7 @@ Queries use the `playground` database. A script can have several statements.
 Each statement autocommits, and the script stops at the first error. To list the
 databases, use `SHOW DATABASES;`. The console doesn't have a `USE` statement.
 
-## WebAssembly notes
+## WebAssembly notes {#webassembly-notes}
 
 The playground uses the default single-threaded .NET WebAssembly runtime. A
 static host can serve it, and it doesn't need special isolation headers. All

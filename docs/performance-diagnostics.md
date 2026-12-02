@@ -19,7 +19,7 @@ an OpenTelemetry collector.
   A collector receives the data, and a tracing tool shows a trace as a
   timeline.
 
-## Find which server stage is slow
+## Find which server stage is slow {#find-which-server-stage-is-slow}
 
 Use diagnostics when a workload is slower than you expect, and you don't know
 which part is slow. They connect a workload result to a server stage, such as
@@ -49,7 +49,7 @@ Diagnostics are off by default. With `diagnostics.enabled: false`, CamusDB
 doesn't register an exporter or an endpoint. Diagnostics work in standalone and
 cluster mode. Each node exports the metrics of that node.
 
-## Enable diagnostics
+## Enable diagnostics {#enable-diagnostics}
 
 Add a `diagnostics` section to the `config.yml` file of the node:
 
@@ -86,7 +86,7 @@ configuration file. `CAMUS_DIAGNOSTICS_RUN_ID` adds a run id to the exported
 data, as the OpenTelemetry resource attribute `camus.run_id`. In Prometheus, it
 is the `camus_run_id` label of the `target_info` metric.
 
-## Server metrics
+## Server metrics {#server-metrics}
 
 CamusDB exports these metrics from the `CamusDB.Server` meter:
 
@@ -134,7 +134,7 @@ If `kahuna.wal_storage` is `solarium`, the exporter also reads the WAL meter of
 instruments as the RocksDB WAL. This means that the WAL metrics are available
 with both engines.
 
-## Dependency metrics
+## Dependency metrics {#dependency-metrics}
 
 The exporter also reads the meters of the embedded dependencies and the .NET
 runtime:
@@ -172,7 +172,7 @@ The following rows are the most useful:
 Use them with [`SHOW RANGES`](/docs/show-ranges). `SHOW RANGES` shows the
 current placement, and these counters show what the splitter tried to do.
 
-## Traces
+## Traces {#traces}
 
 While `diagnostics.otlp_endpoint` is set, CamusDB can emit sampled traces from
 the `CamusDB.Server` activity source. A request trace has one span for each
@@ -182,7 +182,7 @@ timed step, for example for parsing or for the transaction commit.
 Errors use stable attributes for the outcome and the error code. CamusDB doesn't
 add SQL text or row values to a span.
 
-## The snapshot script
+## The snapshot script {#the-snapshot-script}
 
 The CamusDB source tree has a script that collects local diagnostics with one
 command:
@@ -218,7 +218,7 @@ workload/bottleneck-report.md
 server and dependency metrics. Use it to find the next thing to investigate,
 before you change the configuration.
 
-## The overhead check
+## The overhead check {#the-overhead-check}
 
 The source tree also has a script that measures the cost of diagnostics:
 

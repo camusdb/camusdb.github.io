@@ -14,13 +14,13 @@ driver uses REST. When you select gRPC in a driver, the library handles the
 wire protocol. For retryable work,
 use the [retry helpers](/docs/serializable-retries).
 
-## When to use the gRPC API
+## When to use the gRPC API {#when-to-use-the-grpc-api}
 
 This page describes the public protocol, for authors of drivers and custom
 clients. The client endpoint uses HTTP/2 on port 5096 by
 default. It reaches the same SQL engine as the [HTTP API](/docs/http-api).
 
-## Enable and configure the endpoint
+## Enable and configure the endpoint {#enable-and-configure-the-endpoint}
 
 The endpoint is on by default. To configure it or turn it off, edit
 `config.yml`:
@@ -52,7 +52,7 @@ The Protobuf contract is in the CamusDB source tree, at
 `CamusDB.Grpc.Contracts/Protos/camus_sql.proto`. Generate your client bindings
 from that file with the standard gRPC tools for your language.
 
-## Services
+## Services {#services}
 
 | Service | Use it for |
 | --- | --- |
@@ -64,7 +64,7 @@ A driver or ORM integration normally uses `CamusSql`. Use `CamusRows` when the
 client already has structured row values and filters, and it shouldn't build
 SQL text.
 
-## Auth service
+## Auth service {#auth-service}
 
 | RPC | Purpose |
 | --- | --- |
@@ -77,7 +77,7 @@ the token before the deadline, and don't assume a fixed token lifetime. A
 after the token expires. See [gRPC batch streams and token
 expiry](/docs/sql-authentication#grpc-batch-streams-and-token-expiry).
 
-## SQL service
+## SQL service {#sql-service}
 
 | RPC | Shape | Purpose |
 | --- | --- | --- |
@@ -121,14 +121,14 @@ SELECT`, sets `warning`. As proto3 requires, an absent warning is an empty
 string. See [Copying query
 results](/docs/insert-select-and-ctas#row-counts-and-empty-copy-warnings).
 
-## Cancellation and backpressure
+## Cancellation and backpressure {#cancellation-and-backpressure}
 
 If a client cancels a call or reaches its deadline, CamusDB cancels the query. A
 closed stream has the same effect. The operators stop at their next storage read
 or operator boundary. `BatchExecute` also applies backpressure on the server.
 See [Duplex batching](#duplex-batching).
 
-## Row service
+## Row service {#row-service}
 
 | RPC | Purpose |
 | --- | --- |
@@ -158,7 +158,7 @@ A row value map with column names that differ only in case returns `CADB0403`.
 The Protobuf map decoder merges identical keys before the engine sees them.
 This means that a client must send each map key once.
 
-## Value encoding
+## Value encoding {#value-encoding}
 
 All the values on the wire use the Protobuf `Value` message, for example the
 parameters and the result cells. It is a typed `oneof` that follows the CamusDB
@@ -198,7 +198,7 @@ To convert Unix milliseconds to ticks:
 ticks = 621355968000000000 + unix_millis * 10000
 ```
 
-## Query streams
+## Query streams {#query-streams}
 
 The query RPCs of both services are server streams. They send the schema
 first:
@@ -222,7 +222,7 @@ the last row. A query that asked for routing metadata can add one
 `routing_advice` message after the rows, and after the cache metadata if both
 are present.
 
-## Transactions
+## Transactions {#transactions}
 
 Each SQL and row operation executes in autocommit mode or in an explicit
 transaction. An autocommit request omits `txn_handle`. The server executes
@@ -257,7 +257,7 @@ ends. For `SKIP LOCKED`, set
 `READ_COMMITTED`. Read-only and optimistic transactions return an error. See
 [Row-locking SELECT](/docs/sql-queries#for-update).
 
-## Causal tokens
+## Causal tokens {#causal-tokens}
 
 Replies that advance the transaction state have a causal token. It is a
 [hybrid logical clock (HLC)](/docs/concepts#hlc) timestamp in the
@@ -280,7 +280,7 @@ its `SqlRequest`. Autocommit writes and DDL ignore that token. Writes lock
 rows and read the latest values. The replies of reads and writes have
 tokens for the next operation.
 
-### Commit timestamp
+### Commit timestamp {#commit-timestamp}
 
 `CommitReply` also has the commit timestamp of the transaction, in the
 `commit_timestamp_*` fields. It is the
@@ -297,7 +297,7 @@ locking, the later commit can have a lower timestamp. The causal token is a
 later reading of the server clock, and it doesn't give the position of the
 commit.
 
-## Duplex batching
+## Duplex batching {#duplex-batching}
 
 `CamusSql.BatchExecute` lets a client send many operations on one bidirectional
 stream. It helps drivers and ORMs that would otherwise wait for one round trip
@@ -354,7 +354,7 @@ stream.
 at the same time. At that limit, the server stops reading requests from the
 stream until work finishes.
 
-## Batch stream frames
+## Batch stream frames {#batch-stream-frames}
 
 A frame lets one `BatchExecute` message carry several complete operations, or
 several complete responses. A frame is a transport optimization only. It
@@ -386,7 +386,7 @@ A message larger than the byte limit is sent as an ordinary single message.
 Clients that don't negotiate frames work with one operation in each message. A
 rotated or rebuilt stream negotiates again.
 
-### Pipelined transactions
+### Pipelined transactions {#pipelined-transactions}
 
 With frame version 2, a custom client can pipeline a short transaction, and it
 doesn't wait for the `START` reply. An item in a frame can set `txn_start_ref`
@@ -431,7 +431,7 @@ transport, use the frame metrics: `camus_batch_request_frames_total` counts
 request frames, and `camus_batch_request_frame_items` records the operations in
 each frame.
 
-## Prepared statements
+## Prepared statements {#prepared-statements}
 
 Prepared statements are available on the `CamusSql.BatchExecute` stream only. A
 unary call returns an error for a prepared handle. It doesn't have a stream to
@@ -481,7 +481,7 @@ client to open a new stream. It doesn't reuse an id.
 For the statements that you can prepare and the limits, see
 [Prepared statements](/docs/prepared-statements).
 
-## Errors and retries
+## Errors and retries {#errors-and-retries}
 
 Unary and server-streaming RPCs return domain errors as gRPC status errors,
 with the details in trailer metadata:
@@ -523,7 +523,7 @@ The gRPC status depends on the error code:
 For a streaming query, retry automatically only while the caller hasn't seen
 rows. After the first row reaches the caller, return the error to the caller.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [HTTP API](/docs/http-api)
 - [Configuration](/docs/configuration)

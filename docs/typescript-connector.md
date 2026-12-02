@@ -21,7 +21,7 @@ It ships as ECMAScript modules with TypeScript declarations. For a model-based
 API, the [Prisma adapter](/docs/prisma) builds on this connector and adds typed
 Prisma Client queries and a migration CLI.
 
-## Install
+## Install {#install}
 
 ```bash
 npm install camusdb
@@ -40,7 +40,7 @@ To collect driver traces or metrics, install the optional OpenTelemetry API:
 npm install @opentelemetry/api
 ```
 
-## Create a client
+## Create a client {#create-a-client}
 
 Build a client from an options object:
 
@@ -65,7 +65,7 @@ const client = CamusClient.fromConnectionString(
 the URLs with commas. With several endpoints, the connector rotates through
 them. It sets an endpoint that doesn't answer aside for 30 seconds.
 
-## Connection options
+## Connection options {#connection-options}
 
 | Option | Connection-string key | Description |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ surrounding spaces in a value, put the value in single or double quotes.
 `CamusClient(Endpoint=...;User=u;Password=***)`. To log a raw connection string
 safely, use `redactConnectionString(...)`.
 
-## Queries and writes
+## Queries and writes {#queries-and-writes}
 
 Use `query<T>()` for a `SELECT` whose result fits in memory:
 
@@ -186,7 +186,7 @@ await client.insert('robots', {
 });
 ```
 
-### WITH queries and joined writes
+### WITH queries and joined writes {#with-queries-and-joined-writes}
 
 The connector finds the main statement after `WITH`. It handles that statement
 in the same way as a statement with no `WITH`. Use `execute()` for a `WITH` followed by a
@@ -203,7 +203,7 @@ This also works with prepared statements and pipelines. For the server rules,
 see [WITH queries](/docs/sql-queries#with-queries) and
 [Joined writes](/docs/sql-writes#joined-writes).
 
-## Parameters and types
+## Parameters and types {#parameters-and-types}
 
 Parameters are bound by name. The leading `@` is optional in the parameter
 object:
@@ -252,7 +252,7 @@ const row = await client.queryOne<{ embedding: Uint8Array }>('SELECT embedding F
 const values = CamusVector.toFloats(row!.embedding);
 ```
 
-## Intervals
+## Intervals {#intervals}
 
 `CamusInterval` keeps the calendar parts of an interval, such as months. It
 doesn't convert calendar months to a fixed number of milliseconds. Interval results are strings. Parse
@@ -283,7 +283,7 @@ treats them as equal. The server doesn't have interval array elements. To send
 interval text in an array, use `camus.array(items, ColumnType.String)`. For the
 calendar arithmetic and limits, see [Intervals](/docs/data-types#intervals).
 
-## JSON documents
+## JSON documents {#json-documents}
 
 JavaScript objects bind as [JSONB documents](/docs/json). For other JSON
 values, such as JSON text or a JSON array, use `camus.jsonb(value)`. A
@@ -315,7 +315,7 @@ way. In text mode, a JSON null document returns the string `'null'`, and SQL
 The server doesn't have `ARRAY(JSONB)`. To send an array of documents, wrap it
 with `camus.jsonb` to send it as one document.
 
-## Response limits and validation
+## Response limits and validation {#response-limits-and-validation}
 
 A REST response body can be at most 256 MiB, and a line of a streamed result
 at most 64 Mi characters. A larger response returns a `CamusError`. For large
@@ -333,7 +333,7 @@ An invalid name returns `CADB0400` before the request is sent. Server error
 messages are sanitized. A token lifetime from the server is capped at 24
 hours for renewal.
 
-## Streaming
+## Streaming {#streaming}
 
 `queryStream<T>()` reads the rows one at a time, as the iterator advances. It
 works the same way on REST and gRPC. The full result isn't kept in memory:
@@ -346,7 +346,7 @@ for await (const robot of stream) {
 }
 ```
 
-## Transactions and retries
+## Transactions and retries {#transactions-and-retries}
 
 Use `transaction()` for the common case. It commits when the function returns,
 and it rolls back when the function throws. A serializable conflict executes the
@@ -396,7 +396,7 @@ Use `withRetry(...)` around your own idempotent units of work. For `CADB0509`
 the same transaction handle. This error doesn't mean that you must execute the
 transaction again.
 
-### Pipelined transactions
+### Pipelined transactions {#pipelined-transactions}
 
 Use a transaction pipeline when several statements have independent inputs.
 The connector queues them. Over gRPC with request frames, it sends each group in
@@ -435,7 +435,7 @@ example over REST, the queued operations are executed one after another, with
 the same result. DDL and `TRUNCATE` can't be in a
 transaction pipeline, and they return `CADB0538`.
 
-## Prepared statements
+## Prepared statements {#prepared-statements}
 
 The connector prepares repeated statements automatically. By default, a
 statement is prepared on its second execution, and the 128 most recently used
@@ -452,7 +452,7 @@ client.preparedStatementCount;
 Prepared statements are an optimization. If the server doesn't accept a
 registration, the connector sends the statement inline.
 
-## Authentication
+## Authentication {#authentication}
 
 With authentication off, the connector sends no `Authorization` header. To sign
 in, pass `user` and `password`. You can also sign in at runtime:
@@ -470,7 +470,7 @@ Outside loopback, use `https://` for connections with credentials. The connector
 doesn't send credentials to a remote `http://` endpoint, unless
 `allowInsecureCredentials` is set.
 
-## Transport and routing
+## Transport and routing {#transport-and-routing}
 
 REST is the default transport. To use gRPC, set `protocol: 'grpc'`. Then point
 `endpoint` at the gRPC port:
@@ -519,7 +519,7 @@ node identity. The connector routes only to endpoints that the map names and
 that are also in the endpoint pool. For more information, see
 [SQL routing advice](/docs/sql-routing-advice).
 
-## Administration helpers
+## Administration helpers {#administration-helpers}
 
 The connector has helpers for database administration:
 
@@ -602,7 +602,7 @@ const catalog = await client.backups.listBackups();
 const preview = await client.backups.previewGarbageCollection();
 ```
 
-### Node statistics
+### Node statistics {#node-statistics}
 
 `nodeStats()` returns the resource use of one node, over REST or gRPC.
 To inspect a cluster, call it for each configured endpoint:
@@ -619,7 +619,7 @@ Each node answers for itself only. An endpoint that you pass must be in
 `errors`. With authentication on, this call needs a superuser or
 `GRANT MONITOR ON *.*`.
 
-## OpenTelemetry
+## OpenTelemetry {#opentelemetry}
 
 With `@opentelemetry/api` installed and an OpenTelemetry SDK registered, the
 connector emits client spans and the `db.client.operation.duration` metric for
@@ -631,7 +631,7 @@ the active OpenTelemetry context. This means that transport spans are children
 of the database operation. Set `traceQueryText: true` if you can record SQL
 text. Parameter values aren't recorded.
 
-## Process lifetime
+## Process lifetime {#process-lifetime}
 
 A `CamusClient` is cheap to create and safe to share. The connection state,
 such as bearer tokens and prepared statements, is shared in the process for
@@ -645,7 +645,7 @@ import { CamusTransportPool } from 'camusdb';
 await CamusTransportPool.closeAll();
 ```
 
-## Sample application
+## Sample application {#sample-application}
 
 CamusBooking uses the TypeScript connector in a Next.js app that reserves seats
 and retries concurrent requests. For more information, see

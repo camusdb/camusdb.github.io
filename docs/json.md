@@ -15,7 +15,7 @@ are the same. If your application already uses PostgreSQL `jsonb`, most of its
 SQL works on CamusDB unchanged. For the exceptions, see
 [Differences from PostgreSQL](#differences-from-postgresql).
 
-## Quick example
+## Quick example {#quick-example}
 
 ```camussql
 CREATE TABLE events (
@@ -84,14 +84,14 @@ CREATE INDEX events_payload_gin ON events USING GIN (payload);
 A **document** is one JSON value, for example an object or a string. A `JSONB` cell contains one document or SQL `NULL`. JSON `null` and SQL
 `NULL` are different values: `'null'::jsonb IS NULL` is false.
 
-## The JSONB type
+## The JSONB type {#the-jsonb-type}
 
 `JSONB` is the type, and `JSON` is an alias. You can use both names anywhere
 that a type name goes. `SHOW CREATE TABLE` shows `JSONB`. The
 two words aren't reserved. This means that a table or a column can have the
 name `json` or `jsonb`.
 
-### Write a document
+### Write a document {#write-a-document}
 
 | Form | Example |
 | --- | --- |
@@ -111,7 +111,7 @@ statement doesn't write the row. The same input is invalid as in PostgreSQL:
 A cast converts text only. To make a document from a value of another type, use
 `to_jsonb`, for example `to_jsonb(42)` or `to_jsonb(now())`.
 
-### Read a document
+### Read a document {#read-a-document}
 
 - `CAST(doc AS STRING)` and `doc::string` return the document text.
 - `->>` and `#>>` return the text of one part of the document.
@@ -128,7 +128,7 @@ SELECT '{"b":1,   "a":[1,2]}'::jsonb;
 -- {"a": [1, 2], "b": 1}
 ```
 
-### What CamusDB stores
+### What CamusDB stores {#what-camusdb-stores}
 
 Like PostgreSQL `jsonb`, CamusDB stores a canonical form of the document, and
 not the input text:
@@ -147,7 +147,7 @@ not the input text:
 Exact numbers matter for money and identifiers. A document doesn't pass
 through a floating-point value when it is written or read.
 
-### Compare, sort, and group
+### Compare, sort, and group {#compare-sort-and-group}
 
 Comparisons on `JSONB` values use the PostgreSQL rules. This includes sorting,
 grouping, and joins:
@@ -164,7 +164,7 @@ grouping, and joins:
 When you compare a document with text, the text is read as a document:
 `doc = '{"a": 1}'`. Text that isn't valid JSON is equal to no document.
 
-### Where JSONB can't go
+### Where JSONB can't go {#where-jsonb-cant-go}
 
 A document doesn't have an ordered key encoding. This means that a `JSONB`
 column can't be in a primary key or a `UNIQUE` constraint, or in an ordered
@@ -174,7 +174,7 @@ index. It also can't be in a foreign key. To index a `JSONB` column, use a
 `ARRAY(JSONB)` isn't a type. An array of documents is a document:
 `'[{"a": 1}, {"a": 2}]'::jsonb`.
 
-## Operators
+## Operators {#operators}
 
 Each operator has the PostgreSQL meaning.
 
@@ -301,7 +301,7 @@ SET details = (details || '{"reviewed": true}') - 'draft_note'
 WHERE id = 17;
 ```
 
-### Operator precedence
+### Operator precedence {#operator-precedence}
 
 The JSONB operators bind more tightly than comparisons, such as `IS` and `IN`.
 This means that these filters work as they read:
@@ -320,7 +320,7 @@ group left to right. For example, `'x' || payload ->> 'kind'` means
 `payload -> 0 + 1` selects element 1. For more information, see
 [Operator precedence](/docs/sql-expression-syntax#operator-precedence).
 
-### Operators next to placeholders and XOR
+### Operators next to placeholders and XOR {#operators-next-to-placeholders-and-xor}
 
 - `<@` is the contained-by operator if a placeholder name doesn't follow it
   directly. `x <@p` means `x < @p`. Write `x <@ @p` for the operator.
@@ -332,7 +332,7 @@ group left to right. For example, `'x' || payload ->> 'kind'` means
   these operators. With such a library, use the functions, such as
   `jsonb_exists(doc, key)`.
 
-## Functions
+## Functions {#functions}
 
 If PostgreSQL has a `json_*` name for a function, you can use it in CamusDB
 too, for example `json_build_object` or `json_agg`. The exception is
@@ -341,7 +341,7 @@ Most functions are strict: a SQL `NULL` argument returns SQL `NULL`. As in
 PostgreSQL, the builder functions, such as `jsonb_build_object`, turn a SQL
 `NULL` value into JSON `null`. A `NULL` object key is an error.
 
-### Build documents
+### Build documents {#build-documents}
 
 | Function | Result |
 | --- | --- |
@@ -367,7 +367,7 @@ SELECT jsonb_build_object('id', id, 'name', name, 'tags', tags) AS profile FROM 
 
 The SQL `NULL` in carol's `tags` becomes JSON `null`.
 
-### Inspect documents
+### Inspect documents {#inspect-documents}
 
 | Function | Result |
 | --- | --- |
@@ -379,7 +379,7 @@ The SQL `NULL` in carol's `tags` becomes JSON `null`.
 | `jsonb_exists_any(doc, keys)` | The same as `?\|`. |
 | `jsonb_exists_all(doc, keys)` | The same as `?&`. |
 
-### Change documents
+### Change documents {#change-documents}
 
 | Function | Result |
 | --- | --- |
@@ -392,7 +392,7 @@ The SQL `NULL` in carol's `tags` becomes JSON `null`.
 A SQL `NULL` element in the path of a change function is an error, as in
 PostgreSQL.
 
-### Expand documents into rows
+### Expand documents into rows {#expand-documents-into-rows}
 
 These set-returning functions go in the `FROM` clause. Each one also has a
 `json_*` name, such as `json_each`.
@@ -440,7 +440,7 @@ an implicit `LATERAL`. For more information, see
 a column name in an expression and after a dot, as in `SELECT key` and `e.key`.
 This means that you can read the `jsonb_each` columns by name.
 
-### Aggregates
+### Aggregates {#aggregates}
 
 | Aggregate | Result |
 | --- | --- |
@@ -470,14 +470,14 @@ GROUP BY customer_id;
 2 rows in set (00:00:00.0056203)
 ```
 
-### Text JSON functions
+### Text JSON functions {#text-json-functions}
 
 The older [JSON functions](/docs/functions-json), such as `json_extract` and
 `json_valid`, work as before. They take JSON text in a `STRING` value, and they
 use `$.a.b[0]` paths. A `JSONB` argument is read as its text. This means that
 each function name has one behavior.
 
-## GIN indexes
+## GIN indexes {#gin-indexes}
 
 With no index, a filter such as `payload @> '{"kind": "login"}'` reads all the
 rows of the table. A GIN index (generalized inverted index) solves this. It maps
@@ -507,7 +507,7 @@ columns and `DESC` aren't supported. The operator class names `jsonb_ops` and
 `GIN`. `SHOW CREATE TABLE` shows the inline `INVERTED INDEX` form. `DROP INDEX`
 removes the index.
 
-### How a GIN scan works
+### How a GIN scan works {#how-a-gin-scan-works}
 
 ```mermaid
 flowchart LR
@@ -529,7 +529,7 @@ The candidates are limited by `spill_threshold_rows` and
 table scan with the same filter. This also applies when spill to disk is off,
 and it needs no temporary files.
 
-### Filters that use a GIN index
+### Filters that use a GIN index {#filters-that-use-a-gin-index}
 
 The planner uses a GIN index for the following top-level `WHERE` conditions
 when the other operand is a constant, such as a literal or a parameter:
@@ -559,7 +559,7 @@ The planner selects a GIN scan if no ordered index narrows the scan. A
 `FORCE_INDEX` hint that names a GIN index uses it when the filter can use that
 index.
 
-### Check the plan
+### Check the plan {#check-the-plan}
 
 To confirm that a query uses the index, use [`EXPLAIN`](/docs/explain):
 
@@ -571,7 +571,7 @@ The plan shows a `gin-scan` node with the detail
 `index=<name>, groups=<n>, entries=<m>`, below the `filter` node that checks
 each candidate row.
 
-### Write cost
+### Write cost {#write-cost}
 
 A GIN index makes writes more expensive, and reads faster:
 
@@ -587,7 +587,7 @@ A GIN index makes writes more expensive, and reads faster:
 `CREATE INDEX` on an existing table fills the index in batches while writes
 continue.
 
-### Locks under serializable isolation
+### Locks under serializable isolation {#locks-under-serializable-isolation}
 
 In a Serializable read-write transaction, a GIN scan takes shared locks on its
 index ranges and on each row that it fetches, also on candidates that the
@@ -599,7 +599,7 @@ Common entries can cover large ranges and block more writers. Read-only
 snapshots don't take these read locks. For more information, see
 [Transactions and isolation](/docs/serializable-transactions).
 
-## Storage
+## Storage {#storage}
 
 CamusDB stores each document in a compact binary form (canonical
 [CBOR](https://www.rfc-editor.org/rfc/rfc8949)), and not as text. Numbers are
@@ -622,7 +622,7 @@ percentage of the minified JSON text:
 | github_events (one row per event) | 53,924 B | 91% | 46% | 44% |
 | twitter.json (one row per tweet) | 570,598 B | 71% | 41% | 34% |
 
-## Client APIs
+## Client APIs {#client-apis}
 
 Use the driver to bind documents and read results. The driver handles the
 encoding:
@@ -637,7 +637,7 @@ For details about each driver, see the linked guides. To write your own client,
 see the [HTTP API](/docs/http-api#jsonb-values) and
 [gRPC API](/docs/grpc-api#value-encoding) references.
 
-## Limits
+## Limits {#limits}
 
 | Limit | Value |
 | --- | --- |
@@ -648,7 +648,7 @@ see the [HTTP API](/docs/http-api#jsonb-values) and
 A stored cell that doesn't decode returns `JsonbValueCorrupt` (`CADB0559`).
 CamusDB doesn't return part of a document.
 
-## Differences from PostgreSQL
+## Differences from PostgreSQL {#differences-from-postgresql}
 
 | Topic | PostgreSQL | CamusDB |
 | --- | --- | --- |
@@ -663,7 +663,7 @@ CamusDB doesn't return part of a document.
 | `row_to_json`, `jsonb_to_record`, `jsonb_populate_record` | Supported. | Not supported. |
 | Expression index on `(doc ->> 'k')` | Supported. | [Supported](/docs/sql-indexes#expression-indexes). |
 
-## Related topics
+## Related topics {#related-topics}
 
 - [Data types](/docs/data-types)
 - [Indexes](/docs/sql-indexes)

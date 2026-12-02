@@ -39,7 +39,7 @@ The **Scope** column says whether nodes must agree.
 Sizes are in bytes and durations in milliseconds unless the key name says
 otherwise (`_seconds`, `_mb`).
 
-## Node identity and cluster membership
+## Node identity and cluster membership {#node-identity-and-cluster-membership}
 
 | Key | Default | Type | Change | Scope | Description |
 |-----|---------|------|--------|-------|-------------|
@@ -66,7 +66,7 @@ otherwise (`_seconds`, `_mb`).
 | `extension_assemblies` | `[]` | list of paths | restart | node | [C# extension](/docs/csharp-extensions) DLLs loaded with the safe-assembly checks. |
 | `unsafe_extension_assemblies` | `[]` | list of paths | restart | node | Reviewed extension DLLs that skip the safe-assembly checks. |
 
-## Inline C# functions and triggers
+## Inline C# functions and triggers {#inline-c-functions-and-triggers}
 
 All keys below require a restart, except `max_inline_definitions_per_user_per_minute`. See [inline C# definitions](/docs/csharp-extensions#inline-functions).
 
@@ -83,7 +83,7 @@ All keys below require a restart, except `max_inline_definitions_per_user_per_mi
 | `max_inline_functions_per_database` | `256` | int | restart | cluster | Maximum inline functions in one database. Zero or less disables it. |
 | `max_inline_definitions_per_user_per_minute` | `60` | statements | runtime | cluster | Inline `CREATE [OR REPLACE] FUNCTION` and `CREATE TRIGGER ... LANGUAGE csharp` statements that one user who isn't a superuser can execute per minute on a node. The next one returns `CADB0848`. Zero or less disables it. See [compile rate limit](/docs/csharp-extensions#compile-rate-limit). |
 
-## Network, TLS, and client protocols
+## Network, TLS, and client protocols {#network-tls-and-client-protocols}
 
 | Key | Default | Type | Change | Scope | Description |
 |-----|---------|------|--------|-------|-------------|
@@ -104,7 +104,7 @@ All keys below require a restart, except `max_inline_definitions_per_user_per_mi
 | `sql_routing_advice_enabled` | `true` | bool | restart | node | Adds [routing advice](/docs/sql-routing-advice) to responses for clients that ask for it. |
 | `sql_routing_advice_ttl_ms` | `5000` | ms | restart | node | Maximum age at which a client may reuse an advertised route. `1` to `600000`. |
 
-## Authentication and sessions
+## Authentication and sessions {#authentication-and-sessions}
 
 Authentication is turned on with `CAMUSDB_AUTH_ENABLED`, and its secrets come
 only from the environment. See [SQL authentication](/docs/sql-authentication).
@@ -134,7 +134,7 @@ source `env` when the variable is set, and masks the three secrets.
 | `bootstrap_superuser_password` | `CAMUSDB_BOOTSTRAP_PASSWORD` | secret | restart | node | Password of the bootstrap superuser. It is used once, and it isn't stored in cleartext. |
 | `node_secret` | `CAMUSDB_NODE_SECRET` | secret | restart | node | Shared secret for node-to-node forwarding routes while authentication is on. If it isn't set, those routes return an error on a cluster node. At least 32 bytes when set. All nodes need the same value. |
 
-## Transactions and locking
+## Transactions and locking {#transactions-and-locking}
 
 | Key | Default | Type | Change | Scope | Description |
 |-----|---------|------|--------|-------|-------------|
@@ -162,7 +162,7 @@ source `env` when the variable is set, and masks the three secrets.
 | `max_mutations_per_transaction` | `20000` | int | runtime | cluster | Number of row and index-entry writes one transaction may make. `0` or less turns the limit off. |
 | `key_range_sharding` | `false` | bool | restart | cluster | Routing mode fixed at cluster creation. A node that doesn't set it uses the stored mode. A node with a different explicit value doesn't start. See [Key-range sharding](/docs/configuration#key-range-sharding-and-range-splits). |
 
-## Request resource limits
+## Request resource limits {#request-resource-limits}
 
 These runtime settings limit the work and the state of one node. A value of
 `0` or below turns the limit off.
@@ -195,7 +195,7 @@ Prepared statements also have the separate `max_prepared_statement_bytes` cap.
 See [transaction limits](/docs/transaction-limits) and
 [query activity](/docs/query-activity) for operational guidance.
 
-### Statement timeout
+### Statement timeout {#statement-timeout}
 
 Use `statement_timeout_ms` to bound the execution time of a SQL statement,
 including a query that scans many rows to return a small result.
@@ -214,7 +214,7 @@ transaction before retrying. The timeout covers reads and writes, including
 the query load in `CREATE TABLE ... AS SELECT`. Commits and schema DDL such
 as an index backfill can run past the deadline.
 
-## Prepared statements
+## Prepared statements {#prepared-statements}
 
 See [Prepared statements](/docs/prepared-statements).
 
@@ -236,7 +236,7 @@ shows the new value, but REST prepares use the value from `config.yml`. Set the
 | `grpc_max_prepared_statements_per_stream` | `512` | int | runtime | node | Prepared statements one gRPC `BatchExecute` stream may hold. `0` means no limit. |
 | `grpc_max_prepared_statement_bytes_per_stream` | `8388608` | bytes | runtime | node | Prepared-statement text one gRPC stream may hold. `0` means no limit. |
 
-## Query planning and statistics
+## Query planning and statistics {#query-planning-and-statistics}
 
 See [Query planning](/docs/query-planning) and
 [`SHOW STATISTICS`](/docs/show-statistics).
@@ -256,7 +256,7 @@ See [Query planning](/docs/query-planning) and
 | `plan_cache_max_entries` | `512` | int | runtime | node | Plan cache size limit. |
 | `bound_query_cache_enabled` | `true` | bool | runtime | node | Reuses name resolution for cached `SELECT` text across executions. |
 
-## Automatic ANALYZE
+## Automatic ANALYZE {#automatic-analyze}
 
 See [Automatic ANALYZE](/docs/automatic-analyze).
 
@@ -273,7 +273,7 @@ See [Automatic ANALYZE](/docs/automatic-analyze).
 | `auto_analyze_load_pause_threshold` | `16` | transactions | runtime | node | Pauses background analysis while more foreground transactions than this are running. `0` or less turns the pause off. |
 | `auto_analyze_ownership_check_rows` | `1000` | rows | runtime | cluster | Rows scanned between checks for lost leadership and foreground load. |
 
-## Query execution
+## Query execution {#query-execution}
 
 | Key | Default | Type | Change | Scope | Description |
 |-----|---------|------|--------|-------|-------------|
@@ -290,7 +290,7 @@ See [Automatic ANALYZE](/docs/automatic-analyze).
 | `slot_backed_decode` | `true` | bool | runtime | node | Internal row-decode mode. Keep the default. |
 | `borrowed_decode` | `adaptive` | `adaptive`, `force_eager`, `force_borrowed` | runtime | node | Internal zero-copy decode policy. Keep the default. |
 
-## Spill to disk
+## Spill to disk {#spill-to-disk}
 
 See [Spill to disk](/docs/spill-to-disk).
 
@@ -307,7 +307,7 @@ See [Spill to disk](/docs/spill-to-disk).
 `null`. This is a test hook that makes operators spill on small inputs. No
 configuration layer sets it, and it isn't for production use.
 
-## Caches
+## Caches {#caches}
 
 | Key | Default | Type | Change | Scope | Description |
 |-----|---------|------|--------|-------|-------------|
@@ -319,7 +319,7 @@ configuration layer sets it, and it isn't for production use.
 | `point_read_row_id_cache_enabled` | `true` | bool | restart | node | Caches row IDs for primary keys. A hit can save a storage read on point lookups and the initial lookup in eligible primary-key updates and deletes. |
 | `point_read_row_id_cache_max_entries` | `1000000` | int | restart | node | Number of keys remembered per table. The cache is cleared when it fills up. |
 
-## Query result cache
+## Query result cache {#query-result-cache}
 
 The result cache is on by default. A query opts in with a `{cache=…}` hint. Set
 `query_result_cache_enabled: false` to turn the cache off completely. See
@@ -341,7 +341,7 @@ and for operator guidance.
 | `query_result_cache_strict_validation_max_keys` | `10000` | int | runtime | node | Keys that strict validation checks before it recomputes the entry. |
 | `query_result_cache_sweep_interval_ms` | `10000` | ms | runtime | node | How often expired entries are removed. |
 
-## Schema limits
+## Schema limits {#schema-limits}
 
 | Key | Default | Type | Change | Scope | Description |
 |-----|---------|------|--------|-------|-------------|
@@ -367,7 +367,7 @@ table counts as at least one relation, even if it reads no tables.
 For all the keys except `max_view_expansion_depth`, `0` or less turns the limit
 off.
 
-## Large values and disk space
+## Large values and disk space {#large-values-and-disk-space}
 
 The `large_value_*` settings control how large values, such as long `STRING`
 or `BYTES` values, are compressed and stored outside their rows. See
@@ -382,7 +382,7 @@ or `BYTES` values, are compressed and stored outside their rows. See
 | `large_value_resolve_batch_bytes` | `67108864` | bytes | runtime | node | Decoded size of compressed and out-of-line values that one read resolves at a time. |
 | `min_free_disk_bytes` | `67108864` | bytes | runtime | node | A statement that writes rows returns `CADB0536` when the data volume has less free space. This includes `DELETE` and `CREATE TABLE ... AS SELECT`. Reads and rollbacks work, and so does DDL that writes no rows, such as `DROP TABLE`. `0` or less turns the check off. Note that in the current release, a `CREATE INDEX` build and a transaction with `max_mutations_per_transaction` set to `0` skip this check. |
 
-## Row-level TTL
+## Row-level TTL {#row-level-ttl}
 
 See [Row-level TTL](/docs/row-level-ttl). The `ttl_default_*` keys apply to a
 table that doesn't set a value.
@@ -401,7 +401,7 @@ table that doesn't set a value.
 | `ttl_span_lease_ms` | `30000` | ms | runtime | cluster | Lease on a claimed span. Another node takes over a span whose lease lapses. A running node uses the value that it started with, and a new value needs a restart. |
 | `ttl_span_lease_renew_interval_ms` | `10000` | ms | runtime | cluster | How often the owner renews its span lease. Must be below `ttl_span_lease_ms`. A running node uses the value that it started with, and a new value needs a restart. |
 
-## Materialized views and branches
+## Materialized views and branches {#materialized-views-and-branches}
 
 | Key | Default | Type | Change | Scope | Description |
 |-----|---------|------|--------|-------|-------------|
@@ -412,7 +412,7 @@ table that doesn't set a value.
 | `branch_snapshot_hold_lease_ms` | `300000` | ms | runtime | cluster | Lease on the history a [branch](/docs/database-branching) pins on its parent. It is renewed while the branch exists. At least `5000`. |
 | `snapshot_hold_retry_budget_ms` | `10000` | ms | runtime | cluster | How long a statement that needs a snapshot hold, such as creating a branch, retries during a leader election. `0` or less tries once. |
 
-## Dropped objects
+## Dropped objects {#dropped-objects}
 
 | Key | Default | Type | Change | Scope | Description |
 |-----|---------|------|--------|-------|-------------|
@@ -422,7 +422,7 @@ table that doesn't set a value.
 | `fence_lease_renew_interval_ms` | `10000` | ms | runtime | cluster | How often the holder renews that lease. Must be below `fence_lease_ms`. |
 | `keyspace_purge_batch_size` | `512` | keys | runtime | node | Keys per purge batch for dropped databases and background cleanup of dropped tables and indexes. A larger batch uses more memory and fewer Raft round trips. |
 
-## Observability and the dashboard
+## Observability and the dashboard {#observability-and-the-dashboard}
 
 | Key | Default | Type | Change | Scope | Description |
 |-----|---------|------|--------|-------|-------------|
@@ -442,7 +442,7 @@ table that doesn't set a value.
 | `query_tracing_enabled` | `false` | bool | runtime | node | Logs one line per executed plan step. |
 | `lock_tracing_enabled` | `false` | bool | runtime | node | Logs one line per lock acquired. |
 
-## Kahuna keys
+## Kahuna keys {#kahuna-keys}
 
 The keys below go under the `kahuna:` map. The node reads them when it starts.
 This means that a change needs a restart, and `SET CLUSTER SETTING` returns an
@@ -451,7 +451,7 @@ says so, all nodes need the same value.
 
 "Kahuna default" means the value comes from the storage engine itself.
 
-### Storage and Raft log
+### Storage and Raft log {#storage-and-raft-log}
 
 | Key | Default | Type | Description |
 |-----|---------|------|-------------|
@@ -475,7 +475,7 @@ says so, all nodes need the same value.
 | `kahuna.wal_shard_max_bytes_for_level_base_mb` | unset (`256`) | MiB | `1` to `65536`. |
 | `kahuna.wal_shard_universal_compaction` | unset (`false`) | bool | Uses universal compaction. The default is leveled compaction. |
 
-### Transactions and admission
+### Transactions and admission {#transactions-and-admission}
 
 | Key | Default | Type | Description |
 |-----|---------|------|-------------|
@@ -496,7 +496,7 @@ says so, all nodes need the same value.
 | `kahuna.durable_one_phase_bundle_entry` | `false` | bool | Bundles a one-phase commit into one Raft log entry before settlement. Upgrade all nodes to builds with Kahuna.Core 1.19.0 or later first. See [Log entries per commit](/docs/configuration#log-entries-per-commit). |
 | `kahuna.scan_page_retry_budget_ms` | `5000` (Kahuna default) | ms | How long one range-scan page retries transient errors. After that, the scan returns an error that names the range. Keep it below the client command deadline. |
 
-### Workers and threads
+### Workers and threads {#workers-and-threads}
 
 | Key | Default | Type | Description |
 |-----|---------|------|-------------|
@@ -508,7 +508,7 @@ says so, all nodes need the same value.
 
 All five must be above `0` when set.
 
-### Raft timing
+### Raft timing {#raft-timing}
 
 | Key | Default | Type | Description |
 |-----|---------|------|-------------|
@@ -520,7 +520,7 @@ All five must be above `0` when set.
 | `kahuna.recent_heartbeat_ms` | a quarter of `kahuna.heartbeat_interval_ms` | ms | A leader skips the heartbeat to a peer it contacted this recently. Must be below `kahuna.heartbeat_interval_ms`. |
 | `kahuna.voting_timeout_ms` | `1500` (Kahuna default) | ms | How long a candidate waits for votes before it starts a new election round. |
 
-### Caches, eviction, and log compaction
+### Caches, eviction, and log compaction {#caches-eviction-and-log-compaction}
 
 | Key | Default | Type | Description |
 |-----|---------|------|-------------|
@@ -541,7 +541,7 @@ The count and size keys above must be above `0` when set. The four keys that
 are computed from memory use small fixed values with `memory_profile: dev`. See
 [Memory profile](/docs/configuration#memory-profile).
 
-### Write aggregation keys
+### Write aggregation keys {#write-aggregation-keys}
 
 See [Write aggregation](/docs/configuration#write-aggregation).
 
@@ -554,7 +554,7 @@ See [Write aggregation](/docs/configuration#write-aggregation).
 | `kahuna.key_value_write_fill_target_trigger` | `true` | bool | Sends a held batch as soon as it reaches the learned fill target. |
 | `kahuna.key_value_write_max_batch_items` | `512` (Kahuna default) | int | Items per write batch. `1` to `65536`. |
 
-### Backup and point-in-time recovery
+### Backup and point-in-time recovery {#backup-and-point-in-time-recovery}
 
 See [Backup and restore](/docs/backup-and-restore).
 
@@ -578,7 +578,7 @@ the effective `kahuna.pitr_window_seconds`, `3600` when that key is unset. The
 restore command uses it to reject a target time outside the window. You cannot
 set it directly. Set `kahuna.pitr_window_seconds` instead.
 
-### Row history retention
+### Row history retention {#row-history-retention}
 
 See [Persistent MVCC revision retention](/docs/configuration#persistent-mvcc-revision-retention) and
 [Time travel reads](/docs/time-travel-reads).
@@ -588,7 +588,7 @@ See [Persistent MVCC revision retention](/docs/configuration#persistent-mvcc-rev
 | `kahuna.persistent_revision_retention_age_seconds` | `kahuna.pitr_window_seconds` when both retention keys are unset | seconds | Age after which old row versions are pruned. `0` turns age pruning off. A nonzero value must be at least the PITR window. |
 | `kahuna.persistent_revision_retention_count` | `0` | int | Row versions kept per key. `0` turns count pruning off. |
 
-### Range splits and merges
+### Range splits and merges {#range-splits-and-merges}
 
 These apply only with [key-range sharding](/docs/key-range-sharding). See
 [Key-range sharding and range splits](/docs/configuration#key-range-sharding-and-range-splits).
@@ -609,7 +609,7 @@ These apply only with [key-range sharding](/docs/key-range-sharding). See
 | `kahuna.range_merge_min_size` | `10` (Kahuna default) | keys | Two neighboring ranges smaller than this may merge. `0` turns merges off. |
 | `kahuna.enable_load_reports` | `false` | bool | Shares per-partition load reports between nodes, also when no feature uses them. |
 
-### Replica placement and leader balancing
+### Replica placement and leader balancing {#replica-placement-and-leader-balancing}
 
 | Key | Default | Type | Description |
 |-----|---------|------|-------------|
@@ -633,7 +633,7 @@ These apply only with [key-range sharding](/docs/key-range-sharding). See
 Except for `kahuna.replication_factor` and `kahuna.replica_count_deadband`, the
 numeric keys in this table must be above `0` when set.
 
-## Diagnostics keys
+## Diagnostics keys {#diagnostics-keys}
 
 Keys under the `diagnostics:` map export server metrics and traces. Everything is off by
 default. The node reads these keys at startup. This means that a change needs a restart. See

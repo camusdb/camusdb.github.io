@@ -19,7 +19,7 @@ It's also the shortest way to ask the database a yes-or-no question:
 SELECT EXISTS (SELECT 1 FROM accounts WHERE email = @email);
 ```
 
-## Supported forms
+## Supported forms {#supported-forms}
 
 The following queries evaluate expressions, bind a parameter, and return two
 columns:
@@ -52,7 +52,7 @@ SELECT 1 LIMIT 0;
 SELECT 1 LIMIT 1 OFFSET 1;
 ```
 
-## Filter the synthetic row
+## Filter the synthetic row {#filter-the-synthetic-row}
 
 With a `WHERE` clause, the row is returned when the condition is `TRUE`. When the condition
 is `FALSE` or `NULL`, the query returns no rows. You can use this for a
@@ -76,7 +76,7 @@ A sequence call such as `nextval('s')` works in this form. With a `WHERE`
 clause, it returns `CADB0547`, unless the filter removes the row. In
 that case, the query returns no rows, and no value is drawn.
 
-## Subqueries in the select list
+## Subqueries in the select list {#subqueries-in-the-select-list}
 
 A subquery in the select list is evaluated first, and its result replaces it.
 The `EXISTS` example at the top of this page works this way. You can also
@@ -91,7 +91,7 @@ SELECT (SELECT COUNT(*) FROM accounts);
 At the top level, there is no outer row. This means that its subqueries
 can't be correlated.
 
-## In another statement
+## In another statement {#in-another-statement}
 
 The query also works as a subquery, a derived table, or the body of a view:
 
@@ -119,7 +119,7 @@ such as `CREATE VIEW v AS SELECT 1 / 0 AS x` is created, and a read from it
 returns the error. An unknown column or a type error in the body makes
 `CREATE VIEW` fail.
 
-## Unsupported forms
+## Unsupported forms {#unsupported-forms}
 
 The following forms return an error, also when the query has a `WHERE` clause:
 
@@ -131,7 +131,7 @@ The following forms return an error, also when the query has a `WHERE` clause:
 | `SELECT 1 ORDER BY ...` | `CADB0400`: there is only one row to sort. |
 | `SELECT missing_name` | `CADB0404` `UnknownColumn`. |
 
-## EXPLAIN
+## EXPLAIN {#explain}
 
 If the query doesn't have a `WHERE` clause, `EXPLAIN` returns a fixed plan:
 

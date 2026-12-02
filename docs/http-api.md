@@ -15,7 +15,7 @@ languages that don't have a driver, and for diagnostics at the endpoint level.
 You don't need it to use CamusDB. For interactive SQL and scripts, use
 [camus-cli](/docs/camus-cli) or the [Web Console](/docs/web-console).
 
-## When to use the HTTP API
+## When to use the HTTP API {#when-to-use-the-http-api}
 
 Direct requests are useful for health probes, for a test of an endpoint with
 curl, or to write a client. A script in a language with a driver should use
@@ -26,7 +26,7 @@ gRPC, with the same SQL and transaction behavior. The .NET and TypeScript
 drivers support both transports. The Python driver uses REST. All JSON request
 and response properties use camel case.
 
-## Transport
+## Transport {#transport}
 
 The HTTP API serves JSON over HTTP/1.1 and HTTP/2. The HTTPS port can also serve
 HTTP/3 over QUIC when `http3_enabled: true` is set and the node has an HTTPS
@@ -34,7 +34,7 @@ certificate. HTTP/3 uses the same endpoints and the same request and response
 formats. It changes only the transport between the client and the node. For the
 requirements, see [Configuration](/docs/configuration#http3-on-the-https-port).
 
-## Status and errors
+## Status and errors {#status-and-errors}
 
 A successful response has `"status": "ok"`. A failed response has
 `"status": "failed"` and, when one is available, a CamusDB error code:
@@ -71,7 +71,7 @@ The [cluster endpoints](/docs/cluster) under `/v1/cluster/` put this message in
 `reason`, because their response has no `code`. SQL text and parameters in valid JSON follow the
 [engine's validation rules](/docs/data-types#characters-and-valid-unicode).
 
-## Request limits
+## Request limits {#request-limits}
 
 Inline SQL can be at most 8 MiB of UTF-8 by default (`max_statement_bytes`). A
 longer statement returns `CADB0557` and HTTP 413 before it is parsed. Bound
@@ -88,7 +88,7 @@ These limits are bounds on the resources of a node. They aren't rate limits
 for each client. For the settings, see
 [Request resource limits](/docs/settings-reference#request-resource-limits).
 
-## Cancellation
+## Cancellation {#cancellation}
 
 If an HTTP client cancels a request or disconnects during a query, CamusDB
 cancels the query. Scans and the other operators stop at their next storage
@@ -101,7 +101,7 @@ Serializable retry. A write that has started can still commit. The server
 records canceled HTTP requests as status 499. A disconnect by itself leaves
 the write outcome unknown to the client.
 
-## Authentication
+## Authentication {#authentication}
 
 A driver takes credentials in its configuration. A direct HTTP client exchanges
 them for a bearer token through `/login`:
@@ -139,7 +139,7 @@ on a timer can use it, and it doesn't need to trust its local clock.
 For the setup, the grants, and the TLS rules, see
 [Authentication and authorization](/docs/sql-authentication).
 
-## Column values
+## Column values {#column-values}
 
 Request bodies send values as `ColumnValue` objects, for example in SQL
 parameters and in the filters of direct row operations. Result rows use a more
@@ -190,7 +190,7 @@ A `ColumnType` is the number of its enum value:
 | Numeric | In a request, pass decimal text in `strValue`. The value is rounded to nine fractional digits if needed. A value out of range returns `CADB0417`. Responses have the canonical text in `numericValue`. |
 | Non-finite float | A JSON string, such as `"NaN"` or `"-Infinity"`. It is used in `floatValue` of a request and in result cells. See [Floating-point values](/docs/data-types#floating-point-values). |
 
-### JSONB values
+### JSONB values {#jsonb-values}
 
 For a `JSONB` parameter, pass the JSON text in `strValue` with `type` 13:
 `{"type": 13, "strValue": "<json text>"}`. A string value written to a `JSONB`
@@ -227,9 +227,9 @@ the option ignores it and sends the default form. A string document such as
 
 For the `JSONB` type and its operators, see [JSON documents](/docs/json).
 
-## Health
+## Health {#health}
 
-### `GET /ping`
+### `GET /ping` {#get-ping}
 
 Returns the server status and the UTC time. `GET /health` is an alias that
 returns the same response. A credential isn't needed for either one.
@@ -241,11 +241,11 @@ returns the same response. A credential isn't needed for either one.
 }
 ```
 
-## Databases
+## Databases {#databases}
 
 Create a database before other statements use its name.
 
-### `POST /create-db`
+### `POST /create-db` {#post-create-db}
 
 ```json
 {
@@ -254,7 +254,7 @@ Create a database before other statements use its name.
 }
 ```
 
-### `POST /drop-db`
+### `POST /drop-db` {#post-drop-db}
 
 ```json
 {
@@ -280,7 +280,7 @@ SQL can also rename a database, with `RENAME DATABASE` or the same statement as
 }
 ```
 
-### `POST /close-db`
+### `POST /close-db` {#post-close-db}
 
 ```json
 {
@@ -288,9 +288,9 @@ SQL can also rename a database, with `RENAME DATABASE` or the same statement as
 }
 ```
 
-## Tables
+## Tables {#tables}
 
-### `POST /create-table`
+### `POST /create-table` {#post-create-table}
 
 ```json
 {
@@ -353,7 +353,7 @@ references the primary key of the parent. `onDelete` and `onUpdate` accept
 `"no action"` and `"restrict"`. Other actions, such as `cascade`, return
 `CADB0533`. See [Foreign keys](/docs/foreign-keys).
 
-## SQL execution
+## SQL execution {#sql-execution}
 
 You should use the SQL endpoints when you can. They support all of CamusSQL,
 and the direct row operations support a small part of it.
@@ -380,7 +380,7 @@ on `/execute-sql-query` returns this error. The same error is returned in a
 transaction that was started read-only. For the full list, see
 [Read-only transactions](/docs/sql-transactions#read-only-transactions).
 
-### `POST /execute-sql-ddl`
+### `POST /execute-sql-ddl` {#post-execute-sql-ddl}
 
 For SQL that changes the schema:
 
@@ -417,7 +417,7 @@ Response:
 time-travel copy that reads no rows returns a warning. See
 [Copying query results](/docs/insert-select-and-ctas#row-counts-and-empty-copy-warnings).
 
-### `POST /execute-sql-query`
+### `POST /execute-sql-query` {#post-execute-sql-query}
 
 For `SELECT` and `SHOW` statements:
 
@@ -519,7 +519,7 @@ The SQL rules also apply over HTTP. The clause can't be used in an explicit
 transaction, and an invalid value returns `CADB0409` `InvalidAsOfSystemTime`.
 See [Time-travel reads](/docs/time-travel-reads).
 
-### `POST /execute-sql-query-stream`
+### `POST /execute-sql-query-stream` {#post-execute-sql-query-stream}
 
 For large `SELECT` or `SHOW` results, use the streaming endpoint:
 
@@ -561,7 +561,7 @@ late Serializable conflict. The buffered endpoint can. Use `/execute-sql-query`
 when automatic retries matter more than incremental delivery, or use an
 explicit transaction and retry from the client.
 
-### `POST /execute-sql-non-query`
+### `POST /execute-sql-non-query` {#post-execute-sql-non-query}
 
 For DML statements and `CANCEL QUERY`:
 
@@ -607,7 +607,7 @@ body. The `RETURNING` list and the privileges are checked as before.
 To get advisory routing metadata, set `routingAcceptVersion: 1`. See
 [SQL routing advice](/docs/sql-routing-advice).
 
-### Locking reads
+### Locking reads {#locking-reads}
 
 `SELECT ... FOR UPDATE` uses the query endpoints, but it needs a writable
 transaction. An autocommit locking read commits and releases its locks before
@@ -616,14 +616,14 @@ transaction. For autocommit `SKIP LOCKED`, pass
 `"isolationLevel": "ReadCommitted"`. For the rules and error codes, see
 [Locking reads](/docs/sql-queries#for-update).
 
-## Prepared statements
+## Prepared statements {#prepared-statements}
 
 A prepared statement lets a client register SQL once, and then execute it many
 times by handle, with different values. It helps with frequent parameterized
 statements. You can prepare queries and DML statements.
 `/execute-sql-ddl` returns an error for a handle.
 
-### `POST /prepare-sql-statement`
+### `POST /prepare-sql-statement` {#post-prepare-sql-statement}
 
 ```json
 {
@@ -652,7 +652,7 @@ Authorization happens at execution time, for the principal of that request, as
 for an inline statement. This means that a prepare reveals one fact only:
 whether the SQL parses. A statement that doesn't parse fails at the prepare.
 
-### Execute a prepared statement
+### Execute a prepared statement {#execute-a-prepared-statement}
 
 Send `statementId` and `positionalParameters` to an execute endpoint, such as
 `/execute-sql-non-query`:
@@ -678,7 +678,7 @@ When you send `statementId`, omit `sql`, `databaseName`, and the named
 parameters. The other request fields work as they do inline, for example the transaction ids
 and `causalToken`.
 
-### `POST /close-sql-statement`
+### `POST /close-sql-statement` {#post-close-sql-statement}
 
 ```json
 { "statementId": "opaque-node-local-handle" }
@@ -688,7 +688,7 @@ A repeated close is harmless. You can skip the close: the server frees handles
 that stay idle. However, a client that prepares an unbounded number of
 different statements reaches its cap.
 
-### Handle lifetime
+### Handle lifetime {#handle-lifetime}
 
 A REST handle is an opaque string. It belongs to the node and to the principal
 that prepared it. It is freed by a close, by the idle timeout, or by a
@@ -699,7 +699,7 @@ and load balancers move them. For this reason, a handle
 can't be guessed, the server records its owner at registration, and an idle
 timeout frees a handle that a client doesn't close.
 
-### Recover from `CADB0520`
+### Recover from `CADB0520` {#recover-from-cadb0520}
 
 An execution returns `CADB0520` (`UnknownPreparedStatement`, HTTP 404) when the
 node doesn't know its handle. This is a normal case: prepare the statement
@@ -739,7 +739,7 @@ a stream.
 For the statements that you can prepare and the limits, see
 [Prepared statements](/docs/prepared-statements).
 
-## Direct row operations
+## Direct row operations {#direct-row-operations}
 
 Direct endpoints take filters in place of a SQL string. A filter compares a
 column with a `ColumnValue`, with an operator such as `>=`. `OrderType` is also a number: `0` is
@@ -763,7 +763,7 @@ The `values` object of `/insert` and `/update` must name each column once. A
 repeated key, also with a different case, returns HTTP 400 and `CADB0403`
 before anything is written.
 
-### `POST /insert`
+### `POST /insert` {#post-insert}
 
 ```json
 {
@@ -777,7 +777,7 @@ before anything is written.
 }
 ```
 
-### `POST /query`
+### `POST /query` {#post-query}
 
 ```json
 {
@@ -799,7 +799,7 @@ before anything is written.
 Note that in the current release, a `/query` request with `orderBy` returns
 HTTP 500 with an internal error. To sort rows, use SQL with `ORDER BY`.
 
-### `POST /query-by-id`
+### `POST /query-by-id` {#post-query-by-id}
 
 ```json
 {
@@ -813,7 +813,7 @@ HTTP 500 with an internal error. To sort rows, use SQL with `ORDER BY`.
 return HTTP 400 and `CADB0400`, and an explicit transaction is aborted too. To
 change all the rows, use SQL with `WHERE TRUE`.
 
-### `POST /update`
+### `POST /update` {#post-update}
 
 ```json
 {
@@ -832,7 +832,7 @@ change all the rows, use SQL with `WHERE TRUE`.
 }
 ```
 
-### `POST /delete`
+### `POST /delete` {#post-delete}
 
 ```json
 {
@@ -848,11 +848,11 @@ change all the rows, use SQL with `WHERE TRUE`.
 }
 ```
 
-## Explicit transactions
+## Explicit transactions {#explicit-transactions}
 
 Start a transaction:
 
-### `POST /start-transaction`
+### `POST /start-transaction` {#post-start-transaction}
 
 ```json
 {
@@ -916,7 +916,7 @@ direct row requests:
 
 Commit or roll back:
 
-### `POST /commit-transaction`
+### `POST /commit-transaction` {#post-commit-transaction}
 
 ```json
 {
@@ -948,7 +948,7 @@ A successful commit returns its causal token and its commit timestamp:
   nodes, send the token on the next `/start-transaction` or autocommit
   `/execute-sql-query` request.
 
-### `POST /rollback-transaction`
+### `POST /rollback-transaction` {#post-rollback-transaction}
 
 ```json
 {

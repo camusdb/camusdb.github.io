@@ -1,0 +1,1605 @@
+{
+  "homepage.hero.scale.title": {
+    "message": "Escala con tu tráfico sin renunciar a las transacciones"
+  },
+  "homepage.hero.scale.subtitle": {
+    "message": "CamusDB particiona los datos, replica cada escritura por consenso y ejecuta transacciones Serializable por defecto, mientras tu aplicación usa el SQL que ya conoces"
+  },
+  "homepage.hero.availability.title": {
+    "message": "Mantén tu base de datos en línea cuando falla un servidor"
+  },
+  "homepage.hero.availability.subtitle": {
+    "message": "Un clúster de CamusDB no tiene un servidor primario que perder: cualquier nodo atiende solicitudes y, cuando un nodo falla, los demás siguen atendiendo lecturas y escrituras"
+  },
+  "homepage.hero.branching.title": {
+    "message": "Crea una rama de tu base de datos para probar cambios riesgosos"
+  },
+  "homepage.hero.branching.subtitle": {
+    "message": "Una sola sentencia SQL crea una rama aislada de una base de datos sin copiar filas, así que puedes ensayar una migración con datos reales mientras el origen no cambia"
+  },
+  "homepage.hero.recovery.title": {
+    "message": "Deshaz un DROP TABLE equivocado sin restaurar un backup"
+  },
+  "homepage.hero.recovery.subtitle": {
+    "message": "Una tabla o base de datos eliminada se puede recuperar durante un periodo de retención, siete días por defecto, y las lecturas históricas muestran tus datos como estaban hace unos minutos"
+  },
+  "homepage.hero.extensions.title": {
+    "message": "Ejecuta tu lógica de negocio en C# dentro de la base de datos"
+  },
+  "homepage.hero.extensions.subtitle": {
+    "message": "Escribe funciones, triggers y procedimientos en C# moderno y llámalos desde SQL; un trigger se ejecuta en la misma transacción que la escritura que lo dispara, así que todo cliente que escribe sigue la misma regla"
+  },
+  "homepage.proof.multiActive.title": {
+    "message": "Acceso multiactivo"
+  },
+  "homepage.proof.multiActive.detail": {
+    "message": "Cada nodo del clúster puede exponer la API de la base de datos."
+  },
+  "homepage.proof.serializable.title": {
+    "message": "Serializable por defecto"
+  },
+  "homepage.proof.serializable.detail": {
+    "message": "Las transacciones coordinan escrituras atómicas entre particiones."
+  },
+  "homepage.proof.branches.title": {
+    "message": "Ramas copy-on-write"
+  },
+  "homepage.proof.branches.detail": {
+    "message": "Prueba cambios sin escribir en la base de datos de origen."
+  },
+  "homepage.proof.extensions.title": {
+    "message": "Extensiones de C# dentro del proceso"
+  },
+  "homepage.proof.extensions.detail": {
+    "message": "Define funciones y triggers de C# inline, o carga ensamblados de .NET revisados."
+  },
+  "homepage.outcome.scale.label": {
+    "message": "Escala"
+  },
+  "homepage.outcome.scale.title": {
+    "message": "Dedica menos tiempo a la lógica de sharding"
+  },
+  "homepage.outcome.scale.detail": {
+    "message": "CamusDB particiona los datos y envía cada escritura al líder de la partición dueña de su rango de claves."
+  },
+  "homepage.outcome.scale.linkLabel": {
+    "message": "Explora el modo clúster"
+  },
+  "homepage.outcome.correctness.label": {
+    "message": "Corrección"
+  },
+  "homepage.outcome.correctness.title": {
+    "message": "Deja las reglas de concurrencia en la base de datos"
+  },
+  "homepage.outcome.correctness.detail": {
+    "message": "Las lecturas de datos con commit confirmado, la detección de conflictos y las transacciones Serializable ayudan a proteger los invariantes de la aplicación."
+  },
+  "homepage.outcome.correctness.linkLabel": {
+    "message": "Revisa las garantías de las transacciones"
+  },
+  "homepage.outcome.safety.label": {
+    "message": "Seguridad"
+  },
+  "homepage.outcome.safety.title": {
+    "message": "Haz que los cambios riesgosos sean más fáciles de deshacer"
+  },
+  "homepage.outcome.safety.detail": {
+    "message": "Crea una rama de una base de datos antes de un experimento, o revincula una base de datos raíz o una tabla mientras su DROP siga retenido."
+  },
+  "homepage.outcome.safety.linkLabel": {
+    "message": "Conoce las ramas de base de datos"
+  },
+  "homepage.outcome.safety.secondaryLinkLabel": {
+    "message": "Conoce la recuperación tras un DROP"
+  },
+  "homepage.outcome.extensibility.label": {
+    "message": "Extensibilidad"
+  },
+  "homepage.outcome.extensibility.title": {
+    "message": "Ejecuta la lógica de negocio junto a los datos"
+  },
+  "homepage.outcome.extensibility.detail": {
+    "message": "Define funciones y triggers de C# directamente en SQL, o despliega ensamblados revisados con funciones, triggers y procedimientos. Mantén las reglas de negocio compartidas cerca de los datos."
+  },
+  "homepage.outcome.extensibility.linkLabel": {
+    "message": "Conoce las extensiones de C#"
+  },
+  "homepage.sql.consistency.label": {
+    "message": "Consistencia"
+  },
+  "homepage.sql.consistency.title": {
+    "message": "Haz commit de escrituras relacionadas a la vez"
+  },
+  "homepage.sql.consistency.detail": {
+    "message": "Serializable es el nivel por defecto. Hazlo explícito cuando dos actualizaciones deben comportarse como una sola transacción atómica."
+  },
+  "homepage.sql.consistency.linkLabel": {
+    "message": "Lee la guía de consistencia"
+  },
+  "homepage.sql.extensions.label": {
+    "message": "Ensamblados de C#"
+  },
+  "homepage.sql.extensions.title": {
+    "message": "Llama a un ensamblado externo de C# desde SQL"
+  },
+  "homepage.sql.extensions.detail": {
+    "message": "Despliega un ensamblado de .NET revisado para agregar funciones SQL, triggers de fila y procedimientos transaccionales. También puedes definir funciones y triggers inline en SQL, sin desplegar una DLL."
+  },
+  "homepage.sql.extensions.linkLabel": {
+    "message": "Lee la guía de extensiones"
+  },
+  "homepage.sql.inline-trigger.label": {
+    "message": "Trigger inline"
+  },
+  "homepage.sql.inline-trigger.title": {
+    "message": "Normaliza cada escritura de productos"
+  },
+  "homepage.sql.inline-trigger.detail": {
+    "message": "Define el cuerpo de un trigger de C# directamente en SQL. Este trigger BEFORE calcula el slug del producto en cada inserción o actualización, así que todos los clientes obtienen la misma normalización sin un ensamblado de extensión."
+  },
+  "homepage.sql.inline-trigger.linkLabel": {
+    "message": "Lee la guía de triggers inline"
+  },
+  "homepage.sql.optimizer.label": {
+    "message": "Optimizador de consultas"
+  },
+  "homepage.sql.optimizer.title": {
+    "message": "Deja que el optimizador planifique una consulta compleja"
+  },
+  "homepage.sql.optimizer.detail": {
+    "message": "El optimizador basado en costos usa las estadísticas de las tablas para elegir el orden de los joins, la ruta de acceso de cada tabla y el algoritmo de join. Antepón EXPLAIN a la consulta para ver el plan."
+  },
+  "homepage.sql.optimizer.linkLabel": {
+    "message": "Lee la guía de planificación de consultas"
+  },
+  "homepage.sql.recovery.label": {
+    "message": "Recuperar tablas"
+  },
+  "homepage.sql.recovery.title": {
+    "message": "Revincula una tabla retenida"
+  },
+  "homepage.sql.recovery.detail": {
+    "message": "Puedes deshacer un DROP normal durante el periodo de retención configurado, con el id de objeto huérfano que devuelve CamusDB."
+  },
+  "homepage.sql.recovery.linkLabel": {
+    "message": "Lee la guía de recuperación"
+  },
+  "homepage.sql.time-travel.label": {
+    "message": "Lectura histórica"
+  },
+  "homepage.sql.time-travel.title": {
+    "message": "Lee un snapshot histórico"
+  },
+  "homepage.sql.time-travel.detail": {
+    "message": "Revisa lo que devolvía una consulta antes de un cambio, sin restaurar un backup ni detener las escrituras en curso."
+  },
+  "homepage.sql.time-travel.linkLabel": {
+    "message": "Lee la guía de lecturas históricas"
+  },
+  "homepage.sql.branching.label": {
+    "message": "Ramas"
+  },
+  "homepage.sql.branching.title": {
+    "message": "Prueba sin cambiar el origen"
+  },
+  "homepage.sql.branching.detail": {
+    "message": "Crea una rama copy-on-write de un momento dado y mantén sus cambios de esquema y de datos aislados del origen."
+  },
+  "homepage.sql.branching.linkLabel": {
+    "message": "Lee la guía de ramas"
+  },
+  "homepage.sql.query-cache.label": {
+    "message": "Caché de consultas"
+  },
+  "homepage.sql.query-cache.title": {
+    "message": "Activa la caché para lecturas repetidas"
+  },
+  "homepage.sql.query-cache.detail": {
+    "message": "Guarda en la caché de memoria de cada nodo una consulta autocommit elegible de una sola tabla, con una familia y un TTL explícitos."
+  },
+  "homepage.sql.query-cache.linkLabel": {
+    "message": "Lee la guía de la caché de consultas"
+  },
+  "homepage.shot.web-console.label": {
+    "message": "Web Console"
+  },
+  "homepage.shot.web-console.title": {
+    "message": "Consulta desde el navegador"
+  },
+  "homepage.shot.web-console.detail": {
+    "message": "Recorre esquemas, ejecuta SQL y revisa resultados en la Web Console, sin un cliente SQL en cada máquina."
+  },
+  "homepage.shot.web-console.linkLabel": {
+    "message": "Lee la guía de la Web Console"
+  },
+  "homepage.shot.query-plan.label": {
+    "message": "Planes de consulta"
+  },
+  "homepage.shot.query-plan.title": {
+    "message": "Lee un plan como un grafo"
+  },
+  "homepage.shot.query-plan.detail": {
+    "message": "Ejecuta EXPLAIN en la Web Console para ver cómo fluyen las filas desde las tablas hasta el resultado. Los hallazgos señalan los operadores costosos."
+  },
+  "homepage.shot.query-plan.linkLabel": {
+    "message": "Lee sobre los planes de consulta"
+  },
+  "homepage.shot.dashboard.label": {
+    "message": "Dashboard"
+  },
+  "homepage.shot.dashboard.title": {
+    "message": "Revisa un nodo de un vistazo"
+  },
+  "homepage.shot.dashboard.detail": {
+    "message": "Abre el puerto HTTP de un nodo para ver su estado de salud, su carga, las métricas del motor y las consultas lentas. El dashboard es de solo lectura."
+  },
+  "homepage.shot.dashboard.linkLabel": {
+    "message": "Lee la guía del dashboard"
+  },
+  "homepage.shot.cli.title": {
+    "message": "Trabaja desde la terminal"
+  },
+  "homepage.shot.cli.detail": {
+    "message": "camus-cli ejecuta SQL con resaltado de sintaxis, autocompletado y sentencias de varias líneas."
+  },
+  "homepage.shot.cli.linkLabel": {
+    "message": "Lee la guía de camus-cli"
+  },
+  "homepage.shot.tui.label": {
+    "message": "Pantalla completa"
+  },
+  "homepage.shot.tui.title": {
+    "message": "Ten a la vista el catálogo, el editor y los resultados"
+  },
+  "homepage.shot.tui.detail": {
+    "message": "camus-cli --tui muestra el catálogo, el editor SQL y los resultados en una sola pantalla."
+  },
+  "homepage.shot.tui.linkLabel": {
+    "message": "Lee sobre el modo de pantalla completa"
+  },
+  "homepage.network.ariaLabel": {
+    "message": "Tres nodos de base de datos que replican las escrituras y siguen funcionando cuando un nodo se detiene"
+  },
+  "homepage.hero.eyebrow": {
+    "message": "SQL distribuido de código abierto"
+  },
+  "homepage.hero.pager.ariaLabel": {
+    "message": "Mensajes destacados"
+  },
+  "homepage.hero.pager.itemAriaLabel": {
+    "message": "Mostrar el mensaje {index} de {count}: {title}"
+  },
+  "homepage.hero.tryInBrowser": {
+    "message": "Pruébalo en el navegador"
+  },
+  "homepage.hero.installLocally": {
+    "message": "Instálalo localmente"
+  },
+  "homepage.hero.seeHowItWorks": {
+    "message": "Mira cómo funciona"
+  },
+  "homepage.hero.status.faultTested": {
+    "message": "{caraxesLink} y el verificador Elle de Jepsen"
+  },
+  "homepage.hero.status.faultTested.link": {
+    "message": "Probado contra fallos con Caraxes"
+  },
+  "homepage.hero.status.production": {
+    "message": "{productionLink}, algunas funcionalidades son recientes"
+  },
+  "homepage.hero.status.production.link": {
+    "message": "Se usa en producción"
+  },
+  "homepage.proof.ariaLabel": {
+    "message": "Puntos destacados de CamusDB"
+  },
+  "homepage.outcome.eyebrow": {
+    "message": "Beneficios"
+  },
+  "homepage.outcome.heading": {
+    "message": "Cuatro razones prácticas para explorar CamusDB"
+  },
+  "homepage.sql.eyebrow": {
+    "message": "Míralo en SQL"
+  },
+  "homepage.sql.heading": {
+    "message": "Explora flujos de trabajo reales con CamusDB"
+  },
+  "homepage.sql.tabs.ariaLabel": {
+    "message": "Ejemplos de SQL"
+  },
+  "homepage.shot.eyebrow": {
+    "message": "Conoce las herramientas"
+  },
+  "homepage.shot.heading": {
+    "message": "Consulta y opera desde el navegador o la terminal"
+  },
+  "homepage.shot.tabs.ariaLabel": {
+    "message": "Capturas de pantalla"
+  },
+  "homepage.cta.eyebrow": {
+    "message": "Evalúalo por tu cuenta"
+  },
+  "homepage.cta.heading": {
+    "message": "Comprueba si CamusDB se adapta a tu caso de uso"
+  },
+  "homepage.cta.body": {
+    "message": "Ejecuta el servidor localmente desde NuGet o Docker, o despliega un clúster con el {operatorLink}. Luego sigue el tutorial y revisa el alcance actual."
+  },
+  "homepage.cta.body.operatorLink": {
+    "message": "operador de Kubernetes"
+  },
+  "homepage.cta.openPlayground": {
+    "message": "Abre el playground"
+  },
+  "homepage.cta.startTutorial": {
+    "message": "Empieza el tutorial"
+  },
+  "homepage.cta.reviewScope": {
+    "message": "Revisa el alcance actual"
+  },
+  "homepage.meta.description": {
+    "message": "Explora CamusDB, una base de datos SQL distribuida de código abierto con escrituras particionadas, transacciones Serializable, ramas de base de datos, DROP recuperables, y funciones y triggers de C# definidos inline o cargados desde ensamblados."
+  },
+  "playground.page.title": {
+    "message": "Playground"
+  },
+  "playground.page.description": {
+    "message": "Explora un centro de datos interactivo de CamusDB: escalado según el tráfico, el funcionamiento interno de los nodos y la recuperación ante fallos. Ejecuta SQL real con WebAssembly."
+  },
+  "playground.datacenter.status.startingServers": {
+    "message": "Iniciando servidores…"
+  },
+  "playground.datacenter.status.serversOffline": {
+    "message": "Servidores fuera de línea"
+  },
+  "playground.datacenter.status.operationInProgress": {
+    "message": "Operación de servidor en curso"
+  },
+  "playground.datacenter.status.converging": {
+    "message": "Elección / ubicación en convergencia"
+  },
+  "playground.datacenter.status.degraded": {
+    "message": "Degradado · en espera de recuperación"
+  },
+  "playground.datacenter.status.online": {
+    "message": "Clúster en línea"
+  },
+  "playground.datacenter.blade.leader": {
+    "message": "líder"
+  },
+  "playground.datacenter.blade.follower": {
+    "message": "follower"
+  },
+  "playground.datacenter.blade.offline": {
+    "message": "caído"
+  },
+  "playground.datacenter.blade.absent": {
+    "message": "no alojada"
+  },
+  "playground.datacenter.startup.loadEngine": {
+    "message": "Cargar el motor"
+  },
+  "playground.datacenter.startup.startServers": {
+    "message": "Iniciar servidores"
+  },
+  "playground.datacenter.startup.loadSampleData": {
+    "message": "Cargar datos de ejemplo"
+  },
+  "playground.datacenter.header.title": {
+    "message": "Una base de datos distribuida con la que puedes jugar"
+  },
+  "playground.datacenter.header.guideLink": {
+    "message": "Guía del playground ↗"
+  },
+  "playground.datacenter.caption.badge": {
+    "message": "CAMUSDB REAL vía WASM"
+  },
+  "playground.datacenter.caption.text": {
+    "message": "Membresía, ubicación y elecciones en vivo · servidores en memoria en esta pestaña {link}"
+  },
+  "playground.datacenter.caption.howItWorks": {
+    "message": "Cómo funciona ↗"
+  },
+  "playground.datacenter.session.ariaLabel": {
+    "message": "Estado de la sesión del clúster"
+  },
+  "playground.datacenter.session.preparing": {
+    "message": "Preparando tu clúster"
+  },
+  "playground.datacenter.session.startupFailed": {
+    "message": "Falló el inicio del clúster"
+  },
+  "playground.datacenter.session.working": {
+    "message": "Trabajando…"
+  },
+  "playground.datacenter.session.operationFailed": {
+    "message": "Falló la operación"
+  },
+  "playground.datacenter.session.ready": {
+    "message": "Clúster listo"
+  },
+  "playground.datacenter.session.serversOnline": {
+    "message": "{count} servidores en línea · el SQL está listo para ejecutarse"
+  },
+  "playground.datacenter.retryStartup": {
+    "message": "Reintentar el inicio"
+  },
+  "playground.datacenter.session.hintStarting": {
+    "message": "Puedes editar SQL y explorar ejemplos mientras esperas."
+  },
+  "playground.datacenter.session.hintReady": {
+    "message": "Selecciona un servidor para elegir el coordinador de tus consultas."
+  },
+  "playground.datacenter.startup.ariaLabel": {
+    "message": "Progreso del inicio"
+  },
+  "playground.datacenter.startup.files": {
+    "message": "{loaded}/{total} archivos"
+  },
+  "playground.datacenter.console.ariaLabel": {
+    "message": "SQL del centro de datos"
+  },
+  "playground.datacenter.console.title": {
+    "message": "Consola SQL"
+  },
+  "playground.datacenter.run.startingCluster": {
+    "message": "Iniciando el clúster…"
+  },
+  "playground.datacenter.run.restarting": {
+    "message": "Reiniciando…"
+  },
+  "playground.datacenter.run.serverDown": {
+    "message": "Servidor caído"
+  },
+  "playground.datacenter.run.runQuery": {
+    "message": "Ejecutar consulta"
+  },
+  "playground.datacenter.notice.restarting": {
+    "message": "{node} se está reiniciando."
+  },
+  "playground.datacenter.notice.restartingDetail": {
+    "message": "Podrás ejecutar consultas en él cuando vuelva a unirse al clúster."
+  },
+  "playground.datacenter.notice.down": {
+    "message": "{node} está caído y no puede ejecutar consultas."
+  },
+  "playground.datacenter.notice.downDetail": {
+    "message": "Usa un servidor activo o reinicia este."
+  },
+  "playground.datacenter.notice.useServer": {
+    "message": "Usar {node}"
+  },
+  "playground.datacenter.notice.restartServer": {
+    "message": "Reiniciar {node}"
+  },
+  "playground.datacenter.examples.label": {
+    "message": "Ejemplos de SQL"
+  },
+  "playground.datacenter.examples.createTable": {
+    "message": "Crear una tabla"
+  },
+  "playground.datacenter.examples.readRows": {
+    "message": "Leer filas"
+  },
+  "playground.datacenter.examples.sampleLibrary": {
+    "message": "Biblioteca de ejemplo: 15 libros · 7 autores. Elige un ejemplo y ejecútalo."
+  },
+  "playground.datacenter.console.shortcut": {
+    "message": "Cmd/Ctrl + Enter para ejecutar · Selecciona un servidor para enrutar tu consulta."
+  },
+  "playground.datacenter.results.ariaLabel": {
+    "message": "Resultados de la consulta"
+  },
+  "playground.datacenter.results.gettingReady": {
+    "message": "Preparando todo para ejecutar tu SQL…"
+  },
+  "playground.datacenter.results.emptyTitle": {
+    "message": "Tus resultados aparecen aquí"
+  },
+  "playground.datacenter.results.emptyStarting": {
+    "message": "Elige un ejemplo ahora. Ejecutar consulta se activa cuando termina el inicio."
+  },
+  "playground.datacenter.results.emptyReady": {
+    "message": "Ejecuta SQL, cambia el clúster y observa qué pasa."
+  },
+  "playground.datacenter.results.servedBy": {
+    "message": "Atendida por {node}"
+  },
+  "playground.datacenter.results.coordinator": {
+    "message": "Coordinador de la consulta"
+  },
+  "playground.datacenter.scene.ariaLabel": {
+    "message": "Centro de datos"
+  },
+  "playground.datacenter.scene.dataPartitions": {
+    "message": "{count} PARTICIONES DE DATOS"
+  },
+  "playground.datacenter.stats.voters": {
+    "message": "VOTANTES"
+  },
+  "playground.datacenter.stats.rosterVersion": {
+    "message": "VERSIÓN DE MEMBRESÍA"
+  },
+  "playground.datacenter.stats.partitionsWithLeader": {
+    "message": "PARTICIONES CON LÍDER"
+  },
+  "playground.datacenter.stats.desiredSize": {
+    "message": "TAMAÑO DESEADO"
+  },
+  "playground.datacenter.stats.nodes": {
+    "message": "nodos"
+  },
+  "playground.datacenter.scene.racksAriaLabel": {
+    "message": "Racks de servidores 3D interactivos"
+  },
+  "playground.datacenter.server.joiningAriaLabel": {
+    "message": "{node} uniéndose al clúster"
+  },
+  "playground.datacenter.server.inspectAriaLabel": {
+    "message": "Inspeccionar {node}"
+  },
+  "playground.datacenter.server.topPreparing": {
+    "message": "INICIANDO"
+  },
+  "playground.datacenter.server.topDown": {
+    "message": "CAÍDO"
+  },
+  "playground.datacenter.server.topJoining": {
+    "message": "UNIÉNDOSE"
+  },
+  "playground.datacenter.server.topSelected": {
+    "message": "ELEGIDO"
+  },
+  "playground.datacenter.blade.label": {
+    "message": "P{partition}: {state}"
+  },
+  "playground.datacenter.server.downAriaLabel": {
+    "message": "{node} está caído"
+  },
+  "playground.datacenter.legend.ariaLabel": {
+    "message": "Colores de los blades de partición"
+  },
+  "playground.datacenter.legend.leader": {
+    "message": "Líder · L"
+  },
+  "playground.datacenter.legend.follower": {
+    "message": "Follower · F"
+  },
+  "playground.datacenter.legend.absent": {
+    "message": "No alojada · –"
+  },
+  "playground.datacenter.legend.offline": {
+    "message": "Caído"
+  },
+  "playground.datacenter.scene.joiningNotice": {
+    "message": "{node} se está uniendo · se pone al día antes de estar disponible"
+  },
+  "playground.datacenter.selected.starting": {
+    "message": "Iniciando…"
+  },
+  "playground.datacenter.selected.unreachable": {
+    "message": "Inaccesible"
+  },
+  "playground.datacenter.selected.joining": {
+    "message": "Uniéndose…"
+  },
+  "playground.datacenter.selected.summary": {
+    "message": "{leaders} líderes · {partitions} particiones"
+  },
+  "playground.datacenter.selectedServer": {
+    "message": "Servidor seleccionado"
+  },
+  "playground.datacenter.layer.traffic": {
+    "message": "Tráfico"
+  },
+  "playground.datacenter.layer.replication": {
+    "message": "Replicación"
+  },
+  "playground.datacenter.camera.rotateLeft": {
+    "message": "Girar la escena a la izquierda"
+  },
+  "playground.datacenter.camera.rotateRight": {
+    "message": "Girar la escena a la derecha"
+  },
+  "playground.datacenter.camera.zoomOut": {
+    "message": "Alejar"
+  },
+  "playground.datacenter.camera.reset": {
+    "message": "Restablecer la cámara"
+  },
+  "playground.datacenter.camera.zoomIn": {
+    "message": "Acercar"
+  },
+  "playground.datacenter.animation.resume": {
+    "message": "Reanudar la animación"
+  },
+  "playground.datacenter.animation.pause": {
+    "message": "Pausar la animación"
+  },
+  "playground.datacenter.scene.dragHint": {
+    "message": "Arrastra para girar · Haz clic en un servidor para inspeccionarlo"
+  },
+  "playground.datacenter.scene.trafficNote": {
+    "message": "Las rutas ilustran el enrutamiento de los clientes, no paquetes medidos. Selecciona un servidor para ver sus líderes y las particiones que aloja."
+  },
+  "playground.datacenter.scene.replicationNote": {
+    "message": "Las líneas unen nodos que comparten réplicas con commit. La ubicación y el liderazgo vienen de los servidores."
+  },
+  "playground.datacenter.controls.title": {
+    "message": "Controles del clúster"
+  },
+  "playground.datacenter.controls.startingDataCenter": {
+    "message": "Iniciando el centro de datos…"
+  },
+  "playground.datacenter.controls.removeNode": {
+    "message": "Quitar un nodo"
+  },
+  "playground.datacenter.controls.serverCount": {
+    "message": "{count} servidores"
+  },
+  "playground.datacenter.controls.addNode": {
+    "message": "Agregar un nodo"
+  },
+  "playground.datacenter.controls.resizePaused": {
+    "message": "Agregar servidores está en pausa por seguridad."
+  },
+  "playground.datacenter.controls.resizePausedFailed": {
+    "message": "Reinicia los servidores no disponibles y espera a que vuelvan a unirse. Este playground requiere que todos los servidores estén sanos antes de cambiar el tamaño del clúster."
+  },
+  "playground.datacenter.controls.resizePausedJoining": {
+    "message": "Espera a que todos los servidores terminen de unirse o de recuperarse antes de cambiar el tamaño del clúster."
+  },
+  "playground.datacenter.controls.resizeNote": {
+    "message": "Los servidores nuevos se unen como learners y se ponen al día. Al quitar un nodo, CamusDB drena el de ordinal más alto antes de detenerlo."
+  },
+  "playground.datacenter.controls.followDemand": {
+    "message": "Seguir la demanda simulada"
+  },
+  "playground.datacenter.controls.autoEnabled": {
+    "message": "Activado"
+  },
+  "playground.datacenter.controls.autoManual": {
+    "message": "Manual"
+  },
+  "playground.datacenter.controls.syntheticDemand": {
+    "message": "Demanda sintética"
+  },
+  "playground.datacenter.controls.unitsPerSecond": {
+    "message": "{traffic} unidades/s"
+  },
+  "playground.datacenter.controls.presetQuiet": {
+    "message": "Baja"
+  },
+  "playground.datacenter.controls.presetSteady": {
+    "message": "Estable"
+  },
+  "playground.datacenter.controls.presetSpike": {
+    "message": "Pico de tráfico"
+  },
+  "playground.datacenter.controls.demandNote": {
+    "message": "La demanda sintética solo elige el tamaño pedido (4–9 nodos, objetivo de 4,000 unidades/nodo). Cada alta y baja de nodos se ejecuta en el motor real. Espera: 4 s para crecer / 10 s para reducir, y luego la convergencia del motor."
+  },
+  "playground.datacenter.controls.recommended": {
+    "message": "Recomendado: {count} nodos · estabilización {seconds}s"
+  },
+  "playground.datacenter.controls.partitionNote": {
+    "message": "Ocho particiones de datos ubicadas · factor de replicación 3 · metadatos replicados en toda la membresía con commit. Los datos se reinician al recargar."
+  },
+  "playground.datacenter.inspector.ariaLabel": {
+    "message": "Inspector de nodos"
+  },
+  "playground.datacenter.inspector.starting": {
+    "message": "Iniciando"
+  },
+  "playground.datacenter.inspector.offline": {
+    "message": "Fuera de línea"
+  },
+  "playground.datacenter.inspector.hint": {
+    "message": "Haz clic en otro servidor de la escena para inspeccionarlo."
+  },
+  "playground.datacenter.inspector.reportedState": {
+    "message": "ESTADO REPORTADO POR EL SERVIDOR"
+  },
+  "playground.datacenter.inspector.endpoint": {
+    "message": "Nodo / endpoint"
+  },
+  "playground.datacenter.inspector.localLayout": {
+    "message": "Almacenamiento local"
+  },
+  "playground.datacenter.inspector.localLayoutValue": {
+    "message": "KV en memoria + log de Raft"
+  },
+  "playground.datacenter.inspector.metadataMembership": {
+    "message": "Membresía de metadatos"
+  },
+  "playground.datacenter.inspector.votersVersion": {
+    "message": "{count} votantes · v{version}"
+  },
+  "playground.datacenter.inspector.replicasHosted": {
+    "message": "Réplicas de datos alojadas"
+  },
+  "playground.datacenter.inspector.hostedPartitions": {
+    "message": "{hosted} / {total} particiones"
+  },
+  "playground.datacenter.inspector.partitionTitle": {
+    "message": "P{partition}: réplicas {replicas}; líder {leader}"
+  },
+  "playground.datacenter.inspector.leaderUnavailable": {
+    "message": "no disponible"
+  },
+  "playground.datacenter.inspector.legendLeader": {
+    "message": "Líder"
+  },
+  "playground.datacenter.inspector.legendFollower": {
+    "message": "Follower"
+  },
+  "playground.datacenter.inspector.legendAbsent": {
+    "message": "No alojada"
+  },
+  "playground.datacenter.inspector.restartNode": {
+    "message": "Reiniciar nodo"
+  },
+  "playground.datacenter.inspector.simulateFailure": {
+    "message": "Simular una falla del nodo"
+  },
+  "playground.datacenter.inspector.faultNote": {
+    "message": "Detén un nodo para probar un failover real. Al reiniciarlo, vuelve como un servidor vacío que se recupera desde sus pares. Si detienes una mayoría, las consultas pueden quedar no disponibles; reinicia servidores o restablece el centro de datos."
+  },
+  "playground.datacenter.events.ariaLabel": {
+    "message": "Eventos del motor"
+  },
+  "playground.datacenter.events.title": {
+    "message": "Bitácora del motor"
+  },
+  "playground.datacenter.events.live": {
+    "message": "EN VIVO"
+  },
+  "playground.datacenter.events.reset": {
+    "message": "Restablecer el centro de datos"
+  },
+  "playground.datacenter.events.empty": {
+    "message": "Aquí aparecen los cambios de membresía, liderazgo y ubicación."
+  },
+  "playground.datacenter.footer.text": {
+    "message": "CamusDB real + Raft · WebAssembly en el navegador · transporte en memoria. Las animaciones ilustran la topología, no paquetes medidos."
+  },
+  "playground.datacenter.footer.engineLink": {
+    "message": "Explora el motor ↗"
+  },
+  "playground.datacenter.message.initial": {
+    "message": "Iniciando cuatro servidores reales de CamusDB en esta pestaña…"
+  },
+  "playground.datacenter.event.roster": {
+    "message": "Commit de la membresía v{version}: {members}"
+  },
+  "playground.datacenter.event.leaderClaims": {
+    "message": "P{partition} nodos que reclaman el liderazgo → {leaders}"
+  },
+  "playground.datacenter.event.electing": {
+    "message": "en elección"
+  },
+  "playground.datacenter.event.placement": {
+    "message": "P{partition} ubicación → {replicas}"
+  },
+  "playground.datacenter.message.refreshed": {
+    "message": "Estado de los servidores actualizado. CamusDB se encarga de las elecciones y la ubicación."
+  },
+  "playground.datacenter.message.loading": {
+    "message": "Cargando WebAssembly e iniciando cuatro nodos con particiones asignadas…"
+  },
+  "playground.datacenter.message.downloading": {
+    "message": "Descargando WebAssembly · {loaded}/{total} recursos"
+  },
+  "playground.datacenter.message.starting": {
+    "message": "Iniciando cuatro servidores y eligiendo a los líderes de las particiones…"
+  },
+  "playground.datacenter.message.seeding": {
+    "message": "Cargando los libros y autores de ejemplo…"
+  },
+  "playground.datacenter.message.seedFailed": {
+    "message": "No se pudo cargar la biblioteca de ejemplo: {error}"
+  },
+  "playground.datacenter.event.started": {
+    "message": "Cuatro nodos reales iniciados · ocho particiones de datos · factor de replicación 3"
+  },
+  "playground.datacenter.message.joining": {
+    "message": "Uniendo un servidor nuevo como learner; esperando su promoción a votante…"
+  },
+  "playground.datacenter.message.draining": {
+    "message": "Drenando el ordinal más alto y haciendo commit de su eliminación…"
+  },
+  "playground.datacenter.message.resizeBlocked": {
+    "message": "Reinicia los servidores no disponibles y espera a que vuelvan a unirse antes de cambiar el tamaño del clúster."
+  },
+  "playground.datacenter.event.joined": {
+    "message": "Servidor nuevo unido y promovido a votante"
+  },
+  "playground.datacenter.event.removed": {
+    "message": "Nodo drenado y eliminado de la membresía con commit"
+  },
+  "playground.datacenter.message.changingAvailability": {
+    "message": "Cambiando la disponibilidad del nodo…"
+  },
+  "playground.datacenter.event.restarted": {
+    "message": "{node} se reinició vacío; el servidor se pone al día desde sus pares"
+  },
+  "playground.datacenter.event.stopped": {
+    "message": "{node} detenido"
+  },
+  "playground.datacenter.message.running": {
+    "message": "Ejecutando SQL a través de {node}…"
+  },
+  "playground.datacenter.event.sqlError": {
+    "message": "{node} devolvió un error de SQL"
+  },
+  "playground.datacenter.event.queryResults": {
+    "message": "{node} devolvió resultados de la consulta"
+  },
+  "playground.datacenter.message.stopping": {
+    "message": "Deteniendo los servidores del centro de datos…"
+  },
+  "diagrams.replicaRing.leader": {
+    "message": "Líder"
+  },
+  "diagrams.replicaRing.follower": {
+    "message": "Follower"
+  },
+  "playground.sql.example.databases": {
+    "message": "Bases de datos"
+  },
+  "playground.sql.example.branching": {
+    "message": "Ramas"
+  },
+  "playground.sql.example.filterAndSort": {
+    "message": "Filtrar y ordenar"
+  },
+  "playground.sql.example.joinAndGroup": {
+    "message": "Join y agrupación"
+  },
+  "playground.sql.example.subquery": {
+    "message": "Subconsulta"
+  },
+  "playground.sql.example.jsonbDocuments": {
+    "message": "Documentos JSONB"
+  },
+  "playground.sql.example.returning": {
+    "message": "Returning"
+  },
+  "playground.sql.example.foreignKeys": {
+    "message": "Claves foráneas"
+  },
+  "playground.sql.example.useTheIndex": {
+    "message": "Usar el índice"
+  },
+  "playground.sql.example.updateThenCheck": {
+    "message": "Actualizar y verificar"
+  },
+  "playground.sql.example.yourOwnTable": {
+    "message": "Tu propia tabla"
+  },
+  "playground.sql.example.schema": {
+    "message": "Esquema"
+  },
+  "playground.sql.example.functions": {
+    "message": "Funciones"
+  },
+  "playground.sql.tutorial.createDatabase.label": {
+    "message": "Crear base de datos"
+  },
+  "playground.sql.tutorial.createDatabase.description": {
+    "message": "Crea la base de datos `factory`. Con `IF NOT EXISTS`, puedes ejecutar la sentencia otra vez sin error. Después de ejecutarla, el selector de base de datos cambia a `factory`, así que los siguientes pasos se ejecutan ahí."
+  },
+  "playground.sql.tutorial.createTable.label": {
+    "message": "Crear tabla"
+  },
+  "playground.sql.tutorial.createTable.description": {
+    "message": "Crea la tabla `robots`. `id` es un ID de objeto y la clave primaria, `name` y `kind` son cadenas obligatorias, y `year` vale 2024 cuando un INSERT no lo incluye."
+  },
+  "playground.sql.tutorial.insertRows.label": {
+    "message": "Insertar filas"
+  },
+  "playground.sql.tutorial.insertRows.description": {
+    "message": "Agrega cuatro robots. `GEN_ID()` genera un ID único para cada fila, y `DEFAULT` le da a K-2SO el año por defecto."
+  },
+  "playground.sql.tutorial.queryRows.label": {
+    "message": "Consultar filas"
+  },
+  "playground.sql.tutorial.queryRows.description": {
+    "message": "Lee los robots de 1977 en adelante, ordenados por año y luego por nombre."
+  },
+  "playground.sql.tutorial.addIndex.label": {
+    "message": "Agregar índice"
+  },
+  "playground.sql.tutorial.addIndex.description": {
+    "message": "Crea un índice sobre `year`. Luego `EXPLAIN` muestra el plan que CamusDB elige para una búsqueda por año."
+  },
+  "playground.sql.tutorial.updateAndDelete.label": {
+    "message": "Actualizar y eliminar"
+  },
+  "playground.sql.tutorial.updateAndDelete.description": {
+    "message": "Cambia el tipo de R2-D2, elimina a T-800 y lista los robots que quedan. CamusDB exige una cláusula `WHERE` en `UPDATE` y `DELETE`."
+  },
+  "playground.sql.tutorial.experiment.label": {
+    "message": "Experimentar"
+  },
+  "playground.sql.tutorial.experiment.description": {
+    "message": "Cuenta los robots de cada tipo con `GROUP BY`. Edita el SQL y prueba tus propias consultas."
+  },
+  "playground.sql.status.ready": {
+    "message": "Listo"
+  },
+  "playground.sql.outcome.failed": {
+    "message": "falló · {ms} ms"
+  },
+  "playground.sql.outcome.oneRow": {
+    "message": "{count} fila · {ms} ms"
+  },
+  "playground.sql.outcome.rows": {
+    "message": "{count} filas · {ms} ms"
+  },
+  "playground.sql.outcome.affected": {
+    "message": "filas afectadas: {count} · {ms} ms"
+  },
+  "playground.sql.noRows": {
+    "message": "Sin filas."
+  },
+  "playground.sql.title": {
+    "message": "Playground de CamusDB"
+  },
+  "playground.sql.description": {
+    "message": "Ejecuta SQL en el motor real de CamusDB, en esta pestaña del navegador."
+  },
+  "playground.sql.status.loading": {
+    "message": "Cargando el motor..."
+  },
+  "playground.sql.status.downloading": {
+    "message": "Descargando el motor... {loaded}/{total}"
+  },
+  "playground.sql.status.starting": {
+    "message": "Iniciando el motor..."
+  },
+  "playground.sql.status.startFailed": {
+    "message": "El motor no pudo iniciar: {error}"
+  },
+  "playground.sql.status.running": {
+    "message": "Ejecutando..."
+  },
+  "playground.sql.status.statementFailed": {
+    "message": "Una sentencia falló"
+  },
+  "playground.sql.status.engineError": {
+    "message": "Error del motor"
+  },
+  "playground.sql.status.resetting": {
+    "message": "Restableciendo..."
+  },
+  "playground.sql.status.resetFailed": {
+    "message": "No se pudo restablecer: {error}"
+  },
+  "playground.sql.database": {
+    "message": "Base de datos"
+  },
+  "playground.sql.exampleQueries": {
+    "message": "Consultas de ejemplo"
+  },
+  "playground.sql.step.count": {
+    "message": "Paso {step} de {total}"
+  },
+  "playground.sql.step.prev": {
+    "message": "← Anterior"
+  },
+  "playground.sql.step.runFirst": {
+    "message": "Primero ejecuta este paso"
+  },
+  "playground.sql.step.next": {
+    "message": "Siguiente →"
+  },
+  "playground.sql.step.hint": {
+    "message": "Haz clic en Ejecutar para terminar este paso. Siguiente se habilita cuando el paso se ejecuta sin errores."
+  },
+  "playground.sql.step.tutorialComplete": {
+    "message": "✓ Tutorial completado. Sigue experimentando con tu propio SQL."
+  },
+  "playground.sql.step.complete": {
+    "message": "✓ Paso completado. Haz clic en Siguiente para continuar."
+  },
+  "playground.sql.run": {
+    "message": "Ejecutar"
+  },
+  "playground.sql.runSelected": {
+    "message": "Ejecutar selección"
+  },
+  "playground.sql.resetData": {
+    "message": "Restablecer datos"
+  },
+  "playground.sql.sqlReference": {
+    "message": "Referencia de SQL"
+  },
+  "playground.sql.results": {
+    "message": "Resultados"
+  },
+  "playground.sql.emptyResults": {
+    "message": "Ejecuta una sentencia para ver los resultados aquí."
+  },
+  "playground.sql.engineLoading": {
+    "message": "El motor se está cargando. La primera carga descarga el runtime de WebAssembly."
+  },
+  "playground.sql.note": {
+    "message": "Motor de un solo nodo, en memoria. Los datos se quedan en esta pestaña y se restablecen al recargar."
+  },
+  "site.docs.untranslatedNotice": {
+    "message": "Esta página aún no está traducida, así que se muestra en inglés.",
+    "description": "Shown on a doc page that has no translation for the current language"
+  },
+  "theme.ErrorPageContent.title": {
+    "message": "Esta página ha fallado.",
+    "description": "The title of the fallback page when the page crashed"
+  },
+  "theme.BackToTopButton.buttonAriaLabel": {
+    "message": "Volver al principio",
+    "description": "The ARIA label for the back to top button"
+  },
+  "theme.blog.archive.title": {
+    "message": "Archivo",
+    "description": "The page & hero title of the blog archive page"
+  },
+  "theme.blog.archive.description": {
+    "message": "Archivo",
+    "description": "The page & hero description of the blog archive page"
+  },
+  "theme.blog.paginator.navAriaLabel": {
+    "message": "Navegación por la página de la lista de blogs ",
+    "description": "The ARIA label for the blog pagination"
+  },
+  "theme.blog.paginator.newerEntries": {
+    "message": "Entradas más recientes",
+    "description": "The label used to navigate to the newer blog posts page (previous page)"
+  },
+  "theme.blog.paginator.olderEntries": {
+    "message": "Entradas más antiguas",
+    "description": "The label used to navigate to the older blog posts page (next page)"
+  },
+  "theme.blog.post.paginator.navAriaLabel": {
+    "message": "Barra de paginación de publicaciones del blog",
+    "description": "The ARIA label for the blog posts pagination"
+  },
+  "theme.blog.post.paginator.newerPost": {
+    "message": "Publicación más reciente",
+    "description": "The blog post button label to navigate to the newer/previous post"
+  },
+  "theme.blog.post.paginator.olderPost": {
+    "message": "Publicación más antigua",
+    "description": "The blog post button label to navigate to the older/next post"
+  },
+  "theme.colorToggle.ariaLabel.mode.system": {
+    "message": "modo del sistema",
+    "description": "The name for the system color mode"
+  },
+  "theme.colorToggle.ariaLabel.mode.light": {
+    "message": "modo claro",
+    "description": "The name for the light color mode"
+  },
+  "theme.colorToggle.ariaLabel.mode.dark": {
+    "message": "modo oscuro",
+    "description": "The name for the dark color mode"
+  },
+  "theme.colorToggle.ariaLabel": {
+    "message": "Cambiar entre modo oscuro y claro (actualmente {mode})",
+    "description": "The ARIA label for the color mode toggle"
+  },
+  "theme.tags.tagsPageLink": {
+    "message": "Ver Todas las Etiquetas",
+    "description": "The label of the link targeting the tag list page"
+  },
+  "theme.docs.breadcrumbs.navAriaLabel": {
+    "message": "Rastro de navegación",
+    "description": "The ARIA label for the breadcrumbs"
+  },
+  "theme.docs.paginator.navAriaLabel": {
+    "message": "Página del documento",
+    "description": "The ARIA label for the docs pagination"
+  },
+  "theme.docs.paginator.previous": {
+    "message": "Anterior",
+    "description": "The label used to navigate to the previous doc"
+  },
+  "theme.docs.paginator.next": {
+    "message": "Siguiente",
+    "description": "The label used to navigate to the next doc"
+  },
+  "theme.docs.versionBadge.label": {
+    "message": "Versión: {versionLabel}"
+  },
+  "theme.docs.tagDocListPageTitle.nDocsTagged": {
+    "message": "Un documento etiquetado|{count} documentos etiquetados",
+    "description": "Pluralized label for \"{count} docs tagged\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.docs.tagDocListPageTitle": {
+    "message": "{nDocsTagged} con \"{tagName}\"",
+    "description": "The title of the page for a docs tag"
+  },
+  "theme.docs.versions.unreleasedVersionLabel": {
+    "message": "Esta es la documentación sin publicar para {siteTitle}, versión {versionLabel}.",
+    "description": "The label used to tell the user that he's browsing an unreleased doc version"
+  },
+  "theme.docs.versions.unmaintainedVersionLabel": {
+    "message": "Esta es la documentación para {siteTitle} {versionLabel}, que ya no se mantiene activamente.",
+    "description": "The label used to tell the user that he's browsing an unmaintained doc version"
+  },
+  "theme.docs.versions.latestVersionSuggestionLabel": {
+    "message": "Para la documentación actualizada, vea {latestVersionLink} ({versionLabel}).",
+    "description": "The label used to tell the user to check the latest version"
+  },
+  "theme.docs.versions.latestVersionLinkLabel": {
+    "message": "última versión",
+    "description": "The label used for the latest version suggestion link label"
+  },
+  "theme.common.editThisPage": {
+    "message": "Editar esta página",
+    "description": "The link label to edit the current page"
+  },
+  "theme.common.headingLinkTitle": {
+    "message": "Enlace directo al {heading}",
+    "description": "Title for link to heading"
+  },
+  "theme.lastUpdated.atDate": {
+    "message": " en {date}",
+    "description": "The words used to describe on which date a page has been last updated"
+  },
+  "theme.lastUpdated.byUser": {
+    "message": " por {user}",
+    "description": "The words used to describe by who the page has been last updated"
+  },
+  "theme.lastUpdated.lastUpdatedAtBy": {
+    "message": "Última actualización{atDate}{byUser}",
+    "description": "The sentence used to display when a page has been last updated, and by who"
+  },
+  "theme.navbar.mobileVersionsDropdown.label": {
+    "message": "Versiones",
+    "description": "The label for the navbar versions dropdown on mobile view"
+  },
+  "theme.NotFound.title": {
+    "message": "Página No Encontrada",
+    "description": "The title of the 404 page"
+  },
+  "theme.tags.tagsListLabel": {
+    "message": "Etiquetas:",
+    "description": "The label alongside a tag list"
+  },
+  "theme.AnnouncementBar.closeButtonAriaLabel": {
+    "message": "Cerrar",
+    "description": "The ARIA label for close button of announcement bar"
+  },
+  "theme.admonition.caution": {
+    "message": "precaución",
+    "description": "The default label used for the Caution admonition (:::caution)"
+  },
+  "theme.admonition.danger": {
+    "message": "peligro",
+    "description": "The default label used for the Danger admonition (:::danger)"
+  },
+  "theme.admonition.info": {
+    "message": "información",
+    "description": "The default label used for the Info admonition (:::info)"
+  },
+  "theme.admonition.note": {
+    "message": "nota",
+    "description": "The default label used for the Note admonition (:::note)"
+  },
+  "theme.admonition.tip": {
+    "message": "consejo",
+    "description": "The default label used for the Tip admonition (:::tip)"
+  },
+  "theme.admonition.warning": {
+    "message": "aviso",
+    "description": "The default label used for the Warning admonition (:::warning)"
+  },
+  "theme.blog.sidebar.navAriaLabel": {
+    "message": "Navegación de publicaciones recientes",
+    "description": "The ARIA label for recent posts in the blog sidebar"
+  },
+  "theme.DocSidebarItem.expandCategoryAriaLabel": {
+    "message": "Ampliar la categoría '{label}' de la barra lateral",
+    "description": "The ARIA label to expand the sidebar category"
+  },
+  "theme.DocSidebarItem.collapseCategoryAriaLabel": {
+    "message": "Colapsar categoría '{label}' de la barra lateral",
+    "description": "The ARIA label to collapse the sidebar category"
+  },
+  "theme.IconExternalLink.ariaLabel": {
+    "message": "(se abre en una nueva pestaña)",
+    "description": "The ARIA label for the external link icon"
+  },
+  "theme.NavBar.navAriaLabel": {
+    "message": "Principal",
+    "description": "The ARIA label for the main navigation"
+  },
+  "theme.navbar.mobileLanguageDropdown.label": {
+    "message": "Idiomas",
+    "description": "The label for the mobile language switcher dropdown"
+  },
+  "theme.NotFound.p1": {
+    "message": "No pudimos encontrar lo que buscaba.",
+    "description": "The first paragraph of the 404 page"
+  },
+  "theme.NotFound.p2": {
+    "message": "Comuníquese con el dueño del sitio que le proporcionó la URL original y hágale saber que su vínculo está roto.",
+    "description": "The 2nd paragraph of the 404 page"
+  },
+  "theme.TOCCollapsible.toggleButtonLabel": {
+    "message": "En esta página",
+    "description": "The label used by the button on the collapsible TOC component"
+  },
+  "theme.CodeBlock.wordWrapToggle": {
+    "message": "Alternar ajuste de palabras",
+    "description": "The title attribute for toggle word wrapping button of code block lines"
+  },
+  "theme.blog.post.readingTime.plurals": {
+    "message": "Lectura de un minuto|{readingTime} min de lectura",
+    "description": "Pluralized label for \"{readingTime} min read\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.blog.post.readMore": {
+    "message": "Leer Más",
+    "description": "The label used in blog post item excerpts to link to full blog posts"
+  },
+  "theme.blog.post.readMoreLabel": {
+    "message": "Leer más acerca de {title}",
+    "description": "The ARIA label for the link to full blog posts from excerpts"
+  },
+  "theme.docs.breadcrumbs.home": {
+    "message": "Página de Inicio",
+    "description": "The ARIA label for the home page in the breadcrumbs"
+  },
+  "theme.CodeBlock.copy": {
+    "message": "Copiar",
+    "description": "The copy button label on code blocks"
+  },
+  "theme.CodeBlock.copied": {
+    "message": "Copiado",
+    "description": "The copied button label on code blocks"
+  },
+  "theme.CodeBlock.copyButtonAriaLabel": {
+    "message": "Copiar código",
+    "description": "The ARIA label for copy code blocks button"
+  },
+  "theme.docs.sidebar.collapseButtonTitle": {
+    "message": "Colapsar barra lateral",
+    "description": "The title attribute for collapse button of doc sidebar"
+  },
+  "theme.docs.sidebar.collapseButtonAriaLabel": {
+    "message": "Colapsar barra lateral",
+    "description": "The title attribute for collapse button of doc sidebar"
+  },
+  "theme.docs.sidebar.navAriaLabel": {
+    "message": "Barra lateral de Documentos",
+    "description": "The ARIA label for the sidebar navigation"
+  },
+  "theme.docs.sidebar.closeSidebarButtonAriaLabel": {
+    "message": "Cerrar barra de lateral",
+    "description": "The ARIA label for close button of mobile sidebar"
+  },
+  "theme.navbar.mobileSidebarSecondaryMenu.backButtonLabel": {
+    "message": "← Volver al menú principal",
+    "description": "The label of the back button to return to main menu, inside the mobile navbar sidebar secondary menu (notably used to display the docs sidebar)"
+  },
+  "theme.docs.sidebar.toggleSidebarButtonAriaLabel": {
+    "message": "Alternar barra lateral",
+    "description": "The ARIA label for hamburger menu button of mobile navigation"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.expandAriaLabel": {
+    "message": "Expandir el menú desplegable",
+    "description": "The ARIA label of the button to expand the mobile dropdown navbar item"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.collapseAriaLabel": {
+    "message": "Contraer el menú desplegable",
+    "description": "The ARIA label of the button to collapse the mobile dropdown navbar item"
+  },
+  "theme.docs.sidebar.expandButtonTitle": {
+    "message": "Expandir barra lateral",
+    "description": "The ARIA label and title attribute for expand button of doc sidebar"
+  },
+  "theme.docs.sidebar.expandButtonAriaLabel": {
+    "message": "Expandir barra lateral",
+    "description": "The ARIA label and title attribute for expand button of doc sidebar"
+  },
+  "theme.SearchBar.seeAll": {
+    "message": "Ver todos los {count} resultados"
+  },
+  "theme.SearchPage.documentsFound.plurals": {
+    "message": "Un documento encontrado|{count} documentos encontrados",
+    "description": "Pluralized label for \"{count} documents found\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.SearchPage.existingResultsTitle": {
+    "message": "Resultados de búsqueda para \"{query}\"",
+    "description": "The search page title for non-empty query"
+  },
+  "theme.SearchPage.emptyResultsTitle": {
+    "message": "Búsqueda en la documentación",
+    "description": "The search page title for empty query"
+  },
+  "theme.SearchPage.inputPlaceholder": {
+    "message": "Escribe tu búsqueda aquí",
+    "description": "The placeholder for search page input"
+  },
+  "theme.SearchPage.inputLabel": {
+    "message": "Buscar",
+    "description": "The ARIA label for search page input"
+  },
+  "theme.SearchPage.algoliaLabel": {
+    "message": "Con tecnología de Algolia",
+    "description": "The description label for Algolia mention"
+  },
+  "theme.SearchPage.noResultsText": {
+    "message": "No se encontraron resultados",
+    "description": "The paragraph for empty search result"
+  },
+  "theme.SearchPage.fetchingNewResults": {
+    "message": "Obteniendo nuevos resultados...",
+    "description": "The paragraph for fetching new search results"
+  },
+  "theme.SearchBar.label": {
+    "message": "Buscar",
+    "description": "The ARIA label and placeholder for search button"
+  },
+  "theme.SearchModal.searchBox.resetButtonTitle": {
+    "message": "Limpiar la búsqueda",
+    "description": "The label and ARIA label for search box reset button"
+  },
+  "theme.SearchModal.searchBox.cancelButtonText": {
+    "message": "Cancelar",
+    "description": "The label and ARIA label for search box cancel button"
+  },
+  "theme.SearchModal.searchBox.placeholderText": {
+    "message": "Buscar documentos",
+    "description": "The placeholder text for the main search input field"
+  },
+  "theme.SearchModal.searchBox.placeholderTextAskAi": {
+    "message": "Hacer otra pregunta...",
+    "description": "The placeholder text when in AI question mode"
+  },
+  "theme.SearchModal.searchBox.placeholderTextAskAiStreaming": {
+    "message": "Respondiendo...",
+    "description": "The placeholder text for search box when AI is streaming an answer"
+  },
+  "theme.SearchModal.searchBox.enterKeyHint": {
+    "message": "buscar",
+    "description": "The hint for the search box enter key text"
+  },
+  "theme.SearchModal.searchBox.enterKeyHintAskAi": {
+    "message": "enviar",
+    "description": "The hint for the Ask AI search box enter key text"
+  },
+  "theme.SearchModal.searchBox.searchInputLabel": {
+    "message": "Buscar",
+    "description": "The ARIA label for search input"
+  },
+  "theme.SearchModal.searchBox.backToKeywordSearchButtonText": {
+    "message": "Volver a búsqueda por palabras clave",
+    "description": "The text for back to keyword search button"
+  },
+  "theme.SearchModal.searchBox.backToKeywordSearchButtonAriaLabel": {
+    "message": "Volver a búsqueda por palabras clave",
+    "description": "The ARIA label for back to keyword search button"
+  },
+  "theme.SearchModal.startScreen.recentSearchesTitle": {
+    "message": "Reciente",
+    "description": "The title for recent searches"
+  },
+  "theme.SearchModal.startScreen.noRecentSearchesText": {
+    "message": "Sin búsquedas recientes",
+    "description": "The text when there are no recent searches"
+  },
+  "theme.SearchModal.startScreen.saveRecentSearchButtonTitle": {
+    "message": "Guardar esta búsqueda",
+    "description": "The title for save recent search button"
+  },
+  "theme.SearchModal.startScreen.removeRecentSearchButtonTitle": {
+    "message": "Eliminar esta búsqueda del historial",
+    "description": "The title for remove recent search button"
+  },
+  "theme.SearchModal.startScreen.favoriteSearchesTitle": {
+    "message": "Favorito",
+    "description": "The title for favorite searches"
+  },
+  "theme.SearchModal.startScreen.removeFavoriteSearchButtonTitle": {
+    "message": "Eliminar esta búsqueda de favoritos",
+    "description": "The title for remove favorite search button"
+  },
+  "theme.SearchModal.startScreen.recentConversationsTitle": {
+    "message": "Conversaciones recientes",
+    "description": "The title for recent conversations"
+  },
+  "theme.SearchModal.startScreen.removeRecentConversationButtonTitle": {
+    "message": "Eliminar esta conversación del historial",
+    "description": "The title for remove recent conversation button"
+  },
+  "theme.SearchModal.errorScreen.titleText": {
+    "message": "No se pueden obtener resultados",
+    "description": "The title for error screen"
+  },
+  "theme.SearchModal.errorScreen.helpText": {
+    "message": "Quizás quieras comprobar tu conexión de red.",
+    "description": "The help text for error screen"
+  },
+  "theme.SearchModal.resultsScreen.askAiPlaceholder": {
+    "message": "Preguntar a la IA: ",
+    "description": "The placeholder text for Ask AI input"
+  },
+  "theme.SearchModal.askAiScreen.disclaimerText": {
+    "message": "Las respuestas son generadas por IA y pueden contener errores. Verifique las respuestas.",
+    "description": "The disclaimer text for AI answers"
+  },
+  "theme.SearchModal.askAiScreen.relatedSourcesText": {
+    "message": "Fuentes relacionadas",
+    "description": "The text for related sources"
+  },
+  "theme.SearchModal.askAiScreen.thinkingText": {
+    "message": "Pensando...",
+    "description": "The text when AI is thinking"
+  },
+  "theme.SearchModal.askAiScreen.copyButtonText": {
+    "message": "Copiar",
+    "description": "The text for copy button"
+  },
+  "theme.SearchModal.askAiScreen.copyButtonCopiedText": {
+    "message": "¡Copiado!",
+    "description": "The text for copy button when copied"
+  },
+  "theme.SearchModal.askAiScreen.copyButtonTitle": {
+    "message": "Copiar",
+    "description": "The title for copy button"
+  },
+  "theme.SearchModal.askAiScreen.likeButtonTitle": {
+    "message": "Me gusta",
+    "description": "The title for like button"
+  },
+  "theme.SearchModal.askAiScreen.dislikeButtonTitle": {
+    "message": "No me gusta",
+    "description": "The title for dislike button"
+  },
+  "theme.SearchModal.askAiScreen.thanksForFeedbackText": {
+    "message": "¡Gracias por tu opinión!",
+    "description": "The text for thanks for feedback"
+  },
+  "theme.SearchModal.askAiScreen.preToolCallText": {
+    "message": "Buscando...",
+    "description": "The text before tool call"
+  },
+  "theme.SearchModal.askAiScreen.duringToolCallText": {
+    "message": "Buscando ",
+    "description": "The text during tool call"
+  },
+  "theme.SearchModal.askAiScreen.afterToolCallText": {
+    "message": "Se buscó ",
+    "description": "The text after tool call"
+  },
+  "theme.SearchModal.footer.selectText": {
+    "message": "seleccionar",
+    "description": "The select text for footer"
+  },
+  "theme.SearchModal.footer.submitQuestionText": {
+    "message": "Enviar pregunta",
+    "description": "The submit question text for footer"
+  },
+  "theme.SearchModal.footer.selectKeyAriaLabel": {
+    "message": "tecla Enter",
+    "description": "The ARIA label for select key in footer"
+  },
+  "theme.SearchModal.footer.navigateText": {
+    "message": "navegar",
+    "description": "The navigate text for footer"
+  },
+  "theme.SearchModal.footer.navigateUpKeyAriaLabel": {
+    "message": "Flecha arriba",
+    "description": "The ARIA label for navigate up key in footer"
+  },
+  "theme.SearchModal.footer.navigateDownKeyAriaLabel": {
+    "message": "Flecha abajo",
+    "description": "The ARIA label for navigate down key in footer"
+  },
+  "theme.SearchModal.footer.closeText": {
+    "message": "cerrar",
+    "description": "The close text for footer"
+  },
+  "theme.SearchModal.footer.closeKeyAriaLabel": {
+    "message": "tecla Escape",
+    "description": "The ARIA label for close key in footer"
+  },
+  "theme.SearchModal.footer.searchByText": {
+    "message": "Buscar por",
+    "description": "The 'Powered by' text for footer"
+  },
+  "theme.SearchModal.footer.backToSearchText": {
+    "message": "Volver a la búsqueda",
+    "description": "The back to search text for footer"
+  },
+  "theme.SearchModal.noResultsScreen.noResultsText": {
+    "message": "Sin resultados para",
+    "description": "The text when there are no results"
+  },
+  "theme.SearchModal.noResultsScreen.suggestedQueryText": {
+    "message": "Intenta buscando por",
+    "description": "The text for suggested query"
+  },
+  "theme.SearchModal.noResultsScreen.reportMissingResultsText": {
+    "message": "Crees que esta consulta debería devolver resultados?",
+    "description": "The text for reporting missing results"
+  },
+  "theme.SearchModal.noResultsScreen.reportMissingResultsLinkText": {
+    "message": "Háganos saber.",
+    "description": "The link text for reporting missing results"
+  },
+  "theme.SearchModal.placeholder": {
+    "message": "Buscar documentos",
+    "description": "The placeholder of the input of the DocSearch pop-up modal"
+  },
+  "theme.blog.post.plurals": {
+    "message": "Una publicación|{count} publicaciones",
+    "description": "Pluralized label for \"{count} posts\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.blog.tagTitle": {
+    "message": "{nPosts} etiquetados con \"{tagName}\"",
+    "description": "The title of the page for a blog tag"
+  },
+  "theme.blog.author.pageTitle": {
+    "message": "{authorName} - {nPosts}",
+    "description": "The title of the page for a blog author"
+  },
+  "theme.blog.authorsList.pageTitle": {
+    "message": "Autores",
+    "description": "The title of the authors page"
+  },
+  "theme.blog.authorsList.viewAll": {
+    "message": "Ver todos los autores",
+    "description": "The label of the link targeting the blog authors page"
+  },
+  "theme.blog.author.noPosts": {
+    "message": "Este autor aún no ha escrito ninguna publicación.",
+    "description": "The text for authors with 0 blog post"
+  },
+  "theme.contentVisibility.unlistedBanner.title": {
+    "message": "Página sin clasificar",
+    "description": "The unlisted content banner title"
+  },
+  "theme.contentVisibility.unlistedBanner.message": {
+    "message": "Esta página está sin clasificar. Los motores de búsqueda no la indexaran, y solo los usuarios con el enlace directo podrán acceder a esta.",
+    "description": "The unlisted content banner message"
+  },
+  "theme.contentVisibility.draftBanner.title": {
+    "message": "Página en borrador",
+    "description": "The draft content banner title"
+  },
+  "theme.contentVisibility.draftBanner.message": {
+    "message": "Esta página es un borrador. Solo será visible en desarrollo y será excluida de la compilación de producción.",
+    "description": "The draft content banner message"
+  },
+  "theme.docs.DocCard.categoryDescription.plurals": {
+    "message": "1 artículo|{count} artículos",
+    "description": "The default description for a category card in the generated index about how many items this category includes"
+  },
+  "theme.ErrorPageContent.tryAgain": {
+    "message": "Intente de nuevo",
+    "description": "The label of the button to try again rendering when the React error boundary captures an error"
+  },
+  "theme.common.skipToMainContent": {
+    "message": "Saltar al contenido principal",
+    "description": "The skip to content label used for accessibility, allowing to rapidly navigate to main content with keyboard tab/enter navigation"
+  },
+  "theme.tags.tagsPageTitle": {
+    "message": "Etiquetas",
+    "description": "The title of the tag list page"
+  },
+  "homepage.pyramid.skipLabel": {
+    "message": "Omitir la animación de la pirámide"
+  },
+  "homepage.pyramid.playLabel": {
+    "message": "Reproducir la animación de entrada de la pirámide de cristal"
+  },
+  "homepage.pyramid.skip": {
+    "message": "Omitir animación"
+  },
+  "homepage.pyramid.play": {
+    "message": "Reproducir animación"
+  }
+}

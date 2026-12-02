@@ -36,7 +36,7 @@ INSERT INTO orders (id, customer_id, status, total) VALUES
 
 </details>
 
-## Turn on collection
+## Turn on collection {#turn-on-collection}
 
 Collection is off by default. To turn it on for a node, set it in `config.yml`:
 
@@ -64,7 +64,7 @@ SHOW STATEMENT STATS LIKE '%orders%';
 existing totals are kept. A change to `statement_stats_max_shapes` needs a
 restart.
 
-## How statements are grouped
+## How statements are grouped {#how-statements-are-grouped}
 
 A **shape** is a statement with its literal values and parameters removed.
 For example, `WHERE id = 1` and `WHERE id = @id` have the same shape. An `IN`
@@ -125,7 +125,7 @@ Totals are recorded for queries and DML, including `RETURNING` and
 An execution is recorded when it ends, also if it fails. A cursor that is
 open isn't counted yet.
 
-## Read the result
+## Read the result {#read-the-result}
 
 | Columns | Meaning |
 | --- | --- |
@@ -157,7 +157,7 @@ To start an investigation, look at the following columns:
 For the plan of one execution, use [EXPLAIN](/docs/explain). To see which
 indexes the workload uses, use [index usage](/docs/index-usage).
 
-## Measure a time window
+## Measure a time window {#measure-a-time-window}
 
 The totals grow from the start of collection. To measure a time window, take
 two readings and subtract the columns that add up. For example:
@@ -168,7 +168,7 @@ two readings and subtract the columns that add up. For example:
 The other columns, such as `min_ms` and `cv`, describe the full life of the
 shape. You can't subtract them.
 
-## Capacity
+## Capacity {#capacity}
 
 Existing shapes aren't removed to make room. When the table is full, new shapes
 aren't recorded. To check, read the metrics:
@@ -191,7 +191,7 @@ SHOW ENGINE STATS LIKE 'statement_stats.%';
 counts the shapes that weren't recorded. If `dropped` goes up, the result is
 incomplete. Increase `statement_stats_max_shapes` and restart the node.
 
-## Limits
+## Limits {#limits}
 
 - The totals are kept in memory, and a restart resets them.
 - The totals describe one node. For a cluster, read them on each node.

@@ -1,4 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
+import Link from '@docusaurus/Link';
+import Translate, {translate} from '@docusaurus/Translate';
 import {defaultExamples, HighlightedSql, ResultCard} from '../CamusPlayground';
 import {MAX, MIN, nodeName, recommendation} from './model';
 import useCluster from './useCluster';
@@ -62,15 +64,27 @@ export default function DatacenterPlayground() {
   }));
   const status = !cluster
     ? busy
-      ? 'Starting servers…'
-      : 'Servers offline'
+      ? translate({id: 'playground.datacenter.status.startingServers', message: 'Starting servers…'})
+      : translate({id: 'playground.datacenter.status.serversOffline', message: 'Servers offline'})
     : busy
-      ? 'Server operation in progress'
+      ? translate({id: 'playground.datacenter.status.operationInProgress', message: 'Server operation in progress'})
       : unavailable
-        ? 'Election / placement converging'
+        ? translate({id: 'playground.datacenter.status.converging', message: 'Election / placement converging'})
         : failed.length
-          ? 'Degraded · awaiting recovery'
-          : 'Cluster online';
+          ? translate({id: 'playground.datacenter.status.degraded', message: 'Degraded · awaiting recovery'})
+          : translate({id: 'playground.datacenter.status.online', message: 'Cluster online'});
+  // The role keys stay in English: they are also data-role values for the CSS.
+  const bladeStates = {
+    leader: translate({id: 'playground.datacenter.blade.leader', message: 'leader'}),
+    follower: translate({id: 'playground.datacenter.blade.follower', message: 'follower'}),
+    offline: translate({id: 'playground.datacenter.blade.offline', message: 'offline'}),
+    absent: translate({id: 'playground.datacenter.blade.absent', message: 'not hosted'}),
+  };
+  const startupSteps = [
+    translate({id: 'playground.datacenter.startup.loadEngine', message: 'Load engine'}),
+    translate({id: 'playground.datacenter.startup.startServers', message: 'Start servers'}),
+    translate({id: 'playground.datacenter.startup.loadSampleData', message: 'Load sample data'}),
+  ];
   const canResize = !!cluster && !busy && online === count;
   const resizeBlockedByRecovery = !!cluster && !starting && online < count;
   return (
@@ -80,74 +94,108 @@ export default function DatacenterPlayground() {
           <span className={styles.brand}>
             CAMUSDB <span>/</span> PLAYGROUND
           </span>
-          <h1>A distributed database you can play with</h1>
+          <h1>
+            <Translate id="playground.datacenter.header.title">A distributed database you can play with</Translate>
+          </h1>
         </div>
-        <a href="/docs/browser-playground">Playground guide ↗</a>
+        <Link to="/docs/browser-playground">
+          <Translate id="playground.datacenter.header.guideLink">Playground guide ↗</Translate>
+        </Link>
       </header>
           <div className={styles.caption}>
-            <span className={styles.badge}>REAL CAMUSDB via WASM</span> Live
-            membership, placement, and elections · in-memory servers in this tab{' '}
-            <a href="/docs/browser-playground#data-center">How it works ↗</a>
+            <span className={styles.badge}>
+              <Translate id="playground.datacenter.caption.badge">REAL CAMUSDB via WASM</Translate>
+            </span>{' '}
+            <Translate
+              id="playground.datacenter.caption.text"
+              values={{
+                link: (
+                  <Link to="/docs/browser-playground#data-center">
+                    <Translate id="playground.datacenter.caption.howItWorks">How it works ↗</Translate>
+                  </Link>
+                ),
+              }}
+            >
+              {'Live membership, placement, and elections · in-memory servers in this tab {link}'}
+            </Translate>
           </div>
-          {!noticeDismissed && <section className={`${styles.sessionStatus} ${starting ? styles.sessionStarting : ''}`} aria-label="Cluster session status">
+          {!noticeDismissed && <section className={`${styles.sessionStatus} ${starting ? styles.sessionStarting : ''}`} aria-label={translate({id: 'playground.datacenter.session.ariaLabel', message: 'Cluster session status'})}>
             <div className={styles.sessionHeading} role="status">
               <span className={busy ? styles.spinner : styles.statusMark} aria-hidden="true">{busy ? '' : lab.error ? '!' : '✓'}</span>
               <div>
-                <strong>{starting ? 'Preparing your cluster' : lab.startup === 'error' ? 'Cluster startup failed' : busy ? 'Working…' : lab.error ? 'Operation failed' : 'Cluster ready'}</strong>
-                <p>{starting || busy ? lab.message : lab.error || `${online} servers online · SQL is ready to run`}</p>
+                <strong>{starting
+                  ? translate({id: 'playground.datacenter.session.preparing', message: 'Preparing your cluster'})
+                  : lab.startup === 'error'
+                    ? translate({id: 'playground.datacenter.session.startupFailed', message: 'Cluster startup failed'})
+                    : busy
+                      ? translate({id: 'playground.datacenter.session.working', message: 'Working…'})
+                      : lab.error
+                        ? translate({id: 'playground.datacenter.session.operationFailed', message: 'Operation failed'})
+                        : translate({id: 'playground.datacenter.session.ready', message: 'Cluster ready'})}</strong>
+                <p>{starting || busy ? lab.message : lab.error || translate({id: 'playground.datacenter.session.serversOnline', message: '{count} servers online · SQL is ready to run'}, {count: online})}</p>
               </div>
-              {lab.startup === 'error' ? <button disabled={busy} onClick={lab.start}>Retry startup</button> : <span className={styles.sessionHint}>{starting ? 'You can edit SQL and explore examples while you wait.' : 'Select a server to choose your query coordinator.'}</span>}
+              {lab.startup === 'error'
+                ? <button disabled={busy} onClick={lab.start}><Translate id="playground.datacenter.retryStartup">Retry startup</Translate></button>
+                : <span className={styles.sessionHint}>{starting
+                  ? translate({id: 'playground.datacenter.session.hintStarting', message: 'You can edit SQL and explore examples while you wait.'})
+                  : translate({id: 'playground.datacenter.session.hintReady', message: 'Select a server to choose your query coordinator.'})}</span>}
             </div>
-            {starting && <ol className={styles.startupSteps} aria-label="Startup progress">
+            {starting && <ol className={styles.startupSteps} aria-label={translate({id: 'playground.datacenter.startup.ariaLabel', message: 'Startup progress'})}>
               {['loading', 'starting', 'seeding'].map((step, i) => {
                 const current = ['loading', 'starting', 'seeding'].indexOf(lab.startup);
                 return <li key={step} aria-current={current === i ? 'step' : undefined} data-complete={current > i}>
                   <span>{current > i ? '✓' : i + 1}</span>
-                  {['Load engine', 'Start servers', 'Load sample data'][i]}
-                  {step === 'loading' && current === 0 && lab.download && <small>{lab.download.loaded}/{lab.download.total} files</small>}
+                  {startupSteps[i]}
+                  {step === 'loading' && current === 0 && lab.download && <small>{translate({id: 'playground.datacenter.startup.files', message: '{loaded}/{total} files'}, {loaded: lab.download.loaded, total: lab.download.total})}</small>}
                 </li>;
               })}
             </ol>}
           </section>}
           <div className={styles.workspace}>
-          <section className={styles.console} aria-label="Data center SQL">
+          <section className={styles.console} aria-label={translate({id: 'playground.datacenter.console.ariaLabel', message: 'Data center SQL'})}>
             <div className={styles.panelTitle}>
-              <div><h2>SQL console</h2><span className={styles.note}>playground / {nodeName(inspect)}</span></div>
+              <div><h2><Translate id="playground.datacenter.console.title">SQL console</Translate></h2><span className={styles.note}>playground / {nodeName(inspect)}</span></div>
               <button
                 className={styles.primaryAction}
                 disabled={busy || lab.startup !== 'ready' || !node?.running || !lab.sql.trim()}
                 aria-describedby={selectedDown ? 'console-server-notice' : undefined}
                 onClick={() => lab.query(inspect)}
               >
-                {starting ? 'Starting cluster…' : selectedRestarting ? 'Restarting…' : selectedDown ? 'Server down' : 'Run query'}
+                {starting
+                  ? translate({id: 'playground.datacenter.run.startingCluster', message: 'Starting cluster…'})
+                  : selectedRestarting
+                    ? translate({id: 'playground.datacenter.run.restarting', message: 'Restarting…'})
+                    : selectedDown
+                      ? translate({id: 'playground.datacenter.run.serverDown', message: 'Server down'})
+                      : translate({id: 'playground.datacenter.run.runQuery', message: 'Run query'})}
               </button>
             </div>
             {selectedDown && <div id="console-server-notice" className={styles.serverNotice} role="status">
               {selectedRestarting
-                ? <p><strong>{nodeName(inspect)} is restarting.</strong> You can run queries on it after it rejoins the cluster.</p>
+                ? <p><strong>{translate({id: 'playground.datacenter.notice.restarting', message: '{node} is restarting.'}, {node: nodeName(inspect)})}</strong>{' '}<Translate id="playground.datacenter.notice.restartingDetail">You can run queries on it after it rejoins the cluster.</Translate></p>
                 : <>
-                  <p><strong>{nodeName(inspect)} is down, so it cannot run queries.</strong> Use a running server, or restart this one.</p>
+                  <p><strong>{translate({id: 'playground.datacenter.notice.down', message: '{node} is down, so it cannot run queries.'}, {node: nodeName(inspect)})}</strong>{' '}<Translate id="playground.datacenter.notice.downDetail">Use a running server, or restart this one.</Translate></p>
                   <div>
-                    {alternative && <button onClick={() => setSelected(alternative.index)}>Use {nodeName(alternative.index)}</button>}
-                    <button disabled={busy} onClick={() => lab.fault(inspect)}>Restart {nodeName(inspect)}</button>
+                    {alternative && <button onClick={() => setSelected(alternative.index)}>{translate({id: 'playground.datacenter.notice.useServer', message: 'Use {node}'}, {node: nodeName(alternative.index)})}</button>}
+                    <button disabled={busy} onClick={() => lab.fault(inspect)}>{translate({id: 'playground.datacenter.notice.restartServer', message: 'Restart {node}'}, {node: nodeName(inspect)})}</button>
                   </div>
                 </>}
             </div>}
             <div className={styles.examples}>
-              <span>SQL examples</span>
+              <span><Translate id="playground.datacenter.examples.label">SQL examples</Translate></span>
               {defaultExamples.map((example) => (
                 <button key={example.label} aria-pressed={lab.sql === example.sql} onClick={() => lab.setSql(example.sql)}>{example.label}</button>
               ))}
-              <button onClick={() => lab.setSql("CREATE TABLE quick_notes (id INT64 PRIMARY KEY, message STRING);\nINSERT INTO quick_notes (id, message) VALUES (1, 'Hello, CamusDB!');\nSELECT * FROM quick_notes;")}>Create a table</button>
-              <button onClick={() => lab.setSql('SELECT * FROM quick_notes;')}>Read rows</button>
+              <button onClick={() => lab.setSql("CREATE TABLE quick_notes (id INT64 PRIMARY KEY, message STRING);\nINSERT INTO quick_notes (id, message) VALUES (1, 'Hello, CamusDB!');\nSELECT * FROM quick_notes;")}><Translate id="playground.datacenter.examples.createTable">Create a table</Translate></button>
+              <button onClick={() => lab.setSql('SELECT * FROM quick_notes;')}><Translate id="playground.datacenter.examples.readRows">Read rows</Translate></button>
             </div>
-            <p className={styles.note}>Sample library: 15 books · 7 authors. Choose an example, then run it.</p>
+            <p className={styles.note}><Translate id="playground.datacenter.examples.sampleLibrary">Sample library: 15 books · 7 authors. Choose an example, then run it.</Translate></p>
             <div className={styles.sqlEditor}>
             <HighlightedSql code={lab.sql} highlightRef={highlightRef} light />
             <textarea
               className={styles.sql}
               ref={editorRef}
-              aria-label="Data center SQL"
+              aria-label={translate({id: 'playground.datacenter.console.ariaLabel', message: 'Data center SQL'})}
               value={lab.sql}
               onChange={(e) => lab.setSql(e.target.value)}
               onKeyDown={(e) => {
@@ -165,15 +213,19 @@ export default function DatacenterPlayground() {
             />
             </div>
             <p className={styles.note}>
-              Cmd/Ctrl + Enter to run · Select a server to route your query.
+              <Translate id="playground.datacenter.console.shortcut">Cmd/Ctrl + Enter to run · Select a server to route your query.</Translate>
             </p>
-            <div className={styles.queryResults} role="region" aria-label="Query results">
-              {!lab.results.length && <div className={styles.empty}><strong>{starting ? 'Getting ready to run your SQL…' : 'Your results appear here'}</strong><p>{starting ? 'Choose an example now. Run query will activate when startup completes.' : 'Run SQL, change the cluster, and see what happens.'}</p></div>}
+            <div className={styles.queryResults} role="region" aria-label={translate({id: 'playground.datacenter.results.ariaLabel', message: 'Query results'})}>
+              {!lab.results.length && <div className={styles.empty}><strong>{starting
+                ? translate({id: 'playground.datacenter.results.gettingReady', message: 'Getting ready to run your SQL…'})
+                : translate({id: 'playground.datacenter.results.emptyTitle', message: 'Your results appear here'})}</strong><p>{starting
+                ? translate({id: 'playground.datacenter.results.emptyStarting', message: 'Choose an example now. Run query will activate when startup completes.'})
+                : translate({id: 'playground.datacenter.results.emptyReady', message: 'Run SQL, change the cluster, and see what happens.'})}</p></div>}
               {lab.results.map((outcome, i) => (
                 <div key={i} className={styles.queryResponse}>
                   <div className={styles.responseSource}>
-                    <strong>Served by {nodeName(outcome.servedBy)}</strong>
-                    <span>Query coordinator</span>
+                    <strong>{translate({id: 'playground.datacenter.results.servedBy', message: 'Served by {node}'}, {node: nodeName(outcome.servedBy)})}</strong>
+                    <span><Translate id="playground.datacenter.results.coordinator">Query coordinator</Translate></span>
                   </div>
                   <ResultCard outcome={outcome} />
                 </div>
@@ -181,46 +233,46 @@ export default function DatacenterPlayground() {
             </div>
           </section>
 
-            <section className={styles.scenePanel} aria-label="Data center">
+            <section className={styles.scenePanel} aria-label={translate({id: 'playground.datacenter.scene.ariaLabel', message: 'Data center'})}>
               <div className={styles.sceneTop}>
                 <span className={unavailable ? styles.danger : styles.healthy}>
                   ● {status}
                 </span>
                 <span>
-                  RF 3 <b> / </b> {partitions.length} DATA PARTITIONS
+                  RF 3 <b> / </b> {translate({id: 'playground.datacenter.scene.dataPartitions', message: '{count} DATA PARTITIONS'}, {count: partitions.length})}
                 </span>
               </div>
               <div className={styles.stats}>
                 <div>
-                  <small>VOTERS</small>
+                  <small><Translate id="playground.datacenter.stats.voters">VOTERS</Translate></small>
                   <strong>
                     {online}
                     <span> / {count}</span>
                   </strong>
                 </div>
                 <div>
-                  <small>ROSTER VERSION</small>
+                  <small><Translate id="playground.datacenter.stats.rosterVersion">ROSTER VERSION</Translate></small>
                   <strong>{cluster?.membershipVersion ?? '—'}</strong>
                 </div>
                 <div>
-                  <small>PARTITIONS WITH A LEADER</small>
+                  <small><Translate id="playground.datacenter.stats.partitionsWithLeader">PARTITIONS WITH A LEADER</Translate></small>
                   <strong>
                     {partitions.length - unavailable}
                     <span> / {partitions.length}</span>
                   </strong>
                 </div>
                 <div>
-                  <small>DESIRED SIZE</small>
+                  <small><Translate id="playground.datacenter.stats.desiredSize">DESIRED SIZE</Translate></small>
                   <strong>
                     {desired}
-                    <span> nodes</span>
+                    <span>{' '}<Translate id="playground.datacenter.stats.nodes">nodes</Translate></span>
                   </strong>
                 </div>
               </div>
               <div
                 className={styles.scene}
                 data-motion-paused={motionPaused}
-                aria-label="Interactive 3D server racks"
+                aria-label={translate({id: 'playground.datacenter.scene.racksAriaLabel', message: 'Interactive 3D server racks'})}
                 onPointerDown={(e) => {
                   if (e.target.closest('button')) return;
                   setDrag({x: e.clientX, rotation});
@@ -257,12 +309,22 @@ export default function DatacenterPlayground() {
                           data-preparing={preparing || undefined}
                           style={{'--reveal-delay': `${p.id * 70}ms`}}
                           data-joining={joining || undefined}
-                          aria-label={joining ? `${nodeName(p.id)} joining cluster` : `Inspect ${nodeName(p.id)}`}
+                          aria-label={joining
+                            ? translate({id: 'playground.datacenter.server.joiningAriaLabel', message: '{node} joining cluster'}, {node: nodeName(p.id)})
+                            : translate({id: 'playground.datacenter.server.inspectAriaLabel', message: 'Inspect {node}'}, {node: nodeName(p.id)})}
                           aria-pressed={inspect === p.id}
                           disabled={!cluster || joining || preparing}
                           onClick={() => setSelected(p.id)}
                         >
-                          <span className={styles.serverTop}><span>{preparing ? 'PREPARING' : down ? 'DOWN' : joining ? 'JOINING' : inspect === p.id ? 'SELECTED' : 'CAMUS'}</span></span>
+                          <span className={styles.serverTop}><span>{preparing
+                            ? translate({id: 'playground.datacenter.server.topPreparing', message: 'PREPARING'})
+                            : down
+                              ? translate({id: 'playground.datacenter.server.topDown', message: 'DOWN'})
+                              : joining
+                                ? translate({id: 'playground.datacenter.server.topJoining', message: 'JOINING'})
+                                : inspect === p.id
+                                  ? translate({id: 'playground.datacenter.server.topSelected', message: 'SELECTED'})
+                                  : 'CAMUS'}</span></span>
                           <span className={styles.serverSide} />
                           <span className={styles.serverBack} />
                           <span className={styles.serverLeft} />
@@ -270,12 +332,12 @@ export default function DatacenterPlayground() {
                             <span className={styles.serverName}>{nodeName(p.id)}</span>
                             {(partitions.length ? partitions : Array.from({length: 8}, (_, id) => ({id, replicas: [], leader: null}))).map((part) => {
                               const role = preparing ? 'absent' : down ? 'offline' : part.leader === p.id ? 'leader' : part.replicas.includes(p.id) ? 'follower' : 'absent';
-                              const label = `P${part.id}: ${role === 'absent' ? 'not hosted' : role}`;
+                              const label = translate({id: 'playground.datacenter.blade.label', message: 'P{partition}: {state}'}, {partition: part.id, state: bladeStates[role]});
                               return <span className={styles.drive} data-role={role} key={part.id} title={label} aria-label={label}><i /><span>P{part.id}</span><b>{role === 'leader' ? 'L' : role === 'follower' ? 'F' : '–'}</b></span>;
                             })}
                           </span>
                         </button>
-                        {down && <div className={styles.fire} role="img" aria-label={`${nodeName(p.id)} is down`}>
+                        {down && <div className={styles.fire} role="img" aria-label={translate({id: 'playground.datacenter.server.downAriaLabel', message: '{node} is down'}, {node: nodeName(p.id)})}>
                           <span className={styles.firePlume} aria-hidden="true">
                             {Array.from({length: 5}, (_, flame) => <i className={styles.flame} key={`flame-${flame}`} style={{'--offset': `${(flame - 2) * 7}px`, '--height': `${[24, 37, 46, 31, 22][flame]}px`, '--delay': `${-flame * .17}s`, '--duration': `${.32 + (flame % 3) * .13}s`}} />)}
                             {Array.from({length: 9}, (_, spark) => <i className={styles.ember} key={`ember-${spark}`} style={{'--offset': `${(spark * 7) % 30 - 15}px`, '--drift': `${(spark % 3 - 1) * 12}px`, '--delay': `${-spark * .23}s`, '--duration': `${1 + (spark % 4) * .23}s`}} />)}
@@ -286,17 +348,23 @@ export default function DatacenterPlayground() {
                   })}
                 </div>
               </div>
-              <div className={styles.bladeLegend} aria-label="Partition blade colors">
-                <span><i data-role="leader" /> Leader · L</span>
-                <span><i data-role="follower" /> Follower · F</span>
-                <span><i data-role="absent" /> Not hosted · –</span>
-                <span><i data-role="offline" /> Down</span>
+              <div className={styles.bladeLegend} aria-label={translate({id: 'playground.datacenter.legend.ariaLabel', message: 'Partition blade colors'})}>
+                <span><i data-role="leader" /> <Translate id="playground.datacenter.legend.leader">Leader · L</Translate></span>
+                <span><i data-role="follower" /> <Translate id="playground.datacenter.legend.follower">Follower · F</Translate></span>
+                <span><i data-role="absent" /> <Translate id="playground.datacenter.legend.absent">Not hosted · –</Translate></span>
+                <span><i data-role="offline" /> <Translate id="playground.datacenter.legend.offline">Down</Translate></span>
               </div>
-              {lab.joiningNode !== null && <p className={styles.joiningNotice} role="status"><span className={styles.spinner} aria-hidden="true" />{nodeName(lab.joiningNode)} is joining · catching up before becoming available</p>}
+              {lab.joiningNode !== null && <p className={styles.joiningNotice} role="status"><span className={styles.spinner} aria-hidden="true" />{translate({id: 'playground.datacenter.scene.joiningNotice', message: '{node} is joining · catching up before becoming available'}, {node: nodeName(lab.joiningNode)})}</p>}
               <div className={styles.selectedNode} aria-live="polite">
                 <strong>{nodeName(inspect)}</strong>
-                <span>{!cluster ? 'Starting…' : failed.includes(inspect) ? 'Unreachable' : node?.role !== 'Voter' ? 'Joining…' : `${partitions.filter((part) => part.leader === inspect).length} leaders · ${node?.hosts.length ?? 0} partitions`}</span>
-                <span>Selected server</span>
+                <span>{!cluster
+                  ? translate({id: 'playground.datacenter.selected.starting', message: 'Starting…'})
+                  : failed.includes(inspect)
+                    ? translate({id: 'playground.datacenter.selected.unreachable', message: 'Unreachable'})
+                    : node?.role !== 'Voter'
+                      ? translate({id: 'playground.datacenter.selected.joining', message: 'Joining…'})
+                      : translate({id: 'playground.datacenter.selected.summary', message: '{leaders} leaders · {partitions} partitions'}, {leaders: partitions.filter((part) => part.leader === inspect).length, partitions: node?.hosts.length ?? 0})}</span>
+                <span><Translate id="playground.datacenter.selectedServer">Selected server</Translate></span>
               </div>
               <div className={styles.sceneBottom}>
                 <div className={styles.modes}>
@@ -304,51 +372,53 @@ export default function DatacenterPlayground() {
                     aria-pressed={layer === 'traffic'}
                     onClick={() => setLayer('traffic')}
                   >
-                    Traffic
+                    <Translate id="playground.datacenter.layer.traffic">Traffic</Translate>
                   </button>
                   <button
                     aria-pressed={layer === 'replication'}
                     onClick={() => setLayer('replication')}
                   >
-                    Replication
+                    <Translate id="playground.datacenter.layer.replication">Replication</Translate>
                   </button>
                 </div>
                 <div>
-                  <button aria-label="Rotate scene left" onClick={() => setRotation((r) => Math.max(-75, r - 15))}>↶</button>
-                  <button aria-label="Rotate scene right" onClick={() => setRotation((r) => Math.min(30, r + 15))}>↷</button>
+                  <button aria-label={translate({id: 'playground.datacenter.camera.rotateLeft', message: 'Rotate scene left'})} onClick={() => setRotation((r) => Math.max(-75, r - 15))}>↶</button>
+                  <button aria-label={translate({id: 'playground.datacenter.camera.rotateRight', message: 'Rotate scene right'})} onClick={() => setRotation((r) => Math.min(30, r + 15))}>↷</button>
                   <button
-                    aria-label="Zoom out"
+                    aria-label={translate({id: 'playground.datacenter.camera.zoomOut', message: 'Zoom out'})}
                     onClick={() => setZoom((z) => Math.max(.8, z - .1))}
                   >
                     −
                   </button>
                   <button
-                    aria-label="Reset camera"
+                    aria-label={translate({id: 'playground.datacenter.camera.reset', message: 'Reset camera'})}
                     onClick={() => { setRotation(-30); setZoom(1); }}
                   >
                     ⌖
                   </button>
                   <button
-                    aria-label="Zoom in"
+                    aria-label={translate({id: 'playground.datacenter.camera.zoomIn', message: 'Zoom in'})}
                     onClick={() => setZoom((z) => Math.min(1.3, z + .1))}
                   >
                     +
                   </button>
                 </div>
-                <button aria-pressed={motionPaused} onClick={() => setMotionPaused((paused) => !paused)}>{motionPaused ? 'Resume animation' : 'Pause animation'}</button>
-                <span>Drag to orbit · Click a server to inspect</span>
+                <button aria-pressed={motionPaused} onClick={() => setMotionPaused((paused) => !paused)}>{motionPaused
+                  ? translate({id: 'playground.datacenter.animation.resume', message: 'Resume animation'})
+                  : translate({id: 'playground.datacenter.animation.pause', message: 'Pause animation'})}</button>
+                <span><Translate id="playground.datacenter.scene.dragHint">Drag to orbit · Click a server to inspect</Translate></span>
               </div>
               <p className={styles.sceneNote}>
                 {layer === 'traffic'
-                  ? 'Paths illustrate client routing, not measured packets. Select a server to see its leaders and hosted partitions.'
-                  : 'Links connect nodes sharing committed replicas. Placement and leadership come from the servers.'}
+                  ? translate({id: 'playground.datacenter.scene.trafficNote', message: 'Paths illustrate client routing, not measured packets. Select a server to see its leaders and hosted partitions.'})
+                  : translate({id: 'playground.datacenter.scene.replicationNote', message: 'Links connect nodes sharing committed replicas. Placement and leadership come from the servers.'})}
               </p>
             </section>
           </div>
             <aside className={styles.sidebar}>
               <section className={styles.panel}>
                 <div className={styles.panelTitle}>
-                  <h2>Cluster controls</h2>
+                  <h2><Translate id="playground.datacenter.controls.title">Cluster controls</Translate></h2>
                   <span className={styles.healthy}>WebAssembly</span>
                 </div>
                 {!cluster ? (
@@ -357,21 +427,23 @@ export default function DatacenterPlayground() {
                     disabled={busy}
                     onClick={lab.start}
                   >
-                    {busy ? 'Starting data center…' : 'Retry startup'}
+                    {busy
+                      ? translate({id: 'playground.datacenter.controls.startingDataCenter', message: 'Starting data center…'})
+                      : translate({id: 'playground.datacenter.retryStartup', message: 'Retry startup'})}
                   </button>
                 ) : (
                   <>
                     <div className={styles.manual}>
                       <button
-                        aria-label="Remove one node"
+                        aria-label={translate({id: 'playground.datacenter.controls.removeNode', message: 'Remove one node'})}
                         disabled={!canResize || count <= MIN}
                         onClick={() => lab.resize(-1)}
                       >
                         −
                       </button>
-                      <span>{count} servers</span>
+                      <span>{translate({id: 'playground.datacenter.controls.serverCount', message: '{count} servers'}, {count})}</span>
                       <button
-                        aria-label="Add one node"
+                        aria-label={translate({id: 'playground.datacenter.controls.addNode', message: 'Add one node'})}
                         aria-describedby={resizeBlockedByRecovery ? 'cluster-resize-notice' : undefined}
                         disabled={!canResize || count >= MAX}
                         onClick={() => lab.resize(1)}
@@ -380,30 +452,31 @@ export default function DatacenterPlayground() {
                       </button>
                     </div>
                     {resizeBlockedByRecovery && <div id="cluster-resize-notice" className={styles.decision} role="status">
-                      <strong>Adding servers is paused for safety.</strong>{' '}
+                      <strong><Translate id="playground.datacenter.controls.resizePaused">Adding servers is paused for safety.</Translate></strong>{' '}
                       {failed.length
-                        ? 'Restart unavailable servers and wait for them to rejoin. This playground requires every server to be healthy before changing cluster size.'
-                        : 'Wait for all servers to finish joining or recovering before changing cluster size.'}
+                        ? translate({id: 'playground.datacenter.controls.resizePausedFailed', message: 'Restart unavailable servers and wait for them to rejoin. This playground requires every server to be healthy before changing cluster size.'})
+                        : translate({id: 'playground.datacenter.controls.resizePausedJoining', message: 'Wait for all servers to finish joining or recovering before changing cluster size.'})}
                     </div>}
                     <p className={styles.note}>
-                      New servers join as learners and catch up. Removal asks
-                      CamusDB to drain the highest ordinal before stopping it.
+                      <Translate id="playground.datacenter.controls.resizeNote">New servers join as learners and catch up. Removal asks CamusDB to drain the highest ordinal before stopping it.</Translate>
                     </p>
                     <div className={styles.toggle}>
-                      <span>Follow simulated demand</span>
+                      <span><Translate id="playground.datacenter.controls.followDemand">Follow simulated demand</Translate></span>
                       <button
                         disabled={busy}
                         aria-pressed={auto}
                         onClick={() => setAuto(!auto)}
                       >
-                        {auto ? 'Enabled' : 'Manual'}
+                        {auto
+                          ? translate({id: 'playground.datacenter.controls.autoEnabled', message: 'Enabled'})
+                          : translate({id: 'playground.datacenter.controls.autoManual', message: 'Manual'})}
                       </button>
                     </div>
                     {auto && (
                       <>
                         <label className={styles.sliderLabel} htmlFor="traffic">
-                          Synthetic demand{' '}
-                          <strong>{traffic.toLocaleString()} units/s</strong>
+                          <Translate id="playground.datacenter.controls.syntheticDemand">Synthetic demand</Translate>{' '}
+                          <strong>{translate({id: 'playground.datacenter.controls.unitsPerSecond', message: '{traffic} units/s'}, {traffic: traffic.toLocaleString()})}</strong>
                         </label>
                         <input
                           id="traffic"
@@ -416,12 +489,12 @@ export default function DatacenterPlayground() {
                         />
                         <div className={styles.presets}>
                           {[
-                            ['Quiet', 6000],
-                            ['Steady', 16000],
-                            ['Traffic spike', 40000],
-                          ].map(([name, value]) => (
+                            ['quiet', translate({id: 'playground.datacenter.controls.presetQuiet', message: 'Quiet'}), 6000],
+                            ['steady', translate({id: 'playground.datacenter.controls.presetSteady', message: 'Steady'}), 16000],
+                            ['spike', translate({id: 'playground.datacenter.controls.presetSpike', message: 'Traffic spike'}), 40000],
+                          ].map(([key, name, value]) => (
                             <button
-                              key={name}
+                              key={key}
                               onClick={() => setTraffic(value)}
                             >
                               {name}
@@ -429,14 +502,10 @@ export default function DatacenterPlayground() {
                           ))}
                         </div>
                         <p className={styles.note}>
-                          Synthetic demand only chooses the requested size (4–9
-                          nodes, target 4,000 units/node). Every join and leave
-                          runs in the real engine. Wait: 4s up / 10s down, then
-                          engine convergence.
+                          <Translate id="playground.datacenter.controls.demandNote">Synthetic demand only chooses the requested size (4–9 nodes, target 4,000 units/node). Every join and leave runs in the real engine. Wait: 4s up / 10s down, then engine convergence.</Translate>
                         </p>
                         <p className={styles.note}>
-                          Recommended: {desired} nodes · stabilization{' '}
-                          {lab.streak}s
+                          {translate({id: 'playground.datacenter.controls.recommended', message: 'Recommended: {count} nodes · stabilization {seconds}s'}, {count: desired, seconds: lab.streak})}
                         </p>
                       </>
                     )}
@@ -451,14 +520,13 @@ export default function DatacenterPlayground() {
                   </p>
                 )}
                 <p className={styles.note}>
-                  Eight placed data partitions · replication factor 3 · metadata
-                  replicated across the committed roster. Data resets on reload.
+                  <Translate id="playground.datacenter.controls.partitionNote">Eight placed data partitions · replication factor 3 · metadata replicated across the committed roster. Data resets on reload.</Translate>
                 </p>
               </section>
-              <section className={`${styles.panel} ${styles.selectedPanel}`} data-down={selectedDown || undefined} aria-label="Node inspector">
+              <section className={`${styles.panel} ${styles.selectedPanel}`} data-down={selectedDown || undefined} aria-label={translate({id: 'playground.datacenter.inspector.ariaLabel', message: 'Node inspector'})}>
                 <div className={styles.panelTitle}>
                   <div>
-                    <span className={styles.selectedBadge}>Selected server</span>
+                    <span className={styles.selectedBadge}><Translate id="playground.datacenter.selectedServer">Selected server</Translate></span>
                     <h2>{nodeName(inspect)}</h2>
                   </div>
                   <span
@@ -466,34 +534,34 @@ export default function DatacenterPlayground() {
                       failed.includes(inspect) ? styles.danger : styles.healthy
                     }
                   >
-                    {node?.role ?? (busy ? 'Starting' : 'Offline')}
+                    {node?.role ?? (busy
+                      ? translate({id: 'playground.datacenter.inspector.starting', message: 'Starting'})
+                      : translate({id: 'playground.datacenter.inspector.offline', message: 'Offline'}))}
                   </span>
                 </div>
-                <span className={styles.note}>Click another server in the scene to inspect it.</span>
-                <span className={styles.note}>SERVER-REPORTED STATE</span>
+                <span className={styles.note}><Translate id="playground.datacenter.inspector.hint">Click another server in the scene to inspect it.</Translate></span>
+                <span className={styles.note}><Translate id="playground.datacenter.inspector.reportedState">SERVER-REPORTED STATE</Translate></span>
                 <dl>
                   <div>
-                    <dt>Node / endpoint</dt>
+                    <dt><Translate id="playground.datacenter.inspector.endpoint">Node / endpoint</Translate></dt>
                     <dd>
                       {inspect} / {node?.endpoint ?? '—'}
                     </dd>
                   </div>
                   <div>
-                    <dt>Local layout</dt>
-                    <dd>In-memory KV + Raft log</dd>
+                    <dt><Translate id="playground.datacenter.inspector.localLayout">Local layout</Translate></dt>
+                    <dd><Translate id="playground.datacenter.inspector.localLayoutValue">In-memory KV + Raft log</Translate></dd>
                   </div>
                   <div>
-                    <dt>Metadata membership</dt>
+                    <dt><Translate id="playground.datacenter.inspector.metadataMembership">Metadata membership</Translate></dt>
                     <dd>
-                      {cluster?.members.filter((m) => m.role === 'Voter')
-                        .length ?? 0}{' '}
-                      voters · v{cluster?.membershipVersion ?? 0}
+                      {translate({id: 'playground.datacenter.inspector.votersVersion', message: '{count} voters · v{version}'}, {count: cluster?.members.filter((m) => m.role === 'Voter').length ?? 0, version: cluster?.membershipVersion ?? 0})}
                     </dd>
                   </div>
                   <div>
-                    <dt>Data replicas hosted</dt>
+                    <dt><Translate id="playground.datacenter.inspector.replicasHosted">Data replicas hosted</Translate></dt>
                     <dd>
-                      {hosted.length} / {partitions.length} partitions
+                      {translate({id: 'playground.datacenter.inspector.hostedPartitions', message: '{hosted} / {total} partitions'}, {hosted: hosted.length, total: partitions.length})}
                     </dd>
                   </div>
                 </dl>
@@ -508,14 +576,14 @@ export default function DatacenterPlayground() {
                             : styles.replica
                           : styles.absent
                       }
-                      title={`P${p.id}: replicas ${p.replicas.join(', ')}; leader ${p.leader ?? 'unavailable'}`}
+                      title={translate({id: 'playground.datacenter.inspector.partitionTitle', message: 'P{partition}: replicas {replicas}; leader {leader}'}, {partition: p.id, replicas: p.replicas.join(', '), leader: p.leader ?? translate({id: 'playground.datacenter.inspector.leaderUnavailable', message: 'unavailable'})})}
                     >
                       P{p.id}
                     </span>
                   ))}
                 </div>
                 <p className={styles.legend}>
-                  <i /> Leader <i /> Follower <i /> Not hosted
+                  <i /> <Translate id="playground.datacenter.inspector.legendLeader">Leader</Translate> <i /> <Translate id="playground.datacenter.inspector.legendFollower">Follower</Translate> <i /> <Translate id="playground.datacenter.inspector.legendAbsent">Not hosted</Translate>
                 </p>
                 <button
                   className={
@@ -525,20 +593,18 @@ export default function DatacenterPlayground() {
                   onClick={() => lab.fault(inspect)}
                 >
                   {failed.includes(inspect)
-                    ? 'Restart node'
-                    : 'Simulate node failure'}
+                    ? translate({id: 'playground.datacenter.inspector.restartNode', message: 'Restart node'})
+                    : translate({id: 'playground.datacenter.inspector.simulateFailure', message: 'Simulate node failure'})}
                 </button>
                 <p className={styles.note}>
-                  Stop a node to exercise real failover. Restart brings back an
-                  empty server to recover from peers. Stopping a majority can
-                  make queries unavailable; restart servers or reset the data center.
+                  <Translate id="playground.datacenter.inspector.faultNote">Stop a node to exercise real failover. Restart brings back an empty server to recover from peers. Stopping a majority can make queries unavailable; restart servers or reset the data center.</Translate>
                 </p>
               </section>
             </aside>
-          <section className={styles.eventPanel} aria-label="Engine events">
+          <section className={styles.eventPanel} aria-label={translate({id: 'playground.datacenter.events.ariaLabel', message: 'Engine events'})}>
             <div className={styles.panelTitle}>
               <h2>
-                Engine journal <span> / LIVE</span>
+                <Translate id="playground.datacenter.events.title">Engine journal</Translate> <span> / <Translate id="playground.datacenter.events.live">LIVE</Translate></span>
               </h2>
               <button
                 disabled={busy}
@@ -547,7 +613,7 @@ export default function DatacenterPlayground() {
                   setSelected(0);
                 }}
               >
-                Reset data center
+                <Translate id="playground.datacenter.events.reset">Reset data center</Translate>
               </button>
             </div>
             <div className={styles.events} role="log" aria-live="polite">
@@ -562,16 +628,15 @@ export default function DatacenterPlayground() {
                 ))
               ) : (
                 <p>
-                  Membership, leadership, and placement changes appear here.
+                  <Translate id="playground.datacenter.events.empty">Membership, leadership, and placement changes appear here.</Translate>
                 </p>
               )}
             </div>
           </section>
           <footer className={styles.footer}>
-            Real CamusDB + Raft · browser WebAssembly · in-memory transport.
-            Animations illustrate topology, not measured packets.{' '}
+            <Translate id="playground.datacenter.footer.text">Real CamusDB + Raft · browser WebAssembly · in-memory transport. Animations illustrate topology, not measured packets.</Translate>{' '}
             <a href="https://github.com/camusdb/camusdb">
-              Explore the engine ↗
+              <Translate id="playground.datacenter.footer.engineLink">Explore the engine ↗</Translate>
             </a>
           </footer>
     </div>

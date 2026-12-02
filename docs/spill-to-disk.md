@@ -15,7 +15,7 @@ buffer passes a row or byte threshold. Then it writes temporary files under
 `data_dir`. Spill is off in the browser playground, because its file system is
 also in memory.
 
-## Keep large queries from using all memory
+## Keep large queries from using all memory {#keep-large-queries-from-using-all-memory}
 
 With spill off, an operator stores all its intermediate rows in memory. A sort,
 a join, or a `GROUP BY` over millions of rows can use a large share of the
@@ -35,7 +35,7 @@ takes longer than the same query in memory. Queries below the thresholds don't
 create spill files and aren't affected. To measure the in-memory path, set
 `spill_enabled: false`.
 
-## What can spill
+## What can spill {#what-can-spill}
 
 Spill applies to operators that must collect rows before they produce output:
 
@@ -80,14 +80,14 @@ Other notes on what spills:
   `top_k` in the [aggregate plan](/docs/explain#top-k-grouped-results). The
   scan of the input isn't skipped.
 
-### Bounded sorts
+### Bounded sorts {#bounded-sorts}
 
 An `ORDER BY` with `LIMIT` collects only `LIMIT + OFFSET` candidates when that
 number is within the spill row threshold. If the collected bytes pass the byte
 threshold, it changes to an external sort. A larger bound uses the regular sort,
 which can spill, from the start.
 
-## DELETE and UPDATE
+## DELETE and UPDATE {#delete-and-update}
 
 `DELETE` and `UPDATE` collect all matching rows before they change any row. A
 change during the scan could change the index under the scan, and the scan
@@ -97,7 +97,7 @@ With spill on, the collected rows can overflow into a temporary file. The
 change phase then reads the rows back from the file and applies the same
 changes as from memory.
 
-## Temporary files
+## Temporary files {#temporary-files}
 
 Spill files are under `data_dir`:
 
@@ -113,7 +113,7 @@ and when it fails. Files can remain if the process is killed during a query.
 At startup, CamusDB removes the spill directories of processes that are no
 longer running.
 
-## Configuration
+## Configuration {#configuration}
 
 Set spill in `config.yml`. All the settings below are `runtime` settings with
 `node` scope. You can also change them with no restart, with
@@ -140,7 +140,7 @@ spill_max_total_bytes: 8589934592
 
 See [Configuration](/docs/configuration) for all startup settings.
 
-### Hash-join limits with spill disabled
+### Hash-join limits with spill disabled {#hash-join-limits-with-spill-disabled}
 
 With `spill_enabled: false`, `hash_join_max_build_rows` (default `1000000`)
 and `hash_join_max_build_bytes` (default `1073741824`, 1 GiB estimated bytes)
@@ -156,7 +156,7 @@ warning, at most once per minute. `EXPLAIN (ANALYZE)` shows
 `ran=nested-loop-fallback`. With spill on, a large build uses a partitioned
 hash join.
 
-## Disk limits
+## Disk limits {#disk-limits}
 
 Spill files share a volume with the storage engine. CamusDB limits spill before
 it can use disk space that regular writes need.
@@ -173,7 +173,7 @@ Each spill write must pass both of these checks:
 In both cases, the statement fails, CamusDB deletes the spill files of that
 operation, and a spilling `DELETE` or `UPDATE` changes no rows.
 
-## Behavior after a failure
+## Behavior after a failure {#behavior-after-a-failure}
 
 If an operator must spill but CamusDB can't create or open a spill file, the
 query returns `CADB0507` (`SpillStorageUnavailable`). CamusDB doesn't change
@@ -202,7 +202,7 @@ Typical causes:
 
 Fix the storage problem, then run the query again.
 
-## Operational notes
+## Operational notes {#operational-notes}
 
 - Spill applies to one operator. It isn't a memory budget for a full query.
 - An operator below both thresholds creates no spill file.

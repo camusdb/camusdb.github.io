@@ -8,7 +8,7 @@ This page describes how CamusDB uses Kahuna and Kommander to execute
 transactional SQL. It explains the implementation behind the guarantees in
 [Transactions and isolation](/docs/serializable-transactions).
 
-## CamusDB, Kahuna, and Kommander layers
+## CamusDB, Kahuna, and Kommander layers {#camusdb-kahuna-and-kommander-layers}
 
 CamusDB builds on two libraries for storage, [MVCC](/docs/concepts#mvcc)
 (multi-version concurrency control, where a write adds a new version of a row),
@@ -27,7 +27,7 @@ and replication. The data path has three layers:
 This means that the isolation of CamusDB depends mostly on how each SQL
 operation maps onto a Kahuna transaction.
 
-## The KV key model
+## The KV key model {#the-kv-key-model}
 
 Each row and index entry has a deterministic key:
 
@@ -52,7 +52,7 @@ that group. Then the rows and the indexes of a table are on the same
 4. The row and index writes that one transaction maintains.
 5. The schema version that the commit validates.
 
-## Coordinator-owned transactions
+## Coordinator-owned transactions {#coordinator-owned-transactions}
 
 Each read-write transaction has a Kahuna transaction handle with two parts:
 
@@ -79,7 +79,7 @@ also the cleanup of an abandoned session. Two concurrent callers see the same
 attempt. A retryable `MustRetry` result doesn't reopen the
 session for new data operations.
 
-## What folds into the working set
+## What folds into the working set {#what-folds-into-the-working-set}
 
 The coordinator folds each successful operation into the working set:
 
@@ -98,7 +98,7 @@ handle, and it undoes the registered state.
 For the steps of a commit, see
 [How a commit works](/docs/distributed-transactions#how-a-commit-works).
 
-## Serializable read-only transactions
+## Serializable read-only transactions {#serializable-read-only-transactions}
 
 A serializable read-only transaction reads at one pinned HLC snapshot timestamp.
 All its statements read the same MVCC view, across partitions. It takes no locks
@@ -110,7 +110,7 @@ id. The server stores the snapshot timestamp, and it finalizes the empty
 transaction at commit or rollback. You should use read-only snapshot
 transactions for reports and other multi-statement reads.
 
-## Read Committed statement snapshots
+## Read Committed statement snapshots {#read-committed-statement-snapshots}
 
 In an explicit pessimistic Read Committed transaction, each `SELECT` opens a
 read view at a timestamp that is fixed when the statement starts. The view is used for all the reads of the statement,
@@ -122,18 +122,18 @@ statement snapshot too. The snapshot ends before the writes. Writes and their ch
 committed values, for example a uniqueness check or a foreign-key check. Optimistic and read-validating
 transactions record read observations, and they don't use statement snapshots.
 
-## The zero-identity fast path
+## The zero-identity fast path {#the-zero-identity-fast-path}
 
 Some reads use a transaction identity of zero. They don't start a Kahuna
 transaction, and they don't register operations. An autocommit `SELECT` uses
 this identity with a pinned read timestamp, at both isolation levels. Internal reads of the latest value can also use it. Commit and
 rollback don't do any work for this identity.
 
-## Locking modes
+## Locking modes {#locking-modes}
 
 Kahuna supports two locking modes. The default is pessimistic locking.
 
-### Pessimistic locking
+### Pessimistic locking {#pessimistic-locking}
 
 A pessimistic transaction takes a lock before conflicting work continues:
 
@@ -148,7 +148,7 @@ To select it explicitly, use `SET TRANSACTION LOCKING PESSIMISTIC`, the
 `locking` field of an HTTP or gRPC request, or
 `default_transaction_locking: pessimistic`.
 
-### Optimistic locking
+### Optimistic locking {#optimistic-locking}
 
 An optimistic transaction doesn't take exclusive write locks while it executes.
 It validates at commit:
@@ -178,7 +178,7 @@ To use optimistic locking, use `SET TRANSACTION LOCKING OPTIMISTIC`, the
 coordinator session opens. In an explicit transaction, `SET TRANSACTION LOCKING`
 must be the first statement, and later it returns `CADB0400`.
 
-## Read tracking and validation
+## Read tracking and validation {#read-tracking-and-validation}
 
 When the coordinator tracks the reads of a transaction, it can check at commit
 that the rows that the transaction read didn't change. Reads are tracked in
@@ -192,7 +192,7 @@ aren't tracked. While tracking is on, all read paths must pass the coordinator
 key, for example point reads and index scans. Otherwise, the coordinator doesn't
 know which committed revisions the transaction depends on.
 
-## Range locks
+## Range locks {#range-locks}
 
 A serializable scan in a read-write transaction takes a range lock to protect
 its predicate. The coordinator owns range locks:
@@ -207,7 +207,7 @@ its predicate. The coordinator owns range locks:
 At startup, a positive value must be at least twice the collection interval of
 Kahuna (default `60000`), and the server doesn't start otherwise.
 
-## Point read locks
+## Point read locks {#point-read-locks}
 
 A serializable read-write transaction can protect point reads, such as a lookup
 by row id or on a unique index:
@@ -217,7 +217,7 @@ by row id or on a unique index:
 - If the transaction later writes the key, the lock can be promoted to the write
   protection that the commit needs.
 
-## Lock escalation
+## Lock escalation {#lock-escalation}
 
 A serializable read-write transaction can replace many point locks in one
 bucket with one shared lock on the bucket. A bucket is the key space of the rows
@@ -281,7 +281,7 @@ become one replicated proposal.
 The decision record protects the transaction after it exists. It doesn't make
 the coordinator session durable from `BEGIN`.
 
-## MVCC and the HLC
+## MVCC and the HLC {#mvcc-and-the-hlc}
 
 Kahuna stores committed versions and write intents in progress. Readers see
 committed versions, and they skip uncommitted data. Writers coordinate through
@@ -310,7 +310,7 @@ CamusDB also rolls back an explicit transaction that is idle for
 [Transaction limits](/docs/transaction-limits#idle-timeout). The session timeout
 of Kahuna is the last cleanup.
 
-## Related settings
+## Related settings {#related-settings}
 
 ```yaml
 default_isolation_level: serializable
@@ -341,7 +341,7 @@ You can change them with
 [`SET CLUSTER SETTING`](/docs/runtime-cluster-settings). A new default applies
 to transactions that begin after the change.
 
-## Behavior in a cluster
+## Behavior in a cluster {#behavior-in-a-cluster}
 
 Cluster mode uses the same SQL transaction model:
 
@@ -356,14 +356,14 @@ Serializable isolation applies in a cluster as on one node. The transaction
 test suite covers the classic anomalies, such as write skew and lost updates,
 on one node and on a cluster.
 
-## Interaction with schema changes
+## Interaction with schema changes {#interaction-with-schema-changes}
 
 A transaction pins the schema version of each table that it uses. If a DDL
 statement changes the table before the transaction ends, the next statement or the commit returns `CADB0502`, and the transaction
 doesn't commit. This means that a DML statement can't commit against a table
 definition that a DDL statement changed.
 
-## Code map
+## Code map {#code-map}
 
 To contribute, start in these areas:
 

@@ -13,7 +13,7 @@ well. For the internal pipeline, see
 [Query planner internals](/docs/query-planner-internals). To see the choice for
 one query, use [EXPLAIN](/docs/explain).
 
-## Start with a small example
+## Start with a small example {#start-with-a-small-example}
 
 Suppose `orders` has a million rows and an index on `customer_id`:
 
@@ -43,7 +43,7 @@ The optimizer compares **estimated work**. A lower cost is a prediction.
 Statistics and data skew can make another plan faster in
 practice.
 
-## What the planner can do
+## What the planner can do {#what-the-planner-can-do}
 
 The planner supports the following access paths:
 
@@ -89,12 +89,12 @@ This means that the plan of a statement can change when the statistics show a
 cheaper plan. If you turn
 off a flag, the planner uses its rule for that choice.
 
-## How CamusDB chooses a scan
+## How CamusDB chooses a scan {#how-camusdb-chooses-a-scan}
 
 If it can, CamusDB turns a condition into an ordered read of the key/value
 storage layer.
 
-### Equality on a unique index
+### Equality on a unique index {#equality-on-a-unique-index}
 
 An equality on a unique index becomes a point lookup:
 
@@ -107,7 +107,7 @@ WHERE id = '507f1f77bcf86cd799439011';
 This is the best lookup. A unique primary key or a `UNIQUE` index lets the
 planner fetch at most one row.
 
-### Equality on a non-unique index
+### Equality on a non-unique index {#equality-on-a-non-unique-index}
 
 An equality on a non-unique index becomes a bounded range scan:
 
@@ -119,7 +119,7 @@ WHERE year = 2024;
 
 If `year` isn't unique, CamusDB scans the range of the entries for `2024`.
 
-### Range predicates
+### Range predicates {#range-predicates}
 
 A range can also drive an index scan:
 
@@ -133,7 +133,7 @@ FROM robots
 WHERE year BETWEEN 2020 AND 2024;
 ```
 
-### IN lists
+### IN lists {#in-lists}
 
 An indexed `IN (...)` condition can be planned as repeated index probes:
 
@@ -147,7 +147,7 @@ This plan helps most when an index covers the column and the list is small or
 moderate. A `NOT IN (...)` list is a filter, and it doesn't have an index-probe
 plan.
 
-### Type matching for index predicates
+### Type matching for index predicates {#type-matching-for-index-predicates}
 
 The planner compares an index condition with the type of the column. A numeric
 literal is converted to the column type before the planner decides whether an
@@ -158,7 +158,7 @@ use the index when the literal has a different form from the stored type.
 A range whose bound is `NULL` can't drive an ordered seek. The condition
 is applied as a filter, as SQL semantics require.
 
-### Residual filters
+### Residual filters {#residual-filters}
 
 When an index covers part of a condition, CamusDB scans with the index, and it
 applies the rest as a filter:
@@ -186,7 +186,7 @@ estimated from the column histogram. A fixed prefix, such as
 column is estimated as one condition. Regular-expression conditions use a fixed
 fallback selectivity.
 
-### Covering indexes
+### Covering indexes {#covering-indexes}
 
 An index with `INCLUDE (...)` can answer a query, and the row isn't fetched, if
 each needed column is a key column or an included column:
@@ -205,7 +205,7 @@ If a query uses a column that isn't in the index, CamusDB can use the
 index, but it must fetch each row. See
 [Indexes](/docs/sql-indexes#covering-indexes).
 
-## Composite indexes
+## Composite indexes {#composite-indexes}
 
 A composite index helps most when the conditions of the query follow the index
 columns from left to right. Given an index on `(kind, year)`:
@@ -269,7 +269,7 @@ algorithm to use. They also feed the two cost-based searches.
 Missing or stale statistics don't make a query incorrect. The planner uses a
 default estimate. If it can't cost a plan reliably, it uses its rules.
 
-### Access path by cost
+### Access path by cost {#access-path-by-cost}
 
 With `cost_based_access_path_enabled: true`, the planner compares the index
 candidates of a table with a full scan, if the table has a positive row count
@@ -341,7 +341,7 @@ For the details, see the planner internals:
 - [Skewed join keys](/docs/query-planner-internals#skewed-join-keys)
 - [Plan-time lookups](/docs/query-planner-internals#plan-time-lookup)
 
-## Row order and skipping the sort
+## Row order and skipping the sort {#row-order-and-skipping-the-sort}
 
 When an index gives rows in the order that an `ORDER BY` needs, CamusDB doesn't
 need a separate sort:
@@ -364,7 +364,7 @@ serves `ORDER BY kind ASC, year DESC`.
 The query needs a sort when no index has the order, when the order doesn't match
 an index prefix, or when the direction is different.
 
-### A bounded sort with LIMIT
+### A bounded sort with LIMIT {#a-bounded-sort-with-limit}
 
 When a sort feeds a `LIMIT`, CamusDB can keep only the best `OFFSET + LIMIT`
 rows. `EXPLAIN` calls this operator `topk`. It uses less memory than a full
@@ -375,7 +375,7 @@ The bound must fit the limits of the operator. With spill on, a bound above the
 spill threshold uses the ordinary sort, which can spill. A large offset
 increases the number of kept rows, also when the page is small.
 
-## LIMIT pushdown
+## LIMIT pushdown {#limit-pushdown}
 
 When a query is simple, CamusDB can stop the scan early:
 
@@ -389,7 +389,7 @@ LIMIT 10;
 This works best when the scan already gives the requested order, and no filter
 executes after the scan. Grouping and `DISTINCT` also prevent an early stop.
 
-## Parallel and distributed scans
+## Parallel and distributed scans {#parallel-and-distributed-scans}
 
 A full table scan can use more than one thread on a node, when you set
 `max_query_parallelism` above `1`. The scan reads the storage once, and the rows
@@ -410,7 +410,7 @@ In a cluster, an eligible full scan can execute one fragment for each
 and aggregates are applied before rows cross the network. This is off by
 default. See [Distributed queries](/docs/distributed-queries).
 
-## Joins
+## Joins {#joins}
 
 The planner normalizes the join syntax:
 
@@ -475,7 +475,7 @@ Outer joins also affect where filters go. A filter on the preserved side can
 move down to that input. A filter on the padded side remains above the join.
 Below the join, it would filter before the padding and change the result.
 
-## IN and NOT IN subquery rewrites
+## IN and NOT IN subquery rewrites {#in-and-not-in-subquery-rewrites}
 
 For an eligible uncorrelated subquery, CamusDB can rewrite
 `x IN (SELECT key FROM t)` as a semi-join, and `x NOT IN (SELECT key FROM t)` as
@@ -486,7 +486,7 @@ If the inner side doesn't suit a rewrite, CamusDB materializes the subquery
 result, and it applies the outer condition normally. `NOT IN` follows the SQL rules for `NULL`. A nullable inner value can need a more conservative plan, such
 as a null-aware anti-join.
 
-## DISTINCT plans
+## DISTINCT plans {#distinct-plans}
 
 `SELECT DISTINCT` executes in one of two ways:
 
@@ -499,7 +499,7 @@ Streaming distinct uses constant memory. It can also avoid a separate sort when
 the `ORDER BY` matches the index order. `SELECT DISTINCT *` uses hash distinct,
 and so does `SELECT DISTINCT` on a column that isn't indexed or can be `NULL`.
 
-## Correlated subqueries
+## Correlated subqueries {#correlated-subqueries}
 
 A correlated subquery is prepared once for the outer query, and evaluated with
 the values of each outer row. A simple indexed `EXISTS` can use a seek. More
@@ -511,7 +511,7 @@ references through enclosing query levels, and the indexed `EXISTS` seek don't
 use this cache. You should index the inner conditions, and check the plan. See
 [supported forms](/docs/joins-and-subqueries#subqueries-in-where).
 
-## Derived tables and subqueries
+## Derived tables and subqueries {#derived-tables-and-subqueries}
 
 CamusDB can plan derived tables in `FROM`, and subqueries of all supported
 kinds:
@@ -555,7 +555,7 @@ If no suitable index exists, the inner table is scanned. In a Serializable
 transaction, CamusDB protects the range of the seek. This means that a
 concurrent insert into that range can't create a phantom that the query misses.
 
-## Force an index
+## Force an index {#force-an-index}
 
 To force an index, add a hint to the table:
 
@@ -573,7 +573,7 @@ Use the hint for debugging and tuning, and check the access path with
 `EXPLAIN`. A hinted statement and an unhinted statement have different
 plan-cache shapes.
 
-## Reusing a plan
+## Reusing a plan {#reusing-a-plan}
 
 The optional plan cache saves optimizer decisions for repeated query shapes. It
 is off by default:
@@ -593,7 +593,7 @@ customer can have ten orders, and another can have a million. One decision can
 be correct for both, but less efficient for one. See
 [plan cache internals](/docs/query-planner-internals#plan-cache).
 
-## Result cache hint
+## Result cache hint {#result-cache-hint}
 
 A repeated single-table `SELECT` can opt into the result cache of the node:
 
@@ -614,7 +614,7 @@ returns the stored rows, and it doesn't read storage.
 
 See [Query result cache](/docs/query-result-cache).
 
-## Help the planner choose well
+## Help the planner choose well {#help-the-planner-choose-well}
 
 - Index the columns of equality and range conditions, and the join keys.
 - In a composite index, put first the column that your queries filter on most
@@ -631,7 +631,7 @@ See [Query result cache](/docs/query-result-cache).
 - Use qualified names in joins. Then the conditions are unambiguous.
 - Use `EXPLAIN` to confirm what CamusDB chose.
 
-## Current limits
+## Current limits {#current-limits}
 
 - Skewed values or missing statistics can lead to a poor choice, also with both
   cost-based searches on.
@@ -651,7 +651,7 @@ See [Query result cache](/docs/query-result-cache).
 Unsupported SQL forms return an error. For supported queries, a fallback changes
 the execution strategy, and it doesn't change the result.
 
-## Investigate a slow plan
+## Investigate a slow plan {#investigate-a-slow-plan}
 
 1. Use `EXPLAIN` to see the scans and the join order. Plans depend on
    statistics and indexes. Treat example plans as illustrations.
@@ -668,7 +668,7 @@ the execution strategy, and it doesn't change the result.
    one optimizer setting at a time, and keep the data and statistics
    comparable.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [EXPLAIN](/docs/explain) for the output format and examples.
 - [Query planner internals](/docs/query-planner-internals) for the pipeline and

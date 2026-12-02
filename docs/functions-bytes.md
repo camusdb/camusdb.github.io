@@ -18,7 +18,7 @@ end. No function returns a partial result.
 A bytes literal is written `X'DEADBEEF'`. For the literal and text forms of `bytes`, see
 [Data types](/docs/data-types).
 
-## Convert between bytes and text
+## Convert between bytes and text {#convert-between-bytes-and-text}
 
 | Function | Result | Notes |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ SELECT hex('abc'), hex(255), hex(-1);        -- 616263, FF, FFFFFFFFFFFFFFFF
 SELECT convert_from(X'C3A9', 'UTF8');        -- é
 ```
 
-### Formats
+### Formats {#formats}
 
 - **`hex`**. `encode` writes lowercase digits, and `decode` reads either case. As in PostgreSQL,
   whitespace between digit pairs is ignored. Whitespace in a pair, or an odd number of digits, is an
@@ -52,7 +52,7 @@ SELECT convert_from(X'C3A9', 'UTF8');        -- é
   ASCII characters. `decode` reads `\\` as one backslash and `\nnn` as one byte. Any other
   backslash is an error. Non-ASCII characters are read as their UTF-8 bytes.
 
-### UTF-8 only
+### UTF-8 only {#utf-8-only}
 
 `convert_to` and `convert_from` take the encoding names `UTF8` and `UTF-8`, in any case. Other
 encodings return an error. CamusDB stores all text as UTF-8.
@@ -60,7 +60,7 @@ encodings return an error. CamusDB stores all text as UTF-8.
 Invalid UTF-8 in `convert_from` returns an error. The function doesn't replace it with the
 replacement character U+FFFD.
 
-### Differences from PostgreSQL and MySQL
+### Differences from PostgreSQL and MySQL {#differences-from-postgresql-and-mysql}
 
 - `encode(x, 'base64')` adds no line breaks. PostgreSQL adds one after each 76 characters.
   `decode` reads both forms.
@@ -68,7 +68,7 @@ replacement character U+FFFD.
 - `unhex` returns an error for an odd number of digits. MySQL adds a leading zero.
 - `to_base64` adds no line breaks. MySQL adds one after each 76 characters.
 
-## Text functions that also take bytes
+## Text functions that also take bytes {#text-functions-that-also-take-bytes}
 
 These functions take `string` or `bytes`, and count bytes for `bytes`. When a function takes two
 values, both must have the same type. For example, `contains(bytes, string)` is an error. Use
@@ -97,7 +97,7 @@ The trim functions also take a set for a `string`, as PostgreSQL `btrim(text, te
 empty set doesn't remove characters. If you omit the set, a `string` loses the whitespace at its
 ends.
 
-### Limits of `position(part IN x)`
+### Limits of `position(part IN x)` {#limits-of-positionpart-in-x}
 
 `IN` binds more tightly than the arithmetic operators. Put parentheses around a `part` that uses
 an operator: `position((a + b) IN x)`.
@@ -110,7 +110,7 @@ The value `x` must be one of the following:
 `x` can't start with a parenthesis. In that position, `IN (` starts an `IN` list. Such a call
 returns `CADB0407`. For another expression, use `strpos(x, part)`.
 
-## Read and change bytes and bits
+## Read and change bytes and bits {#read-and-change-bytes-and-bits}
 
 | Function | Result | Notes |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ means that any offset is an error.
 `set_byte` and `set_bit` do not change their input. To change a stored value, write the result back:
 `UPDATE t SET b = set_byte(b, 0, 1) WHERE id = 1`.
 
-## Random bytes
+## Random bytes {#random-bytes}
 
 `gen_random_bytes(n)` returns `n` bytes from the cryptographic random number generator. `n` can be
 from 1 to 1024, the same limit as PostgreSQL's pgcrypto.
@@ -149,7 +149,7 @@ Each call returns new bytes. A query that uses the function isn't stored in the
 The function can't be a column `DEFAULT`. A volatile default must be a call with no arguments,
 such as `gen_uuid_v7()`. Other defaults return `CADB0400`.
 
-## Sizes and large values
+## Sizes and large values {#sizes-and-large-values}
 
 A result can be as large as its input. When you write a result to a `bytes(N)` column, the length
 limit `N` applies as it does to any other value. A value that is too long returns

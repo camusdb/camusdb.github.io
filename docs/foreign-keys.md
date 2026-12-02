@@ -29,7 +29,7 @@ CamusDB supports these forms:
 - `ON DELETE RESTRICT` and `ON UPDATE RESTRICT`
 - the default `NO ACTION` behavior
 
-## Declare a foreign key
+## Declare a foreign key {#declare-a-foreign-key}
 
 Use an inline reference when one column points at the parent:
 
@@ -108,7 +108,7 @@ Query OK, 2 rows affected (00:00:00.0321826)
 The order of rows in one statement doesn't matter. CamusDB checks the
 statement after its last write.
 
-## Add or drop a foreign key
+## Add or drop a foreign key {#add-or-drop-a-foreign-key}
 
 Add a foreign key to an existing table with `ALTER TABLE`:
 
@@ -153,7 +153,7 @@ An unnamed constraint gets a generated name in the PostgreSQL style, such
 as `weather_city_fkey`. In a table, `CHECK`, named `NOT NULL`, and
 `FOREIGN KEY` constraints share one namespace.
 
-## What is enforced
+## What is enforced {#what-is-enforced}
 
 A write to the child table must find the parent key:
 
@@ -202,7 +202,7 @@ statement, and the update succeeds if the key exists again at the end.
 `RESTRICT` rejects the change when the referenced key is removed. For a
 `DELETE`, the two behave the same.
 
-## Supported and unsupported forms
+## Supported and unsupported forms {#supported-and-unsupported-forms}
 
 | Form | Result |
 | --- | --- |
@@ -225,7 +225,7 @@ The referenced columns must be exactly the columns of the parent's primary key
 or of a public unique index, in any order. Paired columns must have the same
 type. `STRING(N)` lengths can differ.
 
-## Indexes on the child table
+## Indexes on the child table {#indexes-on-the-child-table}
 
 A check on the parent side must find child rows quickly, and CamusDB needs an
 index on the referencing columns for this. If a suitable public index exists on
@@ -257,7 +257,7 @@ an error.
 A `DELETE` of a parent row, or an `UPDATE` of a parent key, looks up the removed
 key in this index. CamusDB doesn't scan the child table.
 
-## Introspection
+## Introspection {#introspection}
 
 `SHOW CREATE TABLE` renders public foreign keys as table constraints:
 
@@ -285,7 +285,7 @@ CONSTRAINT `weather_city_fkey` FOREIGN KEY (`city`) REFERENCES `cities` (`name`)
 `SHOW CREATE TABLE ... WITHOUT INDEXES` includes the foreign keys, and you can
 run its output as SQL.
 
-## Transactions and concurrency
+## Transactions and concurrency {#transactions-and-concurrency}
 
 A foreign-key check is part of the transaction of the statement. In an explicit
 transaction, the check sees the earlier writes of that transaction:
@@ -306,7 +306,7 @@ After a foreign-key violation in an explicit transaction, roll back the
 transaction. The server rolls back an explicit transaction when one of its
 statements fails. A failed autocommit statement is also rolled back.
 
-### Adding a constraint while writers are active
+### Adding a constraint while writers are active {#adding-a-constraint-while-writers-are-active}
 
 Don't run `ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY` while long-running
 transactions write to the child table. A transaction can write an orphan row
@@ -327,7 +327,7 @@ WHERE city IS NOT NULL
 0 rows in set (00:00:00.0167777)
 ```
 
-## Branches
+## Branches {#branches}
 
 A database branch inherits the foreign keys of its source. The checks apply in
 the branch only:
@@ -343,7 +343,7 @@ While a foreign key is being added, you can't create a branch. Wait for
 
 See [Database Branching](/docs/database-branching).
 
-## Schema changes blocked by foreign keys
+## Schema changes blocked by foreign keys {#schema-changes-blocked-by-foreign-keys}
 
 A schema change that would remove an object that a constraint uses returns
 `CADB0530` `DependentObjectsExist`.
@@ -361,7 +361,7 @@ A schema change that would remove an object that a constraint uses returns
 | `CREATE TABLE ... AS SELECT` | The new table gets no foreign key constraints. |
 | `CREATE TABLE ... RELINK TO` for a dropped child table | The recovered table doesn't get its foreign keys back. Add them again with `ALTER TABLE ... ADD CONSTRAINT`. |
 
-## Privileges
+## Privileges {#privileges}
 
 To create a foreign key with `CREATE TABLE` or `ALTER TABLE ... ADD CONSTRAINT`,
 you need `SELECT` on the parent table. A self-reference doesn't need an extra
@@ -369,7 +369,7 @@ grant.
 
 There is no separate `REFERENCES` privilege.
 
-## Cost and diagnostics
+## Cost and diagnostics {#cost-and-diagnostics}
 
 Foreign-key checks use point lookups:
 
@@ -385,7 +385,7 @@ With server diagnostics enabled, `SHOW ENGINE STATS` includes
 `camus.foreign_key.operations`, with a tag for each kind of work, such as lock
 acquisition, parent and child lookups, and violations.
 
-## Error codes
+## Error codes {#error-codes}
 
 | Code | Name | When it is generated |
 | --- | --- | --- |

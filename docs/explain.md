@@ -20,7 +20,7 @@ physical  index-range-scan   index=year_idx, from>=2023, to<2024
 The example assumes an index `year_idx` on the `year` column. The plan reads
 that index, and it doesn't scan the full table.
 
-## When to use EXPLAIN
+## When to use EXPLAIN {#when-to-use-explain}
 
 The [query planner](/docs/query-planning) decides how CamusDB executes each
 query. Two queries that look alike can do very different amounts of work.
@@ -42,7 +42,7 @@ are missing or old.
 If you are new to query plans, start with [Query planning](/docs/query-planning).
 Then use this page as the reference for each node and output column.
 
-## Syntax
+## Syntax {#syntax}
 
 ```camussql
 EXPLAIN SELECT ...
@@ -71,7 +71,7 @@ Note the following:
 All the `EXPLAIN` forms use the read view of the query. In a Read Committed
 transaction, the storage reads use one statement timestamp.
 
-## Locking reads
+## Locking reads {#locking-reads}
 
 All the forms accept `SELECT ... FOR UPDATE`, also with `NOWAIT` and
 `SKIP LOCKED`. `EXPLAIN` takes no row locks, and it works in read-only or
@@ -92,7 +92,7 @@ The `actual_rows` of the step is `locked − recheck-dropped`, before a later
 `OFFSET` removes rows. For the rules, see
 [Row-locking SELECT](/docs/sql-queries#for-update).
 
-## Window functions
+## Window functions {#window-functions}
 
 [Window queries](/docs/sql-queries#window-functions) show one `window` node,
 with an entry for each distinct partition and ordering. Functions that read a
@@ -123,9 +123,9 @@ The window step executes on the node that executes the statement. It comes
 after its input query and before the final steps, such as the ordering. Its
 input can use distributed scans and partial aggregates.
 
-## Result columns
+## Result columns {#result-columns}
 
-### EXPLAIN without ANALYZE
+### EXPLAIN without ANALYZE {#explain-without-analyze}
 
 | Column | Type | Description |
 | --- | --- | --- |
@@ -153,7 +153,7 @@ make an estimate very different from the execution.
 label is different. For the cost model, see
 [Query planner internals](/docs/query-planner-internals#statistics-and-cost).
 
-### EXPLAIN (ANALYZE)
+### EXPLAIN (ANALYZE) {#explain-analyze}
 
 The result has all the columns of `EXPLAIN`, and the following columns.
 The `stage` column is `"analyze"` on all rows.
@@ -177,7 +177,7 @@ distinct-value counts. It explains the estimate, and it doesn't measure the
 execution. For repeatable estimate comparisons, see
 [Plan quality testing](/docs/plan-quality-testing).
 
-### Operator times
+### Operator times {#operator-times}
 
 Each operator has a timer under `EXPLAIN (ANALYZE)`. Other queries don't have
 timers.
@@ -195,7 +195,7 @@ The timers cost about 18 ns for each row at each operator. For most queries,
 this is less than 1% of the execution time. A query whose operators do almost
 no work for each row can be about 4% slower under `ANALYZE`.
 
-### Runtime counters for a join
+### Runtime counters for a join {#runtime-counters-for-a-join}
 
 A join plan is shown as a chain. Each join node has one visible input, which is
 its left side. Its detail names the right side. A stored table on the right side
@@ -252,7 +252,7 @@ The `plan-info` row of `EXPLAIN (ANALYZE)` also has planning facts:
 that it shows the order that a new search selects, also when
 `plan_cache_enabled` is on.
 
-## Node names
+## Node names {#node-names}
 
 The result has one row for each physical plan node, in depth-first order, with
 each parent before its children.
@@ -328,7 +328,7 @@ The examples below show the columns that are the stable part of the output,
 such as `node` and `detail`. The `EXPLAIN (ANALYZE)` examples show more columns.
 The examples leave out the `plan-info` row.
 
-## Reading a join plan
+## Reading a join plan {#reading-a-join-plan}
 
 A join plan is a compact view of the execution, and its order can differ from
 the SQL text. Read the scan near the bottom as the first input, and then follow
@@ -360,7 +360,7 @@ The join details describe parts of that work:
 - `right-order=forced-index=...` names the index that orders the right input of
   a merge join. `right-order=sort` means that the right input needs a sort.
 
-### Where join conditions appear in the plan
+### Where join conditions appear in the plan {#where-join-conditions-appear-in-the-plan}
 
 When the planner rebuilds an eligible inner join through its predicate graph,
 each condition that can move is evaluated where its last referenced table
@@ -386,7 +386,7 @@ A `nested-loop-join` with `on=true` is a Cartesian-product step. A query whose
 tables aren't connected needs it. It can also remain when the planner can't
 safely rebuild the query.
 
-## Derived tables and CTEs
+## Derived tables and CTEs {#derived-tables-and-ctes}
 
 `EXPLAIN` shows the inner operators of a derived table below its
 `derived-table-scan` row, also in joins and for inlined CTEs. The inner root is
@@ -400,7 +400,7 @@ CTE that is computed once shows its inner plan under its first reader. Later
 readers show the time of their reads of the kept rows. A `LATERAL` source shows
 its `lateral` marker, and not an inner plan for each left row.
 
-## Informational rows
+## Informational rows {#informational-rows}
 
 `EXPLAIN` can add informational rows after the node rows. They aren't plan
 operators: their `estimated_rows` and `estimated_cost` are `NULL`, and each one
@@ -429,9 +429,9 @@ autocommit mode. An explicit transaction reads live storage. The `cache` row
 appears for a query with a hint only. For more information, see
 [Query result cache](/docs/query-result-cache).
 
-## Worked examples
+## Worked examples {#worked-examples}
 
-### Full table scan
+### Full table scan {#full-table-scan}
 
 ```camussql
 EXPLAIN SELECT * FROM robots;
@@ -444,7 +444,7 @@ physical  table-scan  table=robots
 
 The query doesn't have a `WHERE` clause. This means that no index is useful.
 
-### Equality on a non-unique index
+### Equality on a non-unique index {#equality-on-a-non-unique-index}
 
 ```camussql
 EXPLAIN SELECT * FROM robots WHERE year = 2023;
@@ -465,7 +465,7 @@ ordinal types, the range is half-open: it covers `>= value` and
 The `index-lookup` node appears only for an equality on a unique index, such as
 a primary key, where at most one row can match.
 
-### Equality on a primary key
+### Equality on a primary key {#equality-on-a-primary-key}
 
 ```camussql
 EXPLAIN SELECT * FROM robots WHERE id = '507f1f77bcf86cd799439011';
@@ -479,7 +479,7 @@ physical  index-lookup  index=~pk, key=507f1f77bcf86cd799439011
 `~pk` is unique. This means that the planner reads one key, and it doesn't
 scan a range.
 
-### Range scan with a residual filter
+### Range scan with a residual filter {#range-scan-with-a-residual-filter}
 
 ```camussql
 EXPLAIN SELECT * FROM robots WHERE year >= 2020 AND name = 'Bishop';
@@ -498,7 +498,7 @@ physical  index-range-scan   index=year_idx, from>=2020
 scan. If the range matches most rows, the planner can select a `table-scan`
 with both predicates in the `filter`.
 
-### Aggregate with GROUP BY
+### Aggregate with GROUP BY {#aggregate-with-group-by}
 
 ```camussql
 EXPLAIN SELECT year, COUNT(*) FROM robots GROUP BY year;
@@ -511,7 +511,7 @@ physical  aggregate   group=[year], aggs=[count(*)]
 physical  table-scan  table=robots
 ```
 
-### Top-k grouped results
+### Top-k grouped results {#top-k-grouped-results}
 
 A grouped query ordered by one aggregate alias, with a `LIMIT`, can add
 `top_k` to the aggregate detail. `k` is `OFFSET + LIMIT`:
@@ -532,7 +532,7 @@ including ties. A spilled `COUNT DESC` grouping can skip spill partitions that
 can't beat the current k-th count. These optimizations don't change the result.
 If you need a deterministic order for tied rows, add more `ORDER BY` keys.
 
-### SELECT DISTINCT: streaming and hash
+### SELECT DISTINCT: streaming and hash {#select-distinct-streaming-and-hash}
 
 ```camussql
 EXPLAIN SELECT DISTINCT code FROM teams;   -- code is NOT NULL with an index
@@ -550,7 +550,7 @@ are all `NOT NULL`, the scan returns rows in index order. The `distinct` node
 then removes adjacent duplicates with constant memory. Otherwise, the
 `distinct` row shows `hash`, and CamusDB uses a hash set.
 
-### Hash join for an equi-join with no join-key index
+### Hash join for an equi-join with no join-key index {#hash-join-for-an-equi-join-with-no-join-key-index}
 
 ```camussql
 EXPLAIN SELECT o.name, li.product
@@ -574,7 +574,7 @@ or `hash_join_max_build_bytes`, the join uses
 [spill to disk](/docs/spill-to-disk). With spill to disk off, it executes as a
 nested loop for that query.
 
-### Merge join with join-key indexes on both sides
+### Merge join with join-key indexes on both sides {#merge-join-with-join-key-indexes-on-both-sides}
 
 ```camussql
 EXPLAIN SELECT o.name, li.product
@@ -596,7 +596,7 @@ the join describes the right scan. The rows of both inputs arrive in join-key
 order. This means that the join streams both sides together, and it buffers
 only the current run of equal keys.
 
-### IN subquery rewritten as a semi-join
+### IN subquery rewritten as a semi-join {#in-subquery-rewritten-as-a-semi-join}
 
 ```camussql
 EXPLAIN SELECT * FROM robots WHERE owner_id IN (SELECT id FROM owners);
@@ -611,7 +611,7 @@ physical  table-scan  table=robots
 An index covers the inner column `owners.id`. This means that the `IN` executes
 as a semi-join that probes that index, and the subquery isn't materialized.
 
-### ORDER BY satisfied by an index
+### ORDER BY satisfied by an index {#order-by-satisfied-by-an-index}
 
 ```camussql
 EXPLAIN SELECT * FROM robots ORDER BY year;
@@ -625,7 +625,7 @@ physical  index-range-scan  index=year_idx
 No `sort` node appears. The index scan returns the rows in the requested
 order.
 
-### LIMIT pushdown
+### LIMIT pushdown {#limit-pushdown}
 
 ```camussql
 EXPLAIN SELECT * FROM robots LIMIT 10;
@@ -639,7 +639,7 @@ physical  table-scan  table=robots
 
 The scan stops after the first 10 rows.
 
-### EXPLAIN ANALYZE on a full table scan
+### EXPLAIN ANALYZE on a full table scan {#explain-analyze-on-a-full-table-scan}
 
 ```camussql
 EXPLAIN (ANALYZE) SELECT * FROM robots;
@@ -653,7 +653,7 @@ analyze  table-scan  table=robots  42              42           42         6.1  
 The table has 42 rows, and there is no filter. This means that the row counters
 are all 42.
 
-### EXPLAIN ANALYZE on a non-unique index range scan with LIMIT
+### EXPLAIN ANALYZE on a non-unique index range scan with LIMIT {#explain-analyze-on-a-non-unique-index-range-scan-with-limit}
 
 ```camussql
 EXPLAIN (ANALYZE) SELECT * FROM robots WHERE year = 2022 LIMIT 5;
@@ -671,7 +671,7 @@ analyze  index-range-scan  index=year_idx, from>=2022, to<2023  6               
 - The scan stops after 5 rows, when the `limit` has its rows. It reads 5 index
   entries and 5 rows. Its time is part of the time of the `limit`.
 
-### EXPLAIN ANALYZE on a join
+### EXPLAIN ANALYZE on a join {#explain-analyze-on-a-join}
 
 ```camussql
 EXPLAIN (ANALYZE)
@@ -693,7 +693,7 @@ probes the index on the right side for those customers, and it returns six
 orders. The right input doesn't have a separate row. This means that the join
 row includes those reads.
 
-## Filter rows in EXPLAIN ANALYZE
+## Filter rows in EXPLAIN ANALYZE {#filter-rows-in-explain-analyze}
 
 A `filter` executes in the scan loop, and not as a separate stage. This means:
 

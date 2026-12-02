@@ -12,7 +12,7 @@ With the limit, the statement returns an error.
 Hand-written SQL doesn't usually reach the limit. Generated SQL can reach it, for
 example a filter that an ORM builds from a long list.
 
-## How depth is counted
+## How depth is counted {#how-depth-is-counted}
 
 Depth is the longest path from the root of the statement to a leaf. Each nested expression or
 subquery adds a level. Parentheses alone don't add a level.
@@ -51,7 +51,7 @@ step. A chain of small CTEs reaches the limit after about 13 steps. To fix it,
 shorten the chain, or store an intermediate result in a table. The 1,000-level
 depth limit also applies.
 
-## Error and retry behavior
+## Error and retry behavior {#error-and-retry-behavior}
 
 `CADB0413` is a permanent client error for that statement shape. HTTP returns
 status 400, and gRPC returns `INVALID_ARGUMENT`.
@@ -59,7 +59,7 @@ status 400, and gRPC returns `INVALID_ARGUMENT`.
 A retry of the same statement fails again. Rewrite the statement with less
 nesting, or split it into more than one statement.
 
-## Rewrite guidance
+## Rewrite guidance {#rewrite-guidance}
 
 - Replace a long `col = 1 OR col = 2 OR ...` expression with
   `col IN (1, 2, ...)`.

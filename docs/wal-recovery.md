@@ -21,7 +21,7 @@ The WAL doesn't need configuration. Read this page to understand why a
 committed write survives a crash, to tune log compaction, or to diagnose a slow
 restart.
 
-## The log and the key/value store
+## The log and the key/value store {#the-log-and-the-keyvalue-store}
 
 A node stores its data in two places under `data_dir`. The WAL is the record of
 what committed, and in which order. The key/value store has the current data
@@ -37,7 +37,7 @@ Both stores use RocksDB by default. SQLite and
 settings, and for `wal_sync_writes`, see
 [Storage](/docs/storage#the-rocksdb-backend).
 
-## The write path
+## The write path {#the-write-path}
 
 A write becomes durable in three steps.
 
@@ -67,7 +67,7 @@ sequenceDiagram
 If the node stops between step 2 and step 3, the key/value store doesn't have
 the change yet. The WAL has it, and the restart replays it.
 
-## The recovery path
+## The recovery path {#the-recovery-path}
 
 At startup, each partition restores from its WAL.
 
@@ -93,7 +93,7 @@ store didn't have when the node stopped. The node log has a `KeyValueRestorer`
 line for each partition at startup. Its `replayed` count shows the size of the
 replay.
 
-## Behavior after a failure
+## Behavior after a failure {#behavior-after-a-failure}
 
 | Failure | Result |
 | --- | --- |
@@ -110,7 +110,7 @@ repaired from a peer. A replay doesn't repair damaged RocksDB or Solarium files.
 For the policy and for damaged files, see
 [Storage damage and lost log entries](/docs/configuration#storage-damage-and-lost-log-entries).
 
-## Transactions across partitions
+## Transactions across partitions {#transactions-across-partitions}
 
 A transaction can change keys on several partitions. Its commit decision is
 stored in the log of one of them. When that decision has committed, the
@@ -119,7 +119,7 @@ stops. If a failure happens before the decision commits, the transaction isn't
 committed. For the steps, see
 [Commit decision durability](/docs/transactions-locking-internals#the-durability-of-a-commit-decision).
 
-## Checkpoints and compaction
+## Checkpoints and compaction {#checkpoints-and-compaction}
 
 After the background writer has applied the writes of a partition to the
 key/value store, the leader of the partition writes a checkpoint entry to the
@@ -128,7 +128,7 @@ checkpoint. Log entries older than the last checkpoint can then be compacted.
 This means that old entries are removed from the WAL. For the compaction
 settings, see [Kahuna engine section](/docs/configuration#kahuna-engine-section).
 
-## Related
+## Related {#related}
 
 - [Storage](/docs/storage)
 - [Backup and restore](/docs/backup-and-restore), to rebuild a node from a

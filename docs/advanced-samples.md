@@ -8,7 +8,7 @@ These samples are complete applications that use several CamusDB features
 together. Try them after the [CamusDB tutorial](/docs/intro). Each README has
 the prerequisites and the run commands.
 
-## CamusShop
+## CamusShop {#camusshop}
 
 [CamusShop](https://github.com/camusdb/camusdb-ecommerce) is a robot store
 built with Blazor and the [CamusDB EF Core provider](/docs/ef-core) on .NET 10.
@@ -33,7 +33,7 @@ failures.
 When the API starts, its migrations create the `camusshop` database, and it adds
 demo data.
 
-## CamusBank
+## CamusBank {#camusbank}
 
 [CamusBank](https://github.com/camusdb/camusdb-bank) is a small bank built with
 `CamusDB.Client` and MudBlazor on .NET 10.
@@ -55,7 +55,7 @@ time.
 At the first start, the API creates the `camusbank` database and adds demo
 data.
 
-## CamusBooking
+## CamusBooking {#camusbooking}
 
 [CamusBooking](https://github.com/camusdb/camusdb-booking) is a flight-booking
 app built with Next.js and the

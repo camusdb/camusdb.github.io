@@ -10,7 +10,7 @@ start. Each driver has a retry helper for this. You put the database work in a
 callback, and the helper executes the callback again after a retryable
 conflict. You don't need to write the retry loop or the backoff.
 
-## Use the client libraries
+## Use the client libraries {#use-the-client-libraries}
 
 | Library | API | What it does |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ helpers wait 40 ms before the first retry.
 A statement or a transaction that you manage directly isn't replayed. Use a
 helper around the full business operation.
 
-### .NET
+### .NET {#net}
 
 With an open `CamusConnection`, begin the transaction in the callback. Then
 each attempt uses a new transaction. If the callback throws, disposal rolls
@@ -54,7 +54,7 @@ await SerializableRetryHelper.ExecuteAutocommitAsync(async ct =>
 
 For one autocommit statement, the callback can execute the command directly.
 
-### TypeScript
+### TypeScript {#typescript}
 
 `transaction()` manages the transaction and the retries. If the callback
 throws, the transaction is rolled back:
@@ -69,7 +69,7 @@ await client.transaction(async (txn) => {
 }, { maxAttempts: 5 });
 ```
 
-### Python
+### Python {#python}
 
 Call the helper when the connection doesn't have an open transaction.
 Otherwise, it raises `ProgrammingError`. The helper begins and commits each
@@ -95,7 +95,7 @@ with camusdb.connect(
 For asyncio, pass an async callback to
 `await camusdb.aio.run_transaction(conn, callback, max_attempts=5)`.
 
-### Write a repeatable callback
+### Write a repeatable callback {#write-a-repeatable-callback}
 
 Put all the reads and writes of the operation in the callback. A conflict
 aborts the transaction. This means that the next attempt must read the data
@@ -107,7 +107,7 @@ aborted transaction.
 The callback can execute more than once. Put external side effects, such as
 emails or payments, after the helper returns.
 
-## What causes a retry
+## What causes a retry {#what-causes-a-retry}
 
 A retryable error means that the transaction didn't commit, and that the same
 work can succeed on a new attempt. Common causes are:
@@ -121,7 +121,7 @@ work can succeed on a new attempt. Common causes are:
 - A serializable read-write transaction that was open longer than its lifetime
   limit.
 
-## Which errors to retry, and how
+## Which errors to retry, and how {#which-errors-to-retry-and-how}
 
 The following table shows the recovery that the drivers use for each code. You
 normally use the helpers, and you don't need to check these codes:
@@ -140,7 +140,7 @@ The helpers also retry a few transient errors that don't have a code of their
 own. Their message contains a marker, such as `MustRetry`. For the full list of
 codes, see [Error codes](/docs/error-codes).
 
-## Replay from BEGIN
+## Replay from BEGIN {#replay-from-begin}
 
 A replay starts a new transaction and repeats all the reads and writes. It
 doesn't retry the failed statement alone. The TypeScript and Python helpers
@@ -161,7 +161,7 @@ flowchart TD
 If your application manages transactions directly, or uses the HTTP or gRPC
 protocol, write a retry loop with the rules in the table above.
 
-## Retry an unresolved finalize
+## Retry an unresolved finalize {#retry-an-unresolved-finalize}
 
 `CADB0509 TransactionFinalizeUnresolved` means that the outcome of a `COMMIT`
 or `ROLLBACK` isn't known yet. The server first retries the finalize for up to
@@ -175,7 +175,7 @@ operation again. Protocol clients must follow the same rule.
 
 After a finalize starts, a new statement on the transaction returns an error.
 
-## Keep transactions short
+## Keep transactions short {#keep-transactions-short}
 
 Short transactions cause fewer conflicts and fewer retries. You should keep
 network calls and long pauses out of a database transaction.
@@ -192,7 +192,7 @@ transaction". See [Transaction limits](/docs/transaction-limits#idle-timeout).
 For reports and other multi-step reads that need a stable view, use a read-only
 snapshot transaction. It doesn't conflict with writers.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Transactions and isolation](/docs/serializable-transactions)
 - [.NET retries](/docs/dotnet-driver#serializable-retries)

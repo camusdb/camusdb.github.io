@@ -17,7 +17,7 @@ first.
 For migrations that need to commit schema and data changes together, see
 [Transactional schema changes](/docs/sql-transactions#transactional-schema-changes).
 
-## Create a table
+## Create a table {#create-a-table}
 
 ```camussql
 CREATE TABLE robots (
@@ -137,12 +137,12 @@ CREATE TABLE robots (
 `KEY ... INCLUDE (...)` creates a covering secondary index. For more
 information, see [Indexes](/docs/sql-indexes#covering-indexes).
 
-## Column types
+## Column types {#column-types}
 
 For the column types and their aliases, such as `INT` for `INT64`, see
 [Data types](/docs/data-types).
 
-## Column defaults
+## Column defaults {#column-defaults}
 
 Use `DEFAULT (...)` to set a default value. An insert uses the default when
 it omits the column or puts `DEFAULT` in its `VALUES` list.
@@ -198,7 +198,7 @@ type. For example, `DEFAULT (gen_id())` on a `UUID` column returns `CADB0400`.
 
 To reset a stored value, see [Defaults in writes](/docs/sql-writes#defaults).
 
-## Identity columns
+## Identity columns {#identity-columns}
 
 Use an identity column when a table needs a readable number for each row.
 
@@ -222,7 +222,7 @@ column.
 
 For more information, see [Sequences](/docs/sequences).
 
-## Alter a table
+## Alter a table {#alter-a-table}
 
 ```camussql
 ALTER TABLE robots ADD COLUMN model STRING NULL;
@@ -242,7 +242,7 @@ ALTER TABLE robots ADD PRIMARY KEY (id);
 
 `ADD PRIMARY KEY` on a table that has a primary key returns `CADB0400`.
 
-## Rename a table
+## Rename a table {#rename-a-table}
 
 ```camussql
 ALTER TABLE robots RENAME TO machines;
@@ -253,7 +253,7 @@ After the rename, the old name is invalid. The rows and indexes don't change.
 A rename to an existing name returns `CADB0013` `TableAlreadyExists`. A rename
 of a table that doesn't exist returns `CADB0011` `TableDoesntExist`.
 
-## Rename a column
+## Rename a column {#rename-a-column}
 
 ```camussql
 ALTER TABLE machines RENAME COLUMN name TO display_name;
@@ -269,7 +269,7 @@ add it again with the new name.
 A rename of a column that doesn't exist returns `CADB0404` `UnknownColumn`. A
 rename to an existing name returns `CADB0403` `DuplicateColumn`.
 
-## Drop a table
+## Drop a table {#drop-a-table}
 
 ```camussql
 DROP TABLE robots;
@@ -298,18 +298,18 @@ information, see [Recover dropped objects](/docs/recover-dropped-objects).
 In an explicit transaction, the drop follows the rules for
 [transactional schema changes](/docs/sql-transactions#transactional-schema-changes).
 
-## Identifier case
+## Identifier case {#identifier-case}
 
 CamusDB stores names in the case that you use, but name lookups ignore case.
 For more information, see [Identifiers and case](/docs/sql#identifiers-and-case).
 
-## Schema comments
+## Schema comments {#schema-comments}
 
 Tables, columns, and inline secondary indexes accept a `COMMENT '<text>'`
 clause. You can also set or remove a comment later with `COMMENT ON`. For more
 information, see [Schema comments](/docs/comment-on).
 
-## Column storage strategies
+## Column storage strategies {#column-storage-strategies}
 
 For `STRING`, `BYTES`, and `ARRAY` columns, `STORAGE` controls whether large
 values can be compressed or stored outside the row.
@@ -342,7 +342,7 @@ ALTER TABLE docs REWRITE STORAGE;
 
 For how to choose a strategy, see [Large values](/docs/storage-layout).
 
-## Table settings
+## Table settings {#table-settings}
 
 Use `ALTER TABLE ... SET (...)` to change a table setting.
 
@@ -374,7 +374,7 @@ For the TTL parameters, see [Row-level TTL](/docs/row-level-ttl).
 Setting names aren't case-sensitive. An unknown setting name returns
 `CADB0400`.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Databases](/docs/databases)
 - [Recover dropped objects](/docs/recover-dropped-objects)

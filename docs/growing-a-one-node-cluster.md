@@ -16,7 +16,7 @@ the other nodes have copied the data. You should grow to three voters. With two
 voters, a majority is two. This means that the failure of one node stops all
 commits.
 
-## Choose the initial layout
+## Choose the initial layout {#choose-the-initial-layout}
 
 Set these keys before you create the cluster:
 
@@ -32,7 +32,7 @@ Each node needs a unique `node_name` and `raft_node_id`, and a separate data
 directory. You should use the same HTTP port on all nodes (see
 [Keep node-to-node HTTP reachable](#keep-node-to-node-http-reachable)).
 
-## Start the first node
+## Start the first node {#start-the-first-node}
 
 ```yaml
 mode: cluster
@@ -47,7 +47,7 @@ peers: []
 
 Don't set `join_existing` on the first node. There is no cluster to join yet.
 
-## Join the second and third nodes
+## Join the second and third nodes {#join-the-second-and-third-nodes}
 
 On the second machine, use a node of the cluster as a seed:
 
@@ -98,7 +98,7 @@ flowchart LR
     D --> E["Three voters<br/>one node can fail"]
 ```
 
-## Keep node-to-node HTTP reachable
+## Keep node-to-node HTTP reachable {#keep-node-to-node-http-reachable}
 
 Nodes use HTTP to forward schema changes and cluster settings, and to run query
 fragments on other nodes. A node finds the HTTP address of a peer in one of two

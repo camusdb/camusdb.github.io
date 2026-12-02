@@ -23,7 +23,7 @@ SELECT sha256(X'616263');               -- ba7816bf8f01cfea414140de5dae2223b0036
 SELECT substring(md5('x'), 1, 12);      -- 9dd4e461268c
 ```
 
-## Binary digests, HMAC, and CRC-32
+## Binary digests, HMAC, and CRC-32 {#binary-digests-hmac-and-crc-32}
 
 | Function | Result | Notes |
 |----------|--------|-------|
@@ -49,7 +49,7 @@ For more information about `bytes` and text, see
 An HMAC with a secret key can authenticate a message. A digest alone can't.
 See [Not for security](#not-for-security).
 
-## Rules
+## Rules {#rules}
 
 - A `string` is hashed as its UTF-8 bytes. This means that text digests match
   PostgreSQL and other tools that use UTF-8.
@@ -61,7 +61,7 @@ See [Not for security](#not-for-security).
   constraints. A column default can use them with constant arguments. The
   [query result cache](/docs/query-result-cache) can store their results.
 
-## Differences from PostgreSQL
+## Differences from PostgreSQL {#differences-from-postgresql}
 
 `md5` returns the same text as in PostgreSQL. In PostgreSQL, `sha1`, `sha256`,
 and `sha512` return `bytea`. In CamusDB, they return hex text, the same as
@@ -72,14 +72,14 @@ A digest is the same in both databases if the input is the same. For example,
 `md5(random()::text)` differs. The values and the text format of `random()`
 differ.
 
-## Browser build
+## Browser build {#browser-build}
 
 .NET on WebAssembly doesn't include MD5. The browser build of the engine, used in the
 [Browser playground](/docs/browser-playground), computes the MD5
 forms of these functions with a separate implementation. The results are the
 same.
 
-## Not for security
+## Not for security {#not-for-security}
 
 MD5 and SHA-1 have known collision attacks. Note that these functions aren't
 password hashes: they use no salt and no work factor. Use them for checksums

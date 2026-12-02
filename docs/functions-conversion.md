@@ -17,7 +17,7 @@ SELECT CAST(year AS STRING) AS year_text FROM robots;
 SELECT year::STRING AS year_text FROM robots;
 ```
 
-## The functions
+## The functions {#the-functions}
 
 A value that already has the result type is returned unchanged. The table
 lists the other input types of each function.
@@ -56,7 +56,7 @@ read other formats, use `to_timestamp(text, pattern)` or
 Bytes text must have an even number of hex digits. Base64 text isn't accepted.
 To write a bytes value in SQL, you can also use a literal such as `X'DEADBEEF'`.
 
-## CAST targets
+## CAST targets {#cast-targets}
 
 `CAST(value AS type)` and `value::type` accept these type names.
 
@@ -88,7 +88,7 @@ names in the table.
 Casts to sized types such as `VARCHAR(10)` or `BYTES(16)` truncate longer
 values. For examples, see [Casting to a length](/docs/data-types#casting-to-a-length).
 
-## Text form of each type
+## Text form of each type {#text-form-of-each-type}
 
 The cast to `STRING` and `concat` use the same text form as `to_string`. Each
 text form converts back to the same value with the matching function or cast.
@@ -107,7 +107,7 @@ text form converts back to the same value with the matching function or cast.
 
 `to_string` of an array returns `CADB0400`.
 
-## Examples
+## Examples {#examples}
 
 ```camussql
 SELECT to_int64('42'), to_float64('42.5'), to_bool('TrUe');
@@ -134,7 +134,7 @@ FROM robots
 WHERE id = str_id('507f1f77bcf86cd799439011');
 ```
 
-## Conversion errors
+## Conversion errors {#conversion-errors}
 
 A conversion that fails makes the statement fail. The message names the value
 and the expected form, such as a 64-bit integer or a valid UUID.
@@ -151,7 +151,7 @@ and the expected form, such as a 64-bit integer or a valid UUID.
 When date text has a character such as an en dash in place of `-`, the message
 names the character and its position.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Data types](/docs/data-types)
 - [String functions](/docs/functions-string)

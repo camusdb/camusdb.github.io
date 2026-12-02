@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import {useEffect, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
+import Translate, {translate} from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import useBaseUrl, {useBaseUrlUtils} from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
@@ -15,37 +16,37 @@ import styles from './index.module.css';
 const heroMessages = [
   {
     id: 'scale',
-    title: 'Scale with your traffic, without giving up transactions',
+    title: translate({id: 'homepage.hero.scale.title', message: 'Scale with your traffic, without giving up transactions'}),
     subtitle:
-      'CamusDB partitions data, replicates every write by consensus, and runs Serializable transactions by default, while your application uses familiar SQL',
+      translate({id: 'homepage.hero.scale.subtitle', message: 'CamusDB partitions data, replicates every write by consensus, and runs Serializable transactions by default, while your application uses familiar SQL'}),
     link: '/docs/why-camusdb',
   },
   {
     id: 'availability',
-    title: 'Keep your database online when a server fails',
+    title: translate({id: 'homepage.hero.availability.title', message: 'Keep your database online when a server fails'}),
     subtitle:
-      'A CamusDB cluster has no primary server to lose: any node serves requests, and when one node fails, the others continue to serve reads and writes',
+      translate({id: 'homepage.hero.availability.subtitle', message: 'A CamusDB cluster has no primary server to lose: any node serves requests, and when one node fails, the others continue to serve reads and writes'}),
     link: '/docs/cluster',
   },
   {
     id: 'branching',
-    title: 'Branch your database to test risky changes',
+    title: translate({id: 'homepage.hero.branching.title', message: 'Branch your database to test risky changes'}),
     subtitle:
-      'One SQL statement creates an isolated branch of a database without copying rows, so you can rehearse a migration on real data while the source stays unchanged',
+      translate({id: 'homepage.hero.branching.subtitle', message: 'One SQL statement creates an isolated branch of a database without copying rows, so you can rehearse a migration on real data while the source stays unchanged'}),
     link: '/docs/database-branching',
   },
   {
     id: 'recovery',
-    title: 'Undo a wrong DROP TABLE without a backup restore',
+    title: translate({id: 'homepage.hero.recovery.title', message: 'Undo a wrong DROP TABLE without a backup restore'}),
     subtitle:
-      'A dropped table or database stays recoverable for a retention window, seven days by default, and time-travel queries show your data as it was minutes ago',
+      translate({id: 'homepage.hero.recovery.subtitle', message: 'A dropped table or database stays recoverable for a retention window, seven days by default, and time-travel queries show your data as it was minutes ago'}),
     link: '/docs/recover-dropped-objects',
   },
   {
     id: 'extensions',
-    title: 'Run your C# business logic inside the database',
+    title: translate({id: 'homepage.hero.extensions.title', message: 'Run your C# business logic inside the database'}),
     subtitle:
-      'Write functions, triggers, and procedures in modern C# and call them from SQL; a trigger runs in the same transaction as the write that fires it, so every writer follows the same rule',
+      translate({id: 'homepage.hero.extensions.subtitle', message: 'Write functions, triggers, and procedures in modern C# and call them from SQL; a trigger runs in the same transaction as the write that fires it, so every writer follows the same rule'}),
     link: '/docs/csharp-extensions',
   },
 ];
@@ -55,69 +56,69 @@ const HERO_ROTATION_MS = 8000;
 
 const heroProofs = [
   {
-    title: 'Multi-active access',
-    detail: 'Every cluster node can expose the database API.',
+    title: translate({id: 'homepage.proof.multiActive.title', message: 'Multi-active access'}),
+    detail: translate({id: 'homepage.proof.multiActive.detail', message: 'Every cluster node can expose the database API.'}),
   },
   {
-    title: 'Serializable by default',
-    detail: 'Transactions coordinate atomic writes across partitions.',
+    title: translate({id: 'homepage.proof.serializable.title', message: 'Serializable by default'}),
+    detail: translate({id: 'homepage.proof.serializable.detail', message: 'Transactions coordinate atomic writes across partitions.'}),
   },
   {
-    title: 'Copy-on-write branches',
-    detail: 'Test changes without writing to the source database.',
+    title: translate({id: 'homepage.proof.branches.title', message: 'Copy-on-write branches'}),
+    detail: translate({id: 'homepage.proof.branches.detail', message: 'Test changes without writing to the source database.'}),
   },
   {
-    title: 'In-process C# extensions',
-    detail: 'Define C# functions and triggers inline, or load reviewed .NET assemblies.',
+    title: translate({id: 'homepage.proof.extensions.title', message: 'In-process C# extensions'}),
+    detail: translate({id: 'homepage.proof.extensions.detail', message: 'Define C# functions and triggers inline, or load reviewed .NET assemblies.'}),
   },
 ];
 
 const outcomes = [
   {
-    label: 'Scale',
-    title: 'Spend less time on sharding logic',
+    label: translate({id: 'homepage.outcome.scale.label', message: 'Scale'}),
+    title: translate({id: 'homepage.outcome.scale.title', message: 'Spend less time on sharding logic'}),
     detail:
-      'CamusDB partitions data and routes each write to the leader of the partition that owns its key range.',
+      translate({id: 'homepage.outcome.scale.detail', message: 'CamusDB partitions data and routes each write to the leader of the partition that owns its key range.'}),
     link: '/docs/cluster',
-    linkLabel: 'Explore cluster mode',
+    linkLabel: translate({id: 'homepage.outcome.scale.linkLabel', message: 'Explore cluster mode'}),
   },
   {
-    label: 'Correctness',
-    title: 'Keep concurrency rules in the database',
+    label: translate({id: 'homepage.outcome.correctness.label', message: 'Correctness'}),
+    title: translate({id: 'homepage.outcome.correctness.title', message: 'Keep concurrency rules in the database'}),
     detail:
-      'Committed reads, conflict detection, and Serializable transactions help protect application invariants.',
+      translate({id: 'homepage.outcome.correctness.detail', message: 'Committed reads, conflict detection, and Serializable transactions help protect application invariants.'}),
     link: '/docs/serializable-transactions',
-    linkLabel: 'Review transaction guarantees',
+    linkLabel: translate({id: 'homepage.outcome.correctness.linkLabel', message: 'Review transaction guarantees'}),
   },
   {
-    label: 'Safety',
-    title: 'Make risky changes easier to reverse',
+    label: translate({id: 'homepage.outcome.safety.label', message: 'Safety'}),
+    title: translate({id: 'homepage.outcome.safety.title', message: 'Make risky changes easier to reverse'}),
     detail:
-      'Branch a database before an experiment, or relink a root database or table while its drop is still retained.',
+      translate({id: 'homepage.outcome.safety.detail', message: 'Branch a database before an experiment, or relink a root database or table while its drop is still retained.'}),
     link: '/docs/database-branching',
-    linkLabel: 'See database branching',
+    linkLabel: translate({id: 'homepage.outcome.safety.linkLabel', message: 'See database branching'}),
     secondaryLink: '/docs/recover-dropped-objects',
-    secondaryLinkLabel: 'See drop recovery',
+    secondaryLinkLabel: translate({id: 'homepage.outcome.safety.secondaryLinkLabel', message: 'See drop recovery'}),
   },
   {
-    label: 'Extensibility',
-    title: 'Run business logic next to the data',
+    label: translate({id: 'homepage.outcome.extensibility.label', message: 'Extensibility'}),
+    title: translate({id: 'homepage.outcome.extensibility.title', message: 'Run business logic next to the data'}),
     detail:
-      'Define C# functions and triggers directly in SQL, or deploy reviewed assemblies for functions, triggers, and procedures. Keep shared business rules close to the data.',
+      translate({id: 'homepage.outcome.extensibility.detail', message: 'Define C# functions and triggers directly in SQL, or deploy reviewed assemblies for functions, triggers, and procedures. Keep shared business rules close to the data.'}),
     link: '/docs/csharp-extensions',
-    linkLabel: 'See C# extensions',
+    linkLabel: translate({id: 'homepage.outcome.extensibility.linkLabel', message: 'See C# extensions'}),
   },
 ];
 
 const sqlExamples = [
   {
     id: 'consistency',
-    label: 'Consistency',
-    title: 'Commit related writes together',
+    label: translate({id: 'homepage.sql.consistency.label', message: 'Consistency'}),
+    title: translate({id: 'homepage.sql.consistency.title', message: 'Commit related writes together'}),
     detail:
-      'Serializable is the default. Make it explicit when two updates must behave as one atomic transaction.',
+      translate({id: 'homepage.sql.consistency.detail', message: 'Serializable is the default. Make it explicit when two updates must behave as one atomic transaction.'}),
     link: '/docs/serializable-transactions',
-    linkLabel: 'Read the consistency guide',
+    linkLabel: translate({id: 'homepage.sql.consistency.linkLabel', message: 'Read the consistency guide'}),
     code: `BEGIN;
 SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 
@@ -128,12 +129,12 @@ COMMIT;`,
   },
   {
     id: 'extensions',
-    label: 'C# assemblies',
-    title: 'Call an external C# assembly from SQL',
+    label: translate({id: 'homepage.sql.extensions.label', message: 'C# assemblies'}),
+    title: translate({id: 'homepage.sql.extensions.title', message: 'Call an external C# assembly from SQL'}),
     detail:
-      'Deploy a reviewed .NET assembly to add SQL functions, row triggers, and transactional procedures. Functions and triggers can also be defined inline in SQL, without deploying a DLL.',
+      translate({id: 'homepage.sql.extensions.detail', message: 'Deploy a reviewed .NET assembly to add SQL functions, row triggers, and transactional procedures. Functions and triggers can also be defined inline in SQL, without deploying a DLL.'}),
     link: '/docs/csharp-extensions',
-    linkLabel: 'Read the extensions guide',
+    linkLabel: translate({id: 'homepage.sql.extensions.linkLabel', message: 'Read the extensions guide'}),
     code: `-- slugify() is a C# method marked [CamusFunction].
 SELECT slugify(title) FROM posts;
 
@@ -148,12 +149,12 @@ CALL transfer('alice', 'bob', 30);`,
   },
   {
     id: 'inline-trigger',
-    label: 'Inline trigger',
-    title: 'Normalize every product write',
+    label: translate({id: 'homepage.sql.inline-trigger.label', message: 'Inline trigger'}),
+    title: translate({id: 'homepage.sql.inline-trigger.title', message: 'Normalize every product write'}),
     detail:
-      'Define a C# trigger body directly in SQL. This BEFORE trigger derives a product slug on every insert or update, so every client gets the same normalization without an extension assembly.',
+      translate({id: 'homepage.sql.inline-trigger.detail', message: 'Define a C# trigger body directly in SQL. This BEFORE trigger derives a product slug on every insert or update, so every client gets the same normalization without an extension assembly.'}),
     link: '/docs/csharp-extensions#inline-triggers',
-    linkLabel: 'Read the inline trigger guide',
+    linkLabel: translate({id: 'homepage.sql.inline-trigger.linkLabel', message: 'Read the inline trigger guide'}),
     code: `-- Set inline_triggers_enabled: true and restart the server.
 CREATE TABLE products (
   sku STRING PRIMARY KEY,
@@ -172,12 +173,12 @@ SELECT sku, slug FROM products; -- book-1, new-book`,
   },
   {
     id: 'optimizer',
-    label: 'Query optimizer',
-    title: 'Let the optimizer plan a complex query',
+    label: translate({id: 'homepage.sql.optimizer.label', message: 'Query optimizer'}),
+    title: translate({id: 'homepage.sql.optimizer.title', message: 'Let the optimizer plan a complex query'}),
     detail:
-      'The cost-based optimizer uses table statistics to pick the join order, the access path for each table, and the join algorithm. Prefix the query with EXPLAIN to see the plan.',
+      translate({id: 'homepage.sql.optimizer.detail', message: 'The cost-based optimizer uses table statistics to pick the join order, the access path for each table, and the join algorithm. Prefix the query with EXPLAIN to see the plan.'}),
     link: '/docs/query-planning',
-    linkLabel: 'Read the query-planning guide',
+    linkLabel: translate({id: 'homepage.sql.optimizer.linkLabel', message: 'Read the query-planning guide'}),
     code: `-- Join order, access paths, and join algorithms
 -- come from statistics, not from the text order.
 SELECT c.region,
@@ -206,12 +207,12 @@ LIMIT 10;`,
   },
   {
     id: 'recovery',
-    label: 'Recover tables',
-    title: 'Relink a retained table',
+    label: translate({id: 'homepage.sql.recovery.label', message: 'Recover tables'}),
+    title: translate({id: 'homepage.sql.recovery.title', message: 'Relink a retained table'}),
     detail:
-      'A normal drop can be reversed during the configured retention window using the orphan id returned by CamusDB.',
+      translate({id: 'homepage.sql.recovery.detail', message: 'A normal drop can be reversed during the configured retention window using the orphan id returned by CamusDB.'}),
     link: '/docs/recover-dropped-objects',
-    linkLabel: 'Read the recovery guide',
+    linkLabel: translate({id: 'homepage.sql.recovery.linkLabel', message: 'Read the recovery guide'}),
     code: `DROP TABLE orders;
 SHOW ORPHAN TABLES;
 
@@ -221,12 +222,12 @@ SELECT * FROM orders_recovered LIMIT 5;`,
   },
   {
     id: 'time-travel',
-    label: 'Time travel',
-    title: 'Read a historical snapshot',
+    label: translate({id: 'homepage.sql.time-travel.label', message: 'Time travel'}),
+    title: translate({id: 'homepage.sql.time-travel.title', message: 'Read a historical snapshot'}),
     detail:
-      'Inspect what a query returned before a change, without restoring a backup or blocking current writers.',
+      translate({id: 'homepage.sql.time-travel.detail', message: 'Inspect what a query returned before a change, without restoring a backup or blocking current writers.'}),
     link: '/docs/time-travel-reads',
-    linkLabel: 'Read the time-travel guide',
+    linkLabel: translate({id: 'homepage.sql.time-travel.linkLabel', message: 'Read the time-travel guide'}),
     code: `SELECT id, status, total
 FROM orders AS OF SYSTEM TIME '-10m'
 WHERE status = "paid"
@@ -242,12 +243,12 @@ LIMIT 10;`,
   },
   {
     id: 'branching',
-    label: 'Branching',
-    title: 'Test without changing the source',
+    label: translate({id: 'homepage.sql.branching.label', message: 'Branching'}),
+    title: translate({id: 'homepage.sql.branching.title', message: 'Test without changing the source'}),
     detail:
-      'Create a point-in-time copy-on-write branch, then keep its schema and data changes isolated from the source.',
+      translate({id: 'homepage.sql.branching.detail', message: 'Create a point-in-time copy-on-write branch, then keep its schema and data changes isolated from the source.'}),
     link: '/docs/database-branching',
-    linkLabel: 'Read the branching guide',
+    linkLabel: translate({id: 'homepage.sql.branching.linkLabel', message: 'Read the branching guide'}),
     code: `CREATE DATABASE checkout_test BRANCH FROM shop;
 USE checkout_test;
 
@@ -258,12 +259,12 @@ UPDATE orders SET audit_note = "migration test";
   },
   {
     id: 'query-cache',
-    label: 'Query cache',
-    title: 'Opt repeated reads into the cache',
+    label: translate({id: 'homepage.sql.query-cache.label', message: 'Query cache'}),
+    title: translate({id: 'homepage.sql.query-cache.title', message: 'Opt repeated reads into the cache'}),
     detail:
-      'Cache an eligible single-table autocommit query in memory on each node, with an explicit family and TTL.',
+      translate({id: 'homepage.sql.query-cache.detail', message: 'Cache an eligible single-table autocommit query in memory on each node, with an explicit family and TTL.'}),
     link: '/docs/query-result-cache',
-    linkLabel: 'Read the query-cache guide',
+    linkLabel: translate({id: 'homepage.sql.query-cache.linkLabel', message: 'Read the query-cache guide'}),
     code: `SELECT id, total
 FROM orders {cache=recent_orders, ttl=30s}
 WHERE status = "paid"
@@ -278,58 +279,58 @@ EVICT CACHE 'recent_orders';`,
 const screenshots = [
   {
     id: 'web-console',
-    label: 'Web Console',
-    title: 'Query from the browser',
+    label: translate({id: 'homepage.shot.web-console.label', message: 'Web Console'}),
+    title: translate({id: 'homepage.shot.web-console.title', message: 'Query from the browser'}),
     detail:
-      'Browse schemas, run SQL, and inspect results in the Web Console, without a SQL client on each machine.',
+      translate({id: 'homepage.shot.web-console.detail', message: 'Browse schemas, run SQL, and inspect results in the Web Console, without a SQL client on each machine.'}),
     light: '/img/screenshots/webconsole-query-light.webp',
     dark: '/img/screenshots/webconsole-query-dark.webp',
     link: '/docs/web-console',
-    linkLabel: 'Read the Web Console guide',
+    linkLabel: translate({id: 'homepage.shot.web-console.linkLabel', message: 'Read the Web Console guide'}),
   },
   {
     id: 'query-plan',
-    label: 'Query plans',
-    title: 'Read a plan as a graph',
+    label: translate({id: 'homepage.shot.query-plan.label', message: 'Query plans'}),
+    title: translate({id: 'homepage.shot.query-plan.title', message: 'Read a plan as a graph'}),
     detail:
-      'Run EXPLAIN in the Web Console to see the rows flow from the tables to the result. Findings point to the costly operators.',
+      translate({id: 'homepage.shot.query-plan.detail', message: 'Run EXPLAIN in the Web Console to see the rows flow from the tables to the result. Findings point to the costly operators.'}),
     light: '/img/screenshots/webconsole-plan-light.webp',
     dark: '/img/screenshots/webconsole-plan-dark.webp',
     link: '/docs/web-console#query-plans',
-    linkLabel: 'Read about query plans',
+    linkLabel: translate({id: 'homepage.shot.query-plan.linkLabel', message: 'Read about query plans'}),
   },
   {
     id: 'dashboard',
-    label: 'Dashboard',
-    title: 'Check a node at a glance',
+    label: translate({id: 'homepage.shot.dashboard.label', message: 'Dashboard'}),
+    title: translate({id: 'homepage.shot.dashboard.title', message: 'Check a node at a glance'}),
     detail:
-      'Open the HTTP port of a node to see its health, load, engine metrics, and slow queries. The dashboard is read-only.',
+      translate({id: 'homepage.shot.dashboard.detail', message: 'Open the HTTP port of a node to see its health, load, engine metrics, and slow queries. The dashboard is read-only.'}),
     light: '/img/screenshots/dashboard-light.webp',
     dark: '/img/screenshots/dashboard-dark.webp',
     link: '/docs/operator-dashboard',
-    linkLabel: 'Read the dashboard guide',
+    linkLabel: translate({id: 'homepage.shot.dashboard.linkLabel', message: 'Read the dashboard guide'}),
   },
   {
     id: 'cli',
     label: 'camus-cli',
-    title: 'Work from the terminal',
+    title: translate({id: 'homepage.shot.cli.title', message: 'Work from the terminal'}),
     detail:
-      'camus-cli runs SQL with syntax highlighting, autocompletion, and multiline statements.',
+      translate({id: 'homepage.shot.cli.detail', message: 'camus-cli runs SQL with syntax highlighting, autocompletion, and multiline statements.'}),
     light: '/img/screenshots/cli.webp',
     dark: '/img/screenshots/cli.webp',
     link: '/docs/camus-cli',
-    linkLabel: 'Read the camus-cli guide',
+    linkLabel: translate({id: 'homepage.shot.cli.linkLabel', message: 'Read the camus-cli guide'}),
   },
   {
     id: 'tui',
-    label: 'Full-screen mode',
-    title: 'Keep the catalog, editor, and results in view',
+    label: translate({id: 'homepage.shot.tui.label', message: 'Full-screen mode'}),
+    title: translate({id: 'homepage.shot.tui.title', message: 'Keep the catalog, editor, and results in view'}),
     detail:
-      'camus-cli --tui shows the catalog, the SQL editor, and the results on one screen.',
+      translate({id: 'homepage.shot.tui.detail', message: 'camus-cli --tui shows the catalog, the SQL editor, and the results on one screen.'}),
     light: '/img/screenshots/tui.webp',
     dark: '/img/screenshots/tui.webp',
     link: '/docs/camus-cli#full-screen-mode',
-    linkLabel: 'Read about full-screen mode',
+    linkLabel: translate({id: 'homepage.shot.tui.linkLabel', message: 'Read about full-screen mode'}),
   },
 ];
 
@@ -362,7 +363,10 @@ function PyramidNetwork({className}) {
       ref={networkRef}
       className={clsx(styles.pyramidNetwork, className, isAssembling && styles.pyramidAssembling)}
       role="group"
-      aria-label="Three database nodes that replicate writes and continue when one node stops">
+      aria-label={translate({
+        id: 'homepage.network.ariaLabel',
+        message: 'Three database nodes that replicate writes and continue when one node stops',
+      })}>
       <DataBeam className={styles.dataBeamLeft} />
       <DataBeam className={styles.dataBeamRight} />
       <DataBeam className={styles.dataBeamBase} />
@@ -438,7 +442,9 @@ function HomepageHeader() {
               }
             }}>
             <div className={styles.eyebrowRow}>
-              <span className={styles.eyebrow}>Open-source distributed SQL</span>
+              <span className={styles.eyebrow}>
+                <Translate id="homepage.hero.eyebrow">Open-source distributed SQL</Translate>
+              </span>
             </div>
             <div className={styles.heroMessages} aria-live={autoRotate ? 'off' : 'polite'}>
               {heroMessages.map((message, index) => {
@@ -459,7 +465,7 @@ function HomepageHeader() {
             <div
               className={styles.heroPager}
               role="group"
-              aria-label="Hero messages"
+              aria-label={translate({id: 'homepage.hero.pager.ariaLabel', message: 'Hero messages'})}
               style={{'--hero-rotation': `${HERO_ROTATION_MS}ms`}}>
               {heroMessages.map((message, index) => {
                 const isActive = index === activeIndex;
@@ -472,7 +478,10 @@ function HomepageHeader() {
                     )}
                     key={message.id}
                     type="button"
-                    aria-label={`Show message ${index + 1} of ${heroMessages.length}: ${message.title}`}
+                    aria-label={translate(
+                      {id: 'homepage.hero.pager.itemAriaLabel', message: 'Show message {index} of {count}: {title}'},
+                      {index: index + 1, count: heroMessages.length, title: message.title},
+                    )}
                     aria-current={isActive ? 'true' : undefined}
                     onClick={() => selectMessage(index)}>
                     <span />
@@ -482,32 +491,52 @@ function HomepageHeader() {
             </div>
             <div className={styles.buttons}>
               <Link className={clsx('button button--lg', styles.playgroundAction)} to="/playground">
-                Try in browser
+                <Translate id="homepage.hero.tryInBrowser">Try in browser</Translate>
               </Link>
               <Link className="button button--primary button--lg" to="/docs/intro">
-                Install locally
+                <Translate id="homepage.hero.installLocally">Install locally</Translate>
               </Link>
               <Link className={styles.secondaryAction} to={activeMessage.link}>
-                See how it works <span aria-hidden="true">→</span>
+                <Translate id="homepage.hero.seeHowItWorks">See how it works</Translate> <span aria-hidden="true">→</span>
               </Link>
             </div>
             <p className={styles.statusNote}>
               <span className={styles.statusDot} aria-hidden="true" />
               <span className={styles.statusText}>
-                <Link className={styles.statusLink} href="https://github.com/camusdb/camusdb-caraxes">Fault-tested with Caraxes</Link>
-                {' '}and the Elle checker from Jepsen
+                <Translate
+                  id="homepage.hero.status.faultTested"
+                  values={{
+                    caraxesLink: (
+                      <Link className={styles.statusLink} href="https://github.com/camusdb/camusdb-caraxes">
+                        <Translate id="homepage.hero.status.faultTested.link">Fault-tested with Caraxes</Translate>
+                      </Link>
+                    ),
+                  }}>
+                  {'{caraxesLink} and the Elle checker from Jepsen'}
+                </Translate>
               </span>
               <span aria-hidden="true">·</span>
               <span className={styles.statusText}>
-                <Link className={styles.statusLink} to="/blog/camusdb-in-production-at-bacon-games">Used in production</Link>
-                , some features are young
+                <Translate
+                  id="homepage.hero.status.production"
+                  values={{
+                    productionLink: (
+                      <Link className={styles.statusLink} to="/blog/camusdb-in-production-at-bacon-games">
+                        <Translate id="homepage.hero.status.production.link">Used in production</Translate>
+                      </Link>
+                    ),
+                  }}>
+                  {'{productionLink}, some features are young'}
+                </Translate>
               </span>
             </p>
           </div>
           <PyramidNetwork className={styles.heroNetwork} />
         </div>
 
-        <div className={styles.proofGrid} aria-label="CamusDB highlights">
+        <div
+          className={styles.proofGrid}
+          aria-label={translate({id: 'homepage.proof.ariaLabel', message: 'CamusDB highlights'})}>
           {heroProofs.map((proof) => (
             <div className={styles.proofItem} key={proof.title}>
               <span className={styles.proofMark} aria-hidden="true">✓</span>
@@ -528,8 +557,12 @@ function OutcomeSection() {
     <section className={styles.outcomes}>
       <div className="container">
         <div className={styles.sectionIntro}>
-          <p className={styles.sectionEyebrow}>Benefits</p>
-          <Heading as="h2">Four practical reasons to explore CamusDB</Heading>
+          <p className={styles.sectionEyebrow}>
+            <Translate id="homepage.outcome.eyebrow">Benefits</Translate>
+          </p>
+          <Heading as="h2">
+            <Translate id="homepage.outcome.heading">Four practical reasons to explore CamusDB</Translate>
+          </Heading>
         </div>
         <div className={styles.outcomeGrid}>
           {outcomes.map((outcome) => (
@@ -563,10 +596,15 @@ function FamiliarSqlSection() {
       <div className="container">
         <div className={styles.sqlGrid}>
           <div className={styles.sqlCopy}>
-            <p className={styles.sectionEyebrow}>See it in SQL</p>
-            <Heading as="h2">Explore real CamusDB workflows</Heading>
+            <p className={styles.sectionEyebrow}>
+              <Translate id="homepage.sql.eyebrow">See it in SQL</Translate>
+            </p>
+            <Heading as="h2">
+              <Translate id="homepage.sql.heading">Explore real CamusDB workflows</Translate>
+            </Heading>
             <p className={styles.exampleSummary}>{activeExample.detail}</p>
-            <div className={styles.exampleTabs} role="tablist" aria-label="SQL examples">
+            <div className={styles.exampleTabs} role="tablist"
+              aria-label={translate({id: 'homepage.sql.tabs.ariaLabel', message: 'SQL examples'})}>
               {sqlExamples.map((example) => {
                 const isActive = example.id === activeExample.id;
                 return (
@@ -616,10 +654,17 @@ function ScreenshotGallery() {
     <section className={styles.gallerySection}>
       <div className="container">
         <div className={styles.sectionIntro}>
-          <p className={styles.sectionEyebrow}>See the tools</p>
-          <Heading as="h2">Query and operate from the browser or the terminal</Heading>
+          <p className={styles.sectionEyebrow}>
+            <Translate id="homepage.shot.eyebrow">See the tools</Translate>
+          </p>
+          <Heading as="h2">
+            <Translate id="homepage.shot.heading">Query and operate from the browser or the terminal</Translate>
+          </Heading>
         </div>
-        <div className={styles.galleryTabs} role="tablist" aria-label="Screenshots">
+        <div
+          className={styles.galleryTabs}
+          role="tablist"
+          aria-label={translate({id: 'homepage.shot.tabs.ariaLabel', message: 'Screenshots'})}>
           {screenshots.map((shot) => {
             const isActive = shot.id === activeShotId;
             return (
@@ -672,22 +717,36 @@ function FinalCallToAction() {
     <section className={styles.finalCta}>
       <div className={clsx('container', styles.finalCtaInner)}>
         <div>
-          <p className={styles.sectionEyebrow}>Evaluate it for yourself</p>
-          <Heading as="h2">See whether CamusDB fits your use case</Heading>
+          <p className={styles.sectionEyebrow}>
+            <Translate id="homepage.cta.eyebrow">Evaluate it for yourself</Translate>
+          </p>
+          <Heading as="h2">
+            <Translate id="homepage.cta.heading">See whether CamusDB fits your use case</Translate>
+          </Heading>
           <p>
-            Run the server locally from NuGet or Docker, or deploy a cluster with
-            the <Link to="/docs/kubernetes-operator">Kubernetes Operator</Link>. Then follow the
-            tutorial and review the current scope.
+            <Translate
+              id="homepage.cta.body"
+              values={{
+                operatorLink: (
+                  <Link to="/docs/kubernetes-operator">
+                    <Translate id="homepage.cta.body.operatorLink">Kubernetes Operator</Translate>
+                  </Link>
+                ),
+              }}>
+              {'Run the server locally from NuGet or Docker, or deploy a cluster with the {operatorLink}. Then follow the tutorial and review the current scope.'}
+            </Translate>
           </p>
         </div>
         <div className={styles.finalActions}>
           <Link className={clsx('button button--lg', styles.playgroundAction)} to="/playground">
-            Open the playground
+            <Translate id="homepage.cta.openPlayground">Open the playground</Translate>
           </Link>
           <Link className="button button--primary button--lg" to="/docs/intro">
-            Start the tutorial
+            <Translate id="homepage.cta.startTutorial">Start the tutorial</Translate>
           </Link>
-          <Link to="/docs/why-camusdb#current-scope">Review current scope</Link>
+          <Link to="/docs/why-camusdb#current-scope">
+            <Translate id="homepage.cta.reviewScope">Review current scope</Translate>
+          </Link>
         </div>
       </div>
     </section>
@@ -699,7 +758,11 @@ export default function Home() {
   return (
     <Layout
       title={siteConfig.title}
-      description="Explore CamusDB, an open-source distributed SQL database with partitioned writes, Serializable transactions, database branching, recoverable drops, and C# functions and triggers defined inline or loaded from assemblies.">
+      description={translate({
+        id: 'homepage.meta.description',
+        message:
+          'Explore CamusDB, an open-source distributed SQL database with partitioned writes, Serializable transactions, database branching, recoverable drops, and C# functions and triggers defined inline or loaded from assemblies.',
+      })}>
       <HomepageHeader />
       <main>
         <OutcomeSection />

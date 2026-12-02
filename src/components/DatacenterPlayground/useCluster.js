@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
+import {translate} from '@docusaurus/Translate';
 import {loadEngine} from '../CamusPlayground/runtime';
 import {defaultSeedScript} from '../CamusPlayground';
 import {recommendation} from './model';
@@ -8,8 +9,8 @@ export default function useCluster(active) {
   const [busy, setBusy] = useState(true);
   const [startup, setStartup] = useState('loading');
   const [download, setDownload] = useState(null);
-  const [message, setMessage] = useState(
-    'Starting four real CamusDB servers in this tab…',
+  const [message, setMessage] = useState(() =>
+    translate({id: 'playground.datacenter.message.initial', message: 'Starting four real CamusDB servers in this tab…'}),
   );
   const [error, setError] = useState('');
   const [events, setEvents] = useState([]);
@@ -38,7 +39,10 @@ export default function useCluster(active) {
     if (old) {
       if (old.membershipVersion !== next.membershipVersion)
         log(
-          `Committed roster v${next.membershipVersion}: ${next.members.map((m) => `${m.endpoint} ${m.role}`).join(' · ')}`,
+          translate(
+            {id: 'playground.datacenter.event.roster', message: 'Committed roster v{version}: {members}'},
+            {version: next.membershipVersion, members: next.members.map((m) => `${m.endpoint} ${m.role}`).join(' · ')},
+          ),
         );
       for (let p = 0; p < next.partitionCount; p++) {
         const leaders = (status) =>
@@ -47,7 +51,12 @@ export default function useCluster(active) {
             .map((n) => n.index)
             .join(',');
         if (leaders(old) !== leaders(next))
-          log(`P${p} leader claims → ${leaders(next) || 'electing'}`);
+          log(
+            translate(
+              {id: 'playground.datacenter.event.leaderClaims', message: 'P{partition} leader claims → {leaders}'},
+              {partition: p, leaders: leaders(next) || translate({id: 'playground.datacenter.event.electing', message: 'electing'})},
+            ),
+          );
       }
       for (const part of next.partitions || []) {
         const before = old.partitions?.find((p) => p.id === part.id);
@@ -56,7 +65,10 @@ export default function useCluster(active) {
           JSON.stringify(before.replicas) !== JSON.stringify(part.replicas)
         )
           log(
-            `P${part.id} placement → ${part.replicas.map((r) => `${r.index}:${r.role}`).join(', ')}`,
+            translate(
+              {id: 'playground.datacenter.event.placement', message: 'P{partition} placement → {replicas}'},
+              {partition: part.id, replicas: part.replicas.map((r) => `${r.index}:${r.role}`).join(', ')},
+            ),
           );
       }
     }
@@ -74,7 +86,7 @@ export default function useCluster(active) {
       await work();
       if (mounted.current)
         setMessage(
-          'Server state refreshed. CamusDB handles elections and placement.',
+          translate({id: 'playground.datacenter.message.refreshed', message: 'Server state refreshed. CamusDB handles elections and placement.'}),
         );
     } catch (err) {
       if (mounted.current) {
@@ -95,7 +107,7 @@ export default function useCluster(active) {
   }
   function start() {
     return action(
-      'Loading WebAssembly and starting four placed nodes…',
+      translate({id: 'playground.datacenter.message.loading', message: 'Loading WebAssembly and starting four placed nodes…'}),
       async () => {
         setStartup('loading');
         setDownload(null);
@@ -103,7 +115,12 @@ export default function useCluster(active) {
         api.current = await loadEngine((loaded, total) => {
           if (mounted.current) {
             setDownload({loaded, total});
-            setMessage(`Downloading WebAssembly · ${loaded}/${total} resources`);
+            setMessage(
+              translate(
+                {id: 'playground.datacenter.message.downloading', message: 'Downloading WebAssembly · {loaded}/{total} resources'},
+                {loaded, total},
+              ),
+            );
           }
         });
         if (!mounted.current) return;
@@ -112,17 +129,23 @@ export default function useCluster(active) {
         setResults([]);
         setAuto(false);
         setStartup('starting');
-        setMessage('Starting four servers and electing partition leaders…');
+        setMessage(translate({id: 'playground.datacenter.message.starting', message: 'Starting four servers and electing partition leaders…'}));
         await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
         accept(JSON.parse(await api.current.StartElasticClusterAsync(4)));
         if (mounted.current) {
           setStartup('seeding');
-          setMessage('Loading the sample books and authors…');
+          setMessage(translate({id: 'playground.datacenter.message.seeding', message: 'Loading the sample books and authors…'}));
         }
         await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
         const seeded = JSON.parse(await api.current.ExecuteOnNodeAsync(0, defaultSeedScript, 'playground'));
         const failure = seeded.find((outcome) => !outcome.ok);
-        if (failure) throw new Error(`Sample library could not load: ${failure.message}`);
+        if (failure)
+          throw new Error(
+            translate(
+              {id: 'playground.datacenter.message.seedFailed', message: 'Sample library could not load: {error}'},
+              {error: failure.message},
+            ),
+          );
         const seededStatus = JSON.parse(await api.current.ClusterStatusAsync());
         // A server reads the database catalog when it first opens the database, and that read needs
         // the catalog's partition. Open it on every server now, so a later failure cannot block it.
@@ -130,7 +153,7 @@ export default function useCluster(active) {
           await api.current.ExecuteOnNodeAsync(node.index, 'SELECT 1;', 'playground');
         accept(seededStatus);
         log(
-          'Four real nodes started · eight data partitions · replication factor 3',
+          translate({id: 'playground.datacenter.event.started', message: 'Four real nodes started · eight data partitions · replication factor 3'}),
         );
         if (mounted.current) setStartup('ready');
       },
@@ -140,12 +163,14 @@ export default function useCluster(active) {
   function resize(direction) {
     return action(
       direction > 0
-        ? 'Joining a new server as a learner; waiting for voter promotion…'
-        : 'Draining the highest ordinal and committing its removal…',
+        ? translate({id: 'playground.datacenter.message.joining', message: 'Joining a new server as a learner; waiting for voter promotion…'})
+        : translate({id: 'playground.datacenter.message.draining', message: 'Draining the highest ordinal and committing its removal…'}),
       async () => {
         // Check the latest snapshot after any pending status poll completes.
         if (!previous.current?.nodes.length || previous.current.nodes.some((node) => !node.running || node.role !== 'Voter')) {
-          throw new Error('Restart unavailable servers and wait for them to rejoin before changing cluster size.');
+          throw new Error(
+            translate({id: 'playground.datacenter.message.resizeBlocked', message: 'Restart unavailable servers and wait for them to rejoin before changing cluster size.'}),
+          );
         }
         if (direction > 0) {
           setJoiningNode(previous.current.nodes.length);
@@ -162,8 +187,8 @@ export default function useCluster(active) {
           );
           log(
             direction > 0
-              ? 'New server joined and promoted to voter'
-              : 'Node drained and removed from the committed roster',
+              ? translate({id: 'playground.datacenter.event.joined', message: 'New server joined and promoted to voter'})
+              : translate({id: 'playground.datacenter.event.removed', message: 'Node drained and removed from the committed roster'}),
           );
           stabilization.current = {direction: 0, ticks: 0};
           setStreak(0);
@@ -174,7 +199,7 @@ export default function useCluster(active) {
     );
   }
   function fault(id) {
-    return action('Changing node availability…', async () => {
+    return action(translate({id: 'playground.datacenter.message.changingAvailability', message: 'Changing node availability…'}), async () => {
       const restarting = !cluster.nodes[id].running;
       if (restarting) {
         setJoiningNode(id);
@@ -190,7 +215,9 @@ export default function useCluster(active) {
           ),
         );
         log(
-          `camusdb-${id} ${restarting ? 'restarted empty; server catches up from peers' : 'stopped'}`,
+          restarting
+            ? translate({id: 'playground.datacenter.event.restarted', message: '{node} restarted empty; server catches up from peers'}, {node: `camusdb-${id}`})
+            : translate({id: 'playground.datacenter.event.stopped', message: '{node} stopped'}, {node: `camusdb-${id}`}),
         );
       } finally {
         if (mounted.current) setJoiningNode(null);
@@ -205,7 +232,7 @@ export default function useCluster(active) {
     );
   }
   function query(id) {
-    return action(`Running SQL through camusdb-${id}…`, async () => {
+    return action(translate({id: 'playground.datacenter.message.running', message: 'Running SQL through {node}…'}, {node: `camusdb-${id}`}), async () => {
       const outcomes = JSON.parse(
         await api.current.ExecuteOnNodeAsync(id, sql, 'playground'),
       );
@@ -218,14 +245,16 @@ export default function useCluster(active) {
           })),
         );
       log(
-        `camusdb-${id} returned ${outcomes.some((o) => !o.ok) ? 'a SQL error' : 'query results'}`,
+        outcomes.some((o) => !o.ok)
+          ? translate({id: 'playground.datacenter.event.sqlError', message: '{node} returned a SQL error'}, {node: `camusdb-${id}`})
+          : translate({id: 'playground.datacenter.event.queryResults', message: '{node} returned query results'}, {node: `camusdb-${id}`}),
       );
       accept(JSON.parse(await api.current.ClusterStatusAsync()));
     });
   }
   async function stop() {
     if (lock.current) return false;
-    await action('Stopping the data center servers…', async () => {
+    await action(translate({id: 'playground.datacenter.message.stopping', message: 'Stopping the data center servers…'}), async () => {
       if (api.current) await api.current.StopClusterAsync();
       previous.current = null;
       setCluster(null);

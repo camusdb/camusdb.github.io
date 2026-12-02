@@ -25,7 +25,7 @@ data.
 
 :::
 
-## The operator follows CamusDB's membership rules
+## The operator follows CamusDB's membership rules {#the-operator-follows-camusdbs-membership-rules}
 
 Kubernetes can start and stop containers, but it doesn't know the cluster rules
 of CamusDB.
@@ -56,7 +56,7 @@ own infrastructure. You don't need it in these cases:
 - Servers or virtual machines that don't use Kubernetes. Run each node directly, as
   [Cluster mode](/docs/cluster#run-a-cluster-node-manually) describes.
 
-## Before you start
+## Before you start {#before-you-start}
 
 You need:
 
@@ -67,7 +67,7 @@ You need:
   stores its data on a persistent volume.
 - A TLS certificate source: [cert-manager](https://cert-manager.io/), or a Kubernetes Secret with a certificate. TLS is mandatory.
 
-## What the operator manages
+## What the operator manages {#what-the-operator-manages}
 
 The operator creates a StatefulSet, which gives each CamusDB node a stable name
 and identity. Each node has one or two PVCs (PersistentVolumeClaims), disks that
@@ -75,7 +75,7 @@ survive a pod restart. The operator also creates the Services, the CamusDB
 configuration, and a PodDisruptionBudget that allows one unavailable node.
 
 
-## Install the operator
+## Install the operator {#install-the-operator}
 
 Clone the operator repository and install its Helm chart:
 
@@ -104,7 +104,7 @@ values are the most useful:
 | `metrics.serviceMonitor.enabled` | `false` | Creates a ServiceMonitor. Needs the Prometheus Operator CRDs. |
 | `rbac.create` | `true` | Creates the ClusterRole and its binding. |
 
-## Create a cluster
+## Create a cluster {#create-a-cluster}
 
 Each cluster needs persistent storage and TLS. In this example, an existing
 cert-manager `Issuer` named `camusdb-ca` issues the certificate:
@@ -170,7 +170,7 @@ flowchart TD
     CS -->|ready pods| SS
 ```
 
-## TLS
+## TLS {#tls}
 
 TLS is mandatory. Set one of `spec.tls.certManager` or `spec.tls.secretRef`. The
 certificate is used for the internal cluster port (Raft), client gRPC, and
@@ -186,7 +186,7 @@ restrict it with a NetworkPolicy.
 CamusDB reads its certificate at startup. When the certificate changes, the
 operator restarts the nodes one at a time.
 
-### cert-manager
+### cert-manager {#cert-manager}
 
 The chart doesn't install cert-manager. The `Issuer` or `ClusterIssuer` must
 provide a stable CA, and it must write `ca.crt` into the issued Secret. ACME
@@ -199,7 +199,7 @@ wildcard for the pods. This means that a scale doesn't issue a new certificate.
 The operator converts the result to an unencrypted PKCS#12 keystore, in the
 Secret `<name>-keystore`.
 
-### Existing Secret
+### Existing Secret {#existing-secret}
 
 Create a Secret with an unencrypted PKCS#12 keystore, and the PEM CA that signed
 it:
@@ -224,7 +224,7 @@ authentication, nodes also present this keystore as a client certificate. It
 must allow both server and client authentication. The operator detects a change
 to the Secret within about a minute.
 
-## Authentication
+## Authentication {#authentication}
 
 Set `auth: {}` to turn on CamusDB authentication. The operator generates the
 credentials:
@@ -268,7 +268,7 @@ CamusDB takes admin calls from the same machine only. The following features nee
 If you add `auth` to a running cluster, the nodes restart one at a time. Until all nodes restart,
 the nodes that didn't restart yet don't require a sign-in.
 
-## Storage
+## Storage {#storage}
 
 The data PVC is mounted at `/storage`. The key/value store, the
 [write-ahead log (WAL)](/docs/concepts#wal), and temporary spill files are below
@@ -311,7 +311,7 @@ When you delete the `CamusDBCluster`, its PVCs are kept. A change to
 `spec.partitions` and the two storage backends can't change after creation. The
 Kubernetes API returns an error for a change.
 
-## Configuration and scheduling
+## Configuration and scheduling {#configuration-and-scheduling}
 
 The CRD has typed fields for common settings. If you don't set a field, the
 server default applies:
@@ -351,7 +351,7 @@ The default affinity prefers to spread nodes across Kubernetes hosts, but it
 doesn't require it. If you need failure-domain separation, set an explicit
 affinity or topology spread constraints.
 
-## Inspect the cluster
+## Inspect the cluster {#inspect-the-cluster}
 
 ```bash
 kubectl -n databases get camusdbcluster
@@ -379,7 +379,7 @@ give the reason:
 member. When you diagnose a scale, use the
 `RosterConverged` condition and the voter and learner counts in `status`.
 
-## Scale manually
+## Scale manually {#scale-manually}
 
 Change `spec.replicas` on a fixed-size cluster:
 
@@ -412,7 +412,7 @@ If `spec.replication` isn't set, all nodes hold all data partitions. Then more n
 add [replicas](/docs/concepts#replica-and-replication-factor) and voters, but
 not write capacity. To spread the work when you scale, set a replication factor.
 
-## Scheduled backups
+## Scheduled backups {#scheduled-backups}
 
 With `spec.backup`, the operator takes full backups on a schedule, and
 optionally incremental backups. All nodes write to one shared volume:
@@ -453,7 +453,7 @@ minutes. The `<name>-backup` claim and the `<name>-backup-mac` signing key are
 kept when you delete the cluster or remove `backup`. You need the key to restore
 a backup. Restore is manual. See [Backup and restore](/docs/backup-and-restore).
 
-## Autoscale with load
+## Autoscale with load {#autoscale-with-load}
 
 The built-in autoscaler uses up to three signals, and it needs both `spec.auth`
 and `spec.replication`:
@@ -512,7 +512,7 @@ kubectl -n databases patch camusdbcluster camusdb --type=merge \
   -p '{"spec":{"autoscaling":null,"replicas":4}}'
 ```
 
-## Upgrade
+## Upgrade {#upgrade}
 
 Change `spec.image` to roll CamusDB one node at a time. The operator pauses the
 rollout while the roster can't be read or doesn't match. Use an exact image tag,
@@ -539,7 +539,7 @@ helm upgrade camusdb-operator \
 `helm uninstall` leaves the CRD and its resources in place. If you delete the
 CRD, all `CamusDBCluster` resources are deleted.
 
-## Current limitations
+## Current limitations {#current-limitations}
 
 - The client Service is a `ClusterIP` Service. Expose it separately for clients
   outside the Kubernetes cluster.
@@ -554,7 +554,7 @@ CRD, all `CamusDBCluster` resources are deleted.
 - The autoscaler uses the three signals above only. For example, it doesn't use
   memory or latency.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Cluster operation](/docs/cluster)
 - [Authentication and authorization](/docs/sql-authentication)

@@ -8,7 +8,7 @@ An index is a sorted copy of one or more columns of a table, with a pointer to
 each row. With an index, CamusDB can find the rows that match a value, and it
 doesn't need to read the table.
 
-## What an index speeds up, and what it costs
+## What an index speeds up, and what it costs {#what-an-index-speeds-up-and-what-it-costs}
 
 If no index matches, a query that filters on a column reads all the rows of the
 table. This cost grows with the table. An index can speed up lookups and
@@ -27,12 +27,12 @@ queries that execute often or must be fast.
 To see whether a query uses an index, use [`EXPLAIN`](/docs/explain). To find
 the indexes that queries don't use, see [Index usage](/docs/index-usage).
 
-## Indexes that CamusDB creates for you
+## Indexes that CamusDB creates for you {#indexes-that-camusdb-creates-for-you}
 
 A primary key creates an index, and a unique column creates one too. You can
 add more indexes with `CREATE INDEX` or `ALTER TABLE`.
 
-## Create an index
+## Create an index {#create-an-index}
 
 ```camussql
 CREATE INDEX robots_year_idx ON robots (year DESC);
@@ -50,7 +50,7 @@ available to queries. In standalone and cluster mode, schema changes on other
 tables can proceed during that scan. Schema changes on the indexed table wait.
 For more information, see [Backfill](/docs/distributed-schema#backfill).
 
-## Index column order
+## Index column order {#index-column-order}
 
 Each index column can have `ASC` or `DESC`. The default is `ASC`.
 
@@ -83,7 +83,7 @@ Descending columns are supported for fixed-width types, such as `INT64`,
 `DATETIME`, and `UUID`. A descending `STRING` or `BYTES` column returns
 `CADB0400`. An `ARRAY(T)` column can't be an index key.
 
-## Index DDL in ALTER TABLE
+## Index DDL in ALTER TABLE {#index-ddl-in-alter-table}
 
 ```camussql
 ALTER TABLE robots ADD INDEX robots_kind_year_idx (kind, year DESC);
@@ -93,7 +93,7 @@ ALTER TABLE robots ADD INDEX robots_kind_idx (kind) INCLUDE (name, year);
 ALTER TABLE robots DROP INDEX robots_kind_year_idx;
 ```
 
-## Drop an index
+## Drop an index {#drop-an-index}
 
 Dropping a secondary index preserves its table and rows.
 
@@ -119,7 +119,7 @@ change interrupts cleanup, the job resumes afterward.
 In an explicit transaction, the drop follows the rules for
 [transactional schema changes](/docs/sql-transactions#transactional-schema-changes).
 
-## Rename an index
+## Rename an index {#rename-an-index}
 
 ```camussql
 ALTER TABLE robots RENAME INDEX robots_name_idx TO robots_display_name_idx;
@@ -129,7 +129,7 @@ A rename changes the name in the schema, and it keeps the index data. It needs
 the `ALTER` privilege. A rename of an index that doesn't exist, or to a name
 that exists, returns `CADB0400`.
 
-## Expression indexes
+## Expression indexes {#expression-indexes}
 
 Index a computed value to speed up queries that filter or sort by that value.
 For example, use `lower(email)` to look up an email address regardless of case.
@@ -182,7 +182,7 @@ of individual rows. For example, when `i` is an integer and `f` is a float,
 `COALESCE(i, f) / 4` gives `0.5` for `i = 2, f = NULL`. An older index can
 store `0` for that row. Use `DROP INDEX` and `CREATE INDEX` to rebuild it.
 
-## Covering indexes
+## Covering indexes {#covering-indexes}
 
 A covering index stores extra columns with each entry of a secondary index.
 Those columns aren't part of the index key. When a query needs only the key and
@@ -192,7 +192,7 @@ fetch the row.
 Use a covering index for a frequent read that filters on some columns and
 returns a few other columns.
 
-### Create a covering index
+### Create a covering index {#create-a-covering-index}
 
 Add `INCLUDE (...)` after the key columns.
 
@@ -217,7 +217,7 @@ INCLUDE (display_name, status);
 `UNIQUE` applies to the key columns. In this example, `email` must be unique,
 and the included columns aren't part of the constraint.
 
-### Inline syntax
+### Inline syntax {#inline-syntax}
 
 To declare a covering index in `CREATE TABLE`, add `INCLUDE (...)` to the key.
 
@@ -235,7 +235,7 @@ You can also add one with `ALTER TABLE ... ADD INDEX`. See
 [Index DDL in ALTER TABLE](#index-ddl-in-alter-table). To change the included
 columns of an index, drop the index and create it again.
 
-### Covered queries
+### Covered queries {#covered-queries}
 
 A query is covered when the index has all the columns that the query needs, in
 its key or in its included columns.
@@ -262,7 +262,7 @@ WHERE customer_id = 17;
 CamusDB can use the index to find the matching rows. However, it must fetch
 each row to read `note`.
 
-### Rules and limits
+### Rules and limits {#rules-and-limits}
 
 - An included column must exist in the table.
 - An included column can't also be a key column of the same index.
@@ -283,7 +283,7 @@ each row to read `note`.
 For these settings, see the [settings reference](/docs/settings-reference). A
 value of `0` or less turns off the limit.
 
-### Inspect the schema
+### Inspect the schema {#inspect-the-schema}
 
 `SHOW INDEXES` shows the included columns, and `SHOW CREATE TABLE` shows the
 `INCLUDE (...)` clause.
@@ -293,7 +293,7 @@ SHOW INDEXES FROM orders;
 SHOW CREATE TABLE orders;
 ```
 
-### Read the plan with EXPLAIN
+### Read the plan with EXPLAIN {#read-the-plan-with-explain}
 
 `EXPLAIN` shows `index-only=true` on a covered scan. `EXPLAIN (ANALYZE)` also
 shows `rows_read = 0` on the scan when it fetches zero rows from the table.
@@ -305,7 +305,7 @@ FROM orders
 WHERE customer_id = 17;
 ```
 
-## GIN indexes for JSON documents
+## GIN indexes for JSON documents {#gin-indexes-for-json-documents}
 
 An ordered index can't index a `JSONB` column. To search in JSON documents,
 create a GIN index (generalized inverted index). It maps each key and value of
@@ -324,7 +324,7 @@ exactly one `JSONB` column. It can't have `INCLUDE` columns or `DESC`.
 
 For the other forms and the write cost, see [GIN indexes](/docs/json#gin-indexes).
 
-## Query plans
+## Query plans {#query-plans}
 
 An index scan can serve a single lookup or drive more of the query plan.
 
@@ -341,6 +341,6 @@ For planner behavior, see [Query planning](/docs/query-planning). For query
 examples that use indexes, see [SELECT](/docs/sql-queries) and
 [Joins and subqueries](/docs/joins-and-subqueries).
 
-## Permissions
+## Permissions {#permissions}
 
 To create or drop an index, you need the `INDEX` privilege on the table.

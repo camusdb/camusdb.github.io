@@ -16,7 +16,7 @@ and replicates these entries, and commits them in transactions.
 For the controls of large values, such as compression and out-of-line storage,
 see [Large values](/docs/storage-layout).
 
-## The storage stack
+## The storage stack {#the-storage-stack}
 
 The following diagram shows the layers that a write goes through:
 
@@ -68,7 +68,7 @@ the backend for the Raft write-ahead log (WAL). With `wal_sync_writes: true`,
 the default, the WAL is synced to disk on each write. You should use `false`
 only for benchmarks and tests that don't need durability after a crash.
 
-## Solarium backend
+## Solarium backend {#solarium-backend}
 
 [Solarium](https://solariumdb.github.io/) is a managed storage engine. To use
 it, set `kahuna.storage` to `solarium`. You can also use it for the Raft log,
@@ -81,7 +81,7 @@ PITR bootstrap needs RocksDB for both layers. For the Solarium settings and
 memory budgets, see
 [Solarium storage engine](/docs/configuration#solarium-storage-engine).
 
-## Shared RocksDB memory
+## Shared RocksDB memory {#shared-rocksdb-memory}
 
 When RocksDB is the backend for both layers, the CamusDB process has two
 RocksDB databases:
@@ -147,7 +147,7 @@ entries are written to disk that would otherwise be removed in memory. Use a
 larger total budget for nodes with a large set of hot data or with bursts of
 writes. If the memtable budget is too small, RocksDB flushes more often.
 
-## Databases in the shared key space
+## Databases in the shared key space {#databases-in-the-shared-key-space}
 
 All the databases of a process use one Kahuna node. A new database doesn't get
 a separate storage engine or directory. Its database id isolates it in
@@ -158,7 +158,7 @@ To open a database, CamusDB reads its schema metadata from the key/value store.
 Each table is opened when a statement first uses it. At startup, databases open
 after [WAL recovery](/docs/wal-recovery#the-recovery-path) finishes.
 
-## Key layout
+## Key layout {#key-layout}
 
 Each key of user data starts with the database id. This means that two
 databases can have tables with the same names, and their keys don't collide.
@@ -198,7 +198,7 @@ A transaction can also use a routing key,
 [partition](/docs/concepts#partition) that has the table. This key isn't
 stored, and a transaction doesn't always use one.
 
-### Placement groups
+### Placement groups {#placement-groups}
 
 The `|` and `/` positions in a key matter. The part before the first `|` is
 the placement group, `{databaseId}:{tableId}`. The part before the last `/` is
@@ -226,7 +226,7 @@ a rename doesn't rewrite the rows or the index entries.
 This key layout is part of the storage revision. To move data from one storage
 revision to the next, use a [logical dump and reimport](/docs/logical-dump-and-reimport).
 
-## Row values
+## Row values {#row-values}
 
 CamusDB stores each row as one binary value. The row id isn't in the value,
 because it is already in the key. The value has the following parts:
@@ -261,7 +261,7 @@ A `NULL` string and an empty string differ only in the null bitmap. The
 reader decodes only the cells that a query needs, at offsets that are computed
 from the schema version.
 
-## Index encoding
+## Index encoding {#index-encoding}
 
 Index keys must sort in the same order as the SQL values in them. Each value in
 a composite index key starts with `0` for `NULL` or `1` for a value. This means
@@ -291,7 +291,7 @@ For UUID identifiers, you should use a `UUID` column, and not `STRING`. A
 `UUID` uses 16 bytes in the row and 19 characters in an index key. The text
 form uses 36 bytes in the row and more in each index key.
 
-## Writes and locks
+## Writes and locks {#writes-and-locks}
 
 A write is executed as follows:
 
@@ -310,7 +310,7 @@ conflicts. Until the commit, its writes are
 [write intents](/docs/concepts#write-intent). For more information, see
 [Locking strategy](/docs/sql-transactions#locking-strategy).
 
-## Scans
+## Scans {#scans}
 
 A full table scan reads the row bucket:
 
@@ -328,7 +328,7 @@ Row ids and encoded index keys are sorted. This means that CamusDB reads rows
 and index entries from storage in a known order. Then it applies the rest of
 the query, such as filters and sorts.
 
-## Standalone mode and cluster mode
+## Standalone mode and cluster mode {#standalone-mode-and-cluster-mode}
 
 In standalone mode, the CamusDB process has one embedded Kahuna node, which all
 the databases use. This is the simplest setup for tutorials and local

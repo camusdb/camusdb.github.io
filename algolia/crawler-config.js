@@ -22,6 +22,11 @@
  * `<article><header><h1>` on both docs and blog posts, and body copy lives in
  * `article p` / `article li`. Blog list pages hold one <article> per post, so
  * they are excluded to keep each post from being indexed several times.
+ *
+ * The Spanish site is under /es/. Each page sets
+ * <meta name="docsearch:language">, which gives every record a `language`
+ * attribute (en or es). The search box filters on it (contextualSearch in
+ * docusaurus.config.js), so each site shows only results in its own language.
  */
 
 new Crawler({
@@ -32,7 +37,10 @@ new Crawler({
   maxUrls: 1000,
   schedule: "every 1 day at 3:00 am",
   startUrls: ["https://camusdb.github.io/"],
-  sitemaps: ["https://camusdb.github.io/sitemap.xml"],
+  sitemaps: [
+    "https://camusdb.github.io/sitemap.xml",
+    "https://camusdb.github.io/es/sitemap.xml",
+  ],
   discoveryPatterns: ["https://camusdb.github.io/**"],
   exclusionPatterns: [
     "https://camusdb.github.io/blog/",
@@ -41,6 +49,12 @@ new Crawler({
     "https://camusdb.github.io/blog/authors/**",
     "https://camusdb.github.io/blog/archive/",
     "https://camusdb.github.io/search/",
+    "https://camusdb.github.io/es/blog/",
+    "https://camusdb.github.io/es/blog/page/**",
+    "https://camusdb.github.io/es/blog/tags/**",
+    "https://camusdb.github.io/es/blog/authors/**",
+    "https://camusdb.github.io/es/blog/archive/",
+    "https://camusdb.github.io/es/search/",
   ],
   saveBackup: false,
   ignoreQueryParams: ["source", "utm_*"],
@@ -50,11 +64,14 @@ new Crawler({
       indexName: "camusdb_github_io_spbbubi3jt_pages",
       pathsToMatch: ["https://camusdb.github.io/**"],
       recordExtractor: ({ $, helpers, url }) => {
+        const spanish = url.pathname.startsWith("/es/");
+        const path = spanish ? url.pathname.slice("/es".length) : url.pathname;
+        const docsLabel = spanish ? "Documentación" : "Documentation";
         const records = helpers.docsearch({
           recordProps: {
             lvl0: {
               selectors: "",
-              defaultValue: url.pathname.startsWith("/blog/") ? "Blog" : "Documentation",
+              defaultValue: path.startsWith("/blog/") ? "Blog" : docsLabel,
             },
             lvl1: "header h1",
             lvl2: "article h2",

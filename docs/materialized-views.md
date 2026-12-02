@@ -44,7 +44,7 @@ INSERT INTO orders (id, customer, total, status) VALUES
 
 </details>
 
-## Quick example
+## Quick example {#quick-example}
 
 Create a materialized view with an index, then read it:
 
@@ -99,7 +99,7 @@ A materialized view can also combine queries with `UNION`, `INTERSECT`, or
 creation. For more information, see
 [set operations in views](/docs/sql-queries#views).
 
-## Choose a view, a materialized view, or a table copy
+## Choose a view, a materialized view, or a table copy {#choose-a-view-a-materialized-view-or-a-table-copy}
 
 | | Reads | Freshness | Storage | Indexable |
 | --- | --- | --- | --- | --- |
@@ -115,7 +115,7 @@ is acceptable.
 Use `CREATE TABLE ... AS SELECT` for a one-time copy. The result is a regular
 table that isn't linked to the query that filled it.
 
-## Use it like a read-only table
+## Use it like a read-only table {#use-it-like-a-read-only-table}
 
 A materialized view is stored as a table. Besides the index from the quick
 example, you can analyze it and add a comment. `COMMENT ON TABLE` also works on
@@ -199,7 +199,7 @@ Other rules for the body:
   finishes. If the load fails, for example on a division by zero, the statement
   returns the error, and the materialized view doesn't exist.
 
-## Create a materialized view before you fill it
+## Create a materialized view before you fill it {#create-a-materialized-view-before-you-fill-it}
 
 `WITH NO DATA` creates the materialized view and doesn't execute the query.
 Reads fail until the first refresh. This means that a missed `REFRESH` returns
@@ -265,7 +265,7 @@ PostgreSQL, `CONCURRENTLY` lets readers continue during a refresh, and a CamusDB
 refresh already works that way. `CONCURRENTLY` in PostgreSQL also writes only
 the rows that changed. CamusDB doesn't implement that.
 
-## One refresh at a time
+## One refresh at a time {#one-refresh-at-a-time}
 
 Only one refresh of a materialized view can run at a time in the cluster. A
 second `REFRESH` returns error `CADB0532`, on any node.
@@ -280,7 +280,7 @@ Readers see the previous rows until a restart completes. If the attempts run
 out, the materialized view isn't updated, and CamusDB logs an error that names
 it. Run `REFRESH` to try again.
 
-## Dependencies and lifecycle
+## Dependencies and lifecycle {#dependencies-and-lifecycle}
 
 ```camussql
 ALTER MATERIALIZED VIEW customer_totals RENAME TO totals_by_customer;
@@ -306,7 +306,7 @@ A read of a materialized view checks the caller's privileges, as for a table.
 This differs from a view, which reads its tables with the privileges of its
 owner.
 
-## Inspect materialized views
+## Inspect materialized views {#inspect-materialized-views}
 
 ```camussql
 SHOW MATERIALIZED VIEWS;
@@ -340,13 +340,13 @@ SHOW INDEXES FROM customer_totals;
 that isn't populated. Its output recreates the same unpopulated materialized
 view.
 
-## In a cluster
+## In a cluster {#in-a-cluster}
 
 In a cluster, you can send materialized-view DDL and `REFRESH MATERIALIZED VIEW`
 to any node. The receiving node handles the rebuild. The schema leader publishes
 the change. See [Distributed schema](/docs/distributed-schema#how-a-schema-change-flows).
 
-## Configuration
+## Configuration {#configuration}
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -357,14 +357,14 @@ the change. See [Distributed schema](/docs/distributed-schema#how-a-schema-chang
 
 These settings appear in [`SHOW VARIABLES`](/docs/show-variables).
 
-## Not implemented yet
+## Not implemented yet {#not-implemented-yet}
 
 - Incremental refresh (`REFRESH MATERIALIZED VIEW ... CONCURRENTLY`). See
   [Refreshes don't block readers](#a-refresh-never-blocks-readers).
 - Resuming an interrupted refresh from where it stopped. A takeover restarts it
   from the beginning. See [One refresh at a time](#one-refresh-at-a-time).
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Views](/docs/views) for regular views and the rules both kinds share.
 - [Copying query results](/docs/insert-select-and-ctas) for one-time copies.

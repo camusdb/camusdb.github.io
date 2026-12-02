@@ -17,13 +17,24 @@ npm install
 npm run start
 ```
 
+This starts two dev servers, one for each language, on one URL: English at
+http://localhost:3000/ and Spanish at http://localhost:3000/es/. Both servers
+hot-reload. To start one language only, which is faster, pass the Docusaurus
+options. This command starts the Spanish site only.
+
+```bash
+npm run start -- --locale es
+```
+
 ## Build
 
 ```bash
 npm run build
 ```
 
-The static site is generated in `build/`.
+The static site is generated in `build/`, with English at the root and Spanish in
+`build/es/`. For the Spanish translation files and process, see
+`i18n/es/STYLE.md`.
 
 ## Deploy
 

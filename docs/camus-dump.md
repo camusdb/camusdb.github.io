@@ -16,7 +16,7 @@ By default, the dump is consistent across tables. It fixes one instant when it
 starts, and it reads all the tables as of that instant. Read
 [Point in time](#point-in-time) before you turn off that behavior.
 
-## Choose a dump or a physical backup
+## Choose a dump or a physical backup {#choose-a-dump-or-a-physical-backup}
 
 Use `camus-dump` when you want readable SQL, for example to review a database
 or to copy data to another system through ordinary CamusSQL. The data must be small enough to load again in a reasonable time.
@@ -27,7 +27,7 @@ node, and it can restore to a chosen point in time without loading each row
 again. For more information, see
 [Physical backups versus logical dumps](/docs/backup-and-restore#physical-backups-versus-logical-dumps).
 
-## Install
+## Install {#install}
 
 Install the global tool. It needs the .NET 10 SDK:
 
@@ -37,7 +37,7 @@ dotnet tool install --global CamusDB.Dump
 
 The command is `camus-dump`.
 
-## Basic usage
+## Basic usage {#basic-usage}
 
 Dump a database to standard output:
 
@@ -92,7 +92,7 @@ the compressed stream to another command.
 By default, `camus-dump` uses gRPC at `http://localhost:5096`, the default
 CamusDB gRPC port. To use REST, pass `--protocol rest` with the REST endpoint.
 
-## Connection options
+## Connection options {#connection-options}
 
 | Option | Description |
 | --- | --- |
@@ -111,7 +111,7 @@ camus-dump \
   --connection-source "Endpoint=http://localhost:5096;Database=factory;Protocol=grpc"
 ```
 
-## Authentication
+## Authentication {#authentication}
 
 CamusDB authentication is off by default. If authentication is on, pass
 credentials or a bearer token:
@@ -152,7 +152,7 @@ with credentials over HTTP without TLS returns an error, except from loopback.
 If a VPN or an SSH tunnel protects the link, pass
 `-c "AllowInsecureCredentials=true"` to send credentials over that link.
 
-## Choose what to dump
+## Choose what to dump {#choose-what-to-dump}
 
 | Option | Description |
 | --- | --- |
@@ -176,7 +176,7 @@ camus-dump -e http://localhost:5096 -d factory \
   --output open-orders.sql
 ```
 
-## Dump all databases
+## Dump all databases {#dump-all-databases}
 
 `--all-databases` lists the databases with `SHOW DATABASES`, and dumps them one
 at a time. It skips the databases that `--exclude-database` names:
@@ -209,7 +209,7 @@ The other options apply to each database. `-t` and `-x` match table names in
 all the databases, and `-w` filters the rows of each table. A condition on a
 column that only some tables have fails on the other tables.
 
-## Point in time
+## Point in time {#point-in-time}
 
 By default, the dump doesn't read the latest data. When it starts, it fixes an
 instant one second behind the clock, and it reads each table with
@@ -265,7 +265,7 @@ Note the following:
 - `--no-as-of` reads the latest committed data, and the tables don't share a
   snapshot.
 
-## Shaping the output
+## Shaping the output {#shaping-the-output}
 
 | Option | Description |
 | --- | --- |
@@ -299,7 +299,7 @@ error. Standard output is for the SQL only.
 Output files are readable and writable by their owner only. If the output path
 is a symbolic link, the dump returns an error, and it doesn't follow the link.
 
-## Users and grants
+## Users and grants {#users-and-grants}
 
 `camus-dump` can also export accounts and grants:
 
@@ -332,7 +332,7 @@ restored account can't sign in until you set a new password with
 `ALTER USER name IDENTIFIED BY '...'`. Superuser status isn't exported either.
 It is a property of the bootstrap user, not a grant.
 
-## Dump contents
+## Dump contents {#dump-contents}
 
 A dump can have the following statements, in this order:
 
@@ -375,7 +375,7 @@ VALUES
   (STR_ID('507f1f77bcf86cd799439012'), 'second order');
 ```
 
-## Literal encoding
+## Literal encoding {#literal-encoding}
 
 `camus-dump` writes each value as a CamusSQL literal that gives the same stored
 value when it is loaded:
@@ -410,7 +410,7 @@ For [expression indexes](/docs/sql-indexes#expression-indexes), use a version
 of camus-dump that reads the `Key` column from `SHOW INDEXES`. Older versions
 stop with an error when they encounter an expression key.
 
-## Sequences and identity values
+## Sequences and identity values {#sequences-and-identity-values}
 
 The dump restores the sequences and their positions.
 
@@ -435,7 +435,7 @@ aren't historical with `--as-of`. The server doesn't keep the history of
 sequences. `--no-create-table` leaves out `CREATE SEQUENCE`, and `--no-data`
 leaves out the positions.
 
-## Foreign keys
+## Foreign keys {#foreign-keys}
 
 `camus-dump` orders tables and rows so that a restore can check all the foreign
 keys in one pass.
@@ -453,7 +453,7 @@ If a filter, such as `--table` or `--where`, leaves out a parent table or a
 parent row, the parent must already exist on the target. The utility prints a
 warning when a dumped table references a table that the table filters exclude.
 
-## Lossy values
+## Lossy values {#lossy-values}
 
 Most stored values have an exact SQL literal. `camus-dump` prints a warning for
 each value that it can't restore exactly. However, over gRPC, a `camus-dump`
@@ -472,7 +472,7 @@ write `NULL` in their place.
 `DATETIME` values keep their full precision. A value with a fraction smaller
 than a millisecond is written with seven fractional digits.
 
-## Restore a dump
+## Restore a dump {#restore-a-dump}
 
 To restore a dump, load it with `camus-cli`. Put the target database in the
 connection string:

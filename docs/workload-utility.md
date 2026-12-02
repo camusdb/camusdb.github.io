@@ -23,7 +23,7 @@ The utility is in the CamusDB source repository. Start it with `dotnet run`
 from a checkout. To drive the same workload against a Docker cluster while
 faults are injected, see [Caraxes](/docs/caraxes).
 
-## Data set
+## Data set {#data-set}
 
 The default workload uses this table:
 
@@ -51,7 +51,7 @@ With `--tables` above `1`, the rows are spread over `workload_accounts_00`,
 
 Setup and the checks after the run aren't part of the measured interval.
 
-## Initialize
+## Initialize {#initialize}
 
 Run `init` once to create the schema and the rows:
 
@@ -91,7 +91,7 @@ a server:
 that workload. See [Analytical workload](#analytical-workload-tpch) and
 [Transactional workload](#transactional-workload-tpcc).
 
-## Run
+## Run {#run}
 
 `run` does the following steps in order. It writes the measured results before
 the checks start. This means that a check that can't finish doesn't discard the
@@ -180,7 +180,7 @@ records the setup that the run measured, such as the build and the placement.
 `compare` uses it to refuse two results that look similar but aren't the same
 experiment.
 
-## Workloads
+## Workloads {#workloads}
 
 | Workload | What it tests | Check after the run |
 | --- | --- | --- |
@@ -207,7 +207,7 @@ write violation details that show which rows and attempts broke the invariant.
 opposite leaked writes that cancel each other out. Use it if the full row scan
 takes too long.
 
-### Pipelined writes
+### Pipelined writes {#pipelined-writes}
 
 With `--pipeline`, the `accounts`, `bank`, and `fanout` workloads send each
 write transaction over gRPC as batch frames. The client uses the server's
@@ -220,7 +220,7 @@ exchange for each step. The `exchangesPerWriteTxn` field in `summary.json`
 shows what the run achieved. A result with `--pipeline` and a result without it
 measure different client behavior.
 
-### Elle histories
+### Elle histories {#elle-histories}
 
 [Elle](https://github.com/jepsen-io/elle) is the transaction isolation checker
 of the Jepsen project. A conserved sum can show that no money was created or
@@ -280,7 +280,7 @@ compared with the rows only if both reads used the same transaction snapshot.
 Two separate statements in Read Committed or autocommit mode can see a
 concurrent change.
 
-### Analytical workload: tpch
+### Analytical workload: tpch {#analytical-workload-tpch}
 
 `--workload tpch` tests analytical queries, such as joins and grouping, with the
 22 TPC-H queries on eight generated tables. Setup records a reference answer for each
@@ -315,7 +315,7 @@ query. The reference answers are in `tpch-reference.json`, and the differences
 are in `tpch-mismatches.jsonl`. Note that these numbers aren't TPC-H scores.
 Published scores use different rules.
 
-### Transactional workload: tpcc
+### Transactional workload: tpcc {#transactional-workload-tpcc}
 
 `--workload tpcc` tests order-entry transactions. It uses the standard mix of the five TPC-C transaction types:
 
@@ -366,7 +366,7 @@ consistency results. `tpcc-anomalies.jsonl` lists the anomalies. The workload
 has no keying time and no think time. This means that its New-Order rate can't
 be compared with a published tpmC.
 
-## Output files
+## Output files {#output-files}
 
 A successful run writes the following files:
 
@@ -403,7 +403,7 @@ fails. With `--concurrency-sweep`, each worker count is a complete run in
 `<output>/workers-N`. The top level has `sweep.csv` and `sweep.md` with a summary
 of all points.
 
-## Bottleneck report
+## Bottleneck report {#bottleneck-report}
 
 The report compares the throughput and latency on the client with the server
 metrics. With metrics and facts from each node, it can also show how requests
@@ -429,7 +429,7 @@ dotnet run -c Release --project CamusDB.Workload -- report \
 
 The report is written to the run directory.
 
-## Compare and baseline
+## Compare and baseline {#compare-and-baseline}
 
 `compare` compares two run directories. If a field that defines the experiment
 differs, such as the isolation or the build, the pair can't be compared. To test
@@ -470,7 +470,7 @@ A baseline needs at least three usable results, with a coefficient of variation 
 `baseline.md`. The exit code is `0` for an established baseline, `1` when it
 isn't established, and `3` when the results can't be compared.
 
-## Cleanup
+## Cleanup {#cleanup}
 
 `cleanup` drops the workload database. You must confirm the name:
 

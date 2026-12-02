@@ -125,6 +125,8 @@ def md_lines(path):
         if is_block_start:
             out.append((number,""))
             line = re.sub(r"^\s*(#{1,6}\s|[-*+]\s|\d+\.\s|>\s?)", "", line)
+        # An explicit heading ID, such as {#leader-election}, is not prose.
+        line = re.sub(r"\s*\{#[^}]*\}\s*$", "", line)
         line = re.sub(r"!\[[^\]]*\]\((?:[^()]|\([^)]*\))*\)", " ", line)
         line = re.sub(r"\[([^\]]+)\]\((?:[^()]|\([^)]*\))*\)", r"\1", line)
         line = re.sub(r"\[([^\]]+)\]\[[^\]]*\]", r"\1", line)

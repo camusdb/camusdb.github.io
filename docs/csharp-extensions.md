@@ -27,7 +27,7 @@ You can supply the C# code in two ways:
 | Code checks | An allowlist of types and members, and a time and memory budget for each call. | A safe-assembly check when the DLL loads, or none for a reviewed unsafe assembly. |
 | Privileges of trigger SQL | The trigger owner's. | The privileges of the user whose statement fired the trigger. |
 
-## Inline functions
+## Inline functions {#inline-functions}
 
 An inline function is a scalar function with its C# body in the SQL
 statement. There is no file to build or deploy. To allow
@@ -60,7 +60,7 @@ use the new keywords, such as `LANGUAGE` and `RETURNS`, as table and column
 names. The [browser playground](/docs/browser-playground) doesn't include the
 inline compiler.
 
-### Types and NULLs
+### Types and NULLs {#types-and-nulls}
 
 Parameters and the result can use the types in
 [Supported values](#supported-values), except `OID` and `DATE`. The elements of
@@ -79,7 +79,7 @@ CALLED ON NULL INPUT LANGUAGE csharp AS $$
 $$;
 ```
 
-### Manage a function
+### Manage a function {#manage-a-function}
 
 ```camussql
 CREATE OR REPLACE FUNCTION slugify(s STRING) RETURNS STRING LANGUAGE csharp AS $$
@@ -119,7 +119,7 @@ However, a materialized view returns its stored rows until the next refresh. A
 column default that calls a deterministic function is evaluated once, when the
 table is created. A later replacement doesn't change that default.
 
-### Allowed code and resource budgets
+### Allowed code and resource budgets {#allowed-code-and-resource-budgets}
 
 Inline functions are deterministic SQL functions. The body can use most of the
 C# language, for example lambdas and LINQ. The following aren't allowed:
@@ -176,7 +176,7 @@ floating-point math can differ between platforms. Use the same server build and
 globalization mode on all nodes. A replacement of the body clears the cached
 query results that use the function.
 
-### Compile rate limit
+### Compile rate limit {#compile-rate-limit}
 
 Each `CREATE [OR REPLACE] FUNCTION` and each
 `CREATE TRIGGER ... LANGUAGE csharp` compiles C# on the node.
@@ -197,7 +197,7 @@ these statements one user can execute in a minute. The next statement returns
 To load a dump with many functions, load it as a superuser, or raise the
 setting during the load.
 
-### Compilation across nodes
+### Compilation across nodes {#compilation-across-nodes}
 
 In a cluster, execute function DDL on the database's schema leader. This is
 the node that [leads](/docs/concepts#leader) schema changes for that database.
@@ -223,7 +223,7 @@ create such a function.
 If you set `inline_functions_enabled` to `false`, `CREATE FUNCTION` returns
 `CADB0841`. The existing functions can be called as before.
 
-## Create an extension project
+## Create an extension project {#create-an-extension-project}
 
 A DLL extension is a .NET class library. Reference the
 `CamusDB.Extensions.Abstractions` package, and target `netstandard2.0` or
@@ -253,7 +253,7 @@ the newest version of the package on NuGet.
 The server supplies the contract DLL at runtime. You don't need to deploy it
 with the extension.
 
-## Declare the extension
+## Declare the extension {#declare-the-extension}
 
 Each assembly must declare a name and a version at the assembly level:
 
@@ -271,7 +271,7 @@ and `+build` metadata isn't. A missing or invalid declaration returns
 If your extension needs another extension, declare it with
 `Requires = new[] { "other_extension" }` on the attribute.
 
-## Install an extension in a database
+## Install an extension in a database {#install-an-extension-in-a-database}
 
 When a node loads a DLL, its extension is **available** on that node. To use
 its members in a database, install it there:
@@ -319,7 +319,7 @@ supported.
 An update moves all the members to the new build at the same time. You don't
 need to recreate the triggers.
 
-## Scalar functions
+## Scalar functions {#scalar-functions}
 
 Mark a public static method with `[CamusFunction]`. Include the assembly
 declaration once in the project:
@@ -365,7 +365,7 @@ install both extensions (`CADB0832`).
 A name without a qualifier is found in the extensions that the current database
 installs. To name the extension, write `text_utils.greet(...)`.
 
-### Nulls and optional arguments
+### Nulls and optional arguments {#nulls-and-optional-arguments}
 
 A nullable parameter, such as `long?` or `string?`, receives SQL `NULL` as C#
 `null`. If a parameter isn't nullable, a `NULL` argument makes the result
@@ -376,7 +376,7 @@ Optional C# parameters set the range of argument counts. A missing argument
 gets the default value of its parameter. A call with too few or too many
 arguments returns `CADB0400`.
 
-### Deterministic and volatile functions
+### Deterministic and volatile functions {#deterministic-and-volatile-functions}
 
 Functions are deterministic by default. Set `IsVolatile = true` when the same
 arguments can give a different result, for example for a random token or a
@@ -400,7 +400,7 @@ A call executes on the node that coordinates the statement. In a
 extension function isn't sent to peer nodes. It's evaluated on the
 coordinator, because a peer may not load the same DLL.
 
-## Table functions
+## Table functions {#table-functions}
 
 A table function returns a C# sequence as rows. Use it to turn text or other
 input into rows that you can filter or join. Mark a public static method that
@@ -465,7 +465,7 @@ node. Without `CountRowsMethod`, the estimate is 10,000 rows.
 Table functions execute on the coordinator. An exception in the method or in
 the enumeration returns `CADB0809`.
 
-## Aggregate functions
+## Aggregate functions {#aggregate-functions}
 
 A custom aggregate summarizes rows in the database. The application doesn't
 need to read the rows. Implement `ICamusAggregate<TState>` in a public class
@@ -519,7 +519,7 @@ expressions. In other places, such as `WHERE` and `GROUP BY`, it returns
 Aggregation executes on the coordinator after it gathers the rows. An
 exception returns `CADB0809`.
 
-## Triggers
+## Triggers {#triggers}
 
 A DLL trigger is a public class that implements `ICamusTrigger`. It must have
 a public constructor without parameters:
@@ -573,7 +573,7 @@ the table, or a superuser. The owner of an inline trigger can also drop it. In
 a cluster, execute trigger DDL on the database's schema leader. Another node
 returns `CADB0099`.
 
-### Before and after triggers
+### Before and after triggers {#before-and-after-triggers}
 
 A trigger fires once for each affected row, in the transaction of the
 statement. Triggers on the same table fire in the order of creation:
@@ -623,7 +623,7 @@ already read and is about to write. Such a change returns `CADB0825`.
 You can create triggers on base tables only. A recovered dropped table doesn't
 get its triggers back. Recreate them after the recovery.
 
-### Inline triggers
+### Inline triggers {#inline-triggers}
 
 An inline trigger has its C# body in the `CREATE TRIGGER` statement. There is
 no extension DLL to deploy. Inline triggers have a separate setting. Set it in
@@ -703,7 +703,7 @@ If you set `inline_triggers_enabled` to `false`,
 fire as before. Inline `CREATE TRIGGER` statements count against the
 [compile rate limit](#compile-rate-limit).
 
-### Trigger recompilation and ownership
+### Trigger recompilation and ownership {#trigger-recompilation-and-ownership}
 
 The first fire after a change to the table or to a called inline function
 compiles the body again on each node. An added column and a replaced function
@@ -756,7 +756,7 @@ forms, with the owner and the source hash. `SHOW CREATE TRIGGER` returns
 `EXTERNAL NAME` for a DLL trigger, or the C# body in dollar quotes for an
 inline trigger. Both statements need `SELECT` or `ALTER` on the database.
 
-### Typed trigger rows
+### Typed trigger rows {#typed-trigger-rows}
 
 Implement `ICamusTrigger<TRow>` to use named C# properties in place of `IRow`
 calls. The row class can have only the columns that your trigger needs:
@@ -811,7 +811,7 @@ fit the table, the first write that fires the trigger returns `CADB0836`.
 A typed trigger creates an object for each row image. Use an untyped trigger
 when that cost matters.
 
-## Procedures
+## Procedures {#procedures}
 
 A procedure is a public class with the `[CamusProcedure]` attribute that
 implements `ICamusProcedure`. It must have a public constructor without
@@ -860,7 +860,7 @@ through the non-query API of your client, such as `execute-sql-non-query` in
 the HTTP API. You can't prepare a `CALL`. In this version, only a superuser can
 call a procedure, because grants for procedures aren't available yet.
 
-## SQL in a trigger or procedure
+## SQL in a trigger or procedure {#sql-in-a-trigger-or-procedure}
 
 `context.Sql` executes statements in the same transaction as the statement that
 called the extension, and with the same user's privileges:
@@ -884,7 +884,7 @@ an error returns `CADB0823`. A commit of the transaction rolls it back and
 returns `CADB0824`. Later statements in the transaction also return an error,
 as described in [Failed statements](/docs/sql-transactions#failed-statements).
 
-## Supported values
+## Supported values {#supported-values}
 
 | CamusDB type | C# type |
 | --- | --- |
@@ -906,7 +906,7 @@ UUID in it can convert to `Guid`. JSON is passed as `STRING`.
 Byte arrays are copied between the server and the extension. A change to an
 array that you receive doesn't change the stored data.
 
-### Arrays
+### Arrays {#arrays}
 
 Use `IReadOnlyList<T>` in signatures. A signature with a CLR array, such as
 `long[]`, returns an error. A method declared to return `IReadOnlyList<long>`
@@ -931,7 +931,7 @@ In procedure arguments and `IRow.GetValue`, an array is a list with nullable
 elements. For typed access to row arrays, use `IRow.GetArray<T>` and
 `IWritableRow.SetArray<T>`.
 
-### Decimal precision
+### Decimal precision {#decimal-precision}
 
 CamusDB `NUMERIC` can hold more significant digits than .NET `decimal`. A
 value that doesn't fit returns `CADB0810`, and it isn't truncated. For example,
@@ -940,7 +940,7 @@ with more than nine fractional digits is rounded half away from zero, the same
 as other `NUMERIC` values. For example, a function that returns `2m / 3m`
 gives `0.666666667`.
 
-## Deploy extensions
+## Deploy extensions {#deploy-extensions}
 
 Build the class library and copy the DLL to each CamusDB node. Then list the
 absolute path in the server configuration:
@@ -996,7 +996,7 @@ Without `VERSION`, `CREATE EXTENSION` selects the highest version that the
 node loads. You should pin the version in deployment scripts, especially
 during rolling upgrades.
 
-### Rolling upgrade
+### Rolling upgrade {#rolling-upgrade}
 
 1. Copy the new DLL to each node, next to the old one. Add both paths to
    `extension_assemblies`, or to the unsafe list. Restart the nodes one at a
@@ -1012,7 +1012,7 @@ build makes the statement return `CADB0835`, with the names of those nodes.
 Nodes that don't answer are skipped. This means that the check doesn't prove
 that an offline node has the build.
 
-### Missing builds
+### Missing builds {#missing-builds}
 
 A node can be without the installed version, or have a different DLL hash.
 This node starts and serves the statements that don't use the extension. When
@@ -1032,7 +1032,7 @@ includes the extension installs and the triggers in a dump. The DLL files
 aren't in the dump. Deploy them before you load the dump. For more
 information, see [Logical dump and reimport](/docs/logical-dump-and-reimport).
 
-## Safe and unsafe assemblies
+## Safe and unsafe assemblies {#safe-and-unsafe-assemblies}
 
 Files in `extension_assemblies` are **safe extensions**. Before the server
 loads one, it inspects the metadata for APIs that aren't allowed, such as file
@@ -1055,7 +1055,7 @@ database process, with the permissions of that process. It can use unbounded
 CPU or memory, and a stack overflow can stop the server. Deploy only reviewed
 code. The assembly lists that the operator controls are the security boundary.
 
-## Transactions, retries, and side effects
+## Transactions, retries, and side effects {#transactions-retries-and-side-effects}
 
 Database writes through `context.Sql` commit and roll back with the outer
 statement. CamusDB can execute a statement again after a serializable conflict
@@ -1068,7 +1068,7 @@ effect must be idempotent, or it must happen after the transaction commits.
 A trigger or procedure failure in an explicit transaction rolls back the
 transaction.
 
-## Limits
+## Limits {#limits}
 
 - Triggers and procedures can nest up to 16 levels. A deeper call returns
   `CADB0819`. For example, a trigger that writes to the table it's on reaches
@@ -1081,7 +1081,7 @@ transaction.
 - CamusDB can't stop a DLL method that doesn't return. Inline code has the
   budgets described in [Allowed code and resource budgets](#allowed-code-and-resource-budgets).
 
-## Inspect loaded extensions
+## Inspect loaded extensions {#inspect-loaded-extensions}
 
 Use `SHOW EXTENSIONS` to check the DLLs that a node loads, and the extensions
 that the current database installs:
@@ -1109,7 +1109,7 @@ The statement shows the state of one node, and it needs a superuser. To find
 inconsistent deployments, compare `sha256` across the nodes. With no loaded or
 installed extensions, it returns no rows.
 
-## Try the sample extension
+## Try the sample extension {#try-the-sample-extension}
 
 The [sample extension repository](https://github.com/camusdb/camusdb-extension-sample)
 builds a small bookstore. Scalar functions check ISBNs and calculate prices.
@@ -1120,7 +1120,7 @@ The repository includes SQL demo scripts, unit tests that don't need a server,
 and scripts to build the DLL and start CamusDB. Follow its quick start with
 .NET SDK 10 or later and CamusDB 0.16.1 or later.
 
-## Error codes
+## Error codes {#error-codes}
 
 For the error codes of extensions and inline code, see
 [C# extension errors](/docs/error-codes#c-extension-errors) and

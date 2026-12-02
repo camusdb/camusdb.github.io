@@ -23,7 +23,7 @@ settings, comment, and grants stay the same. Only its rows are replaced by an
 empty set. CamusDB retains the old rows for a retention period, and you can
 [recover them](#recovery-of-the-previous-contents).
 
-## Quick example
+## Quick example {#quick-example}
 
 ```camussql
 -- Empty a table of any size.
@@ -46,7 +46,7 @@ SHOW ORPHAN TABLES;
 CREATE TABLE orders_before_truncate RELINK TO '1';
 ```
 
-## Syntax
+## Syntax {#syntax}
 
 - One base table. A list such as `TRUNCATE a, b` returns a syntax error.
 - An optional `TABLE` keyword.
@@ -67,7 +67,7 @@ block `TRUNCATE`.
 | A view | `CADB0525` `ViewNotUpdatable` | Truncate the base table of the view. |
 | A table that doesn't exist | `CADB0011` `TableDoesntExist` | Check the table name. |
 
-## Performance
+## Performance {#performance}
 
 The cost of the statement doesn't depend on the number of rows or index
 entries. A table with a billion rows needs the same work as a table with one
@@ -84,7 +84,7 @@ The statement can take some time. It waits for these steps:
 After the retention period, CamusDB reclaims the old rows in the background.
 That work is proportional to the number of rows.
 
-## Privileges
+## Privileges {#privileges}
 
 `TRUNCATE` needs both the `DELETE` and the `DROP` privilege on the table. The
 two privileges can come from separate grants:
@@ -98,7 +98,7 @@ A superuser, a database-wide grant such as `shop.*`, or a global grant also
 works. A caller without both privileges gets `CADB0517` `InsufficientPrivilege`.
 See [Authentication and authorization](/docs/sql-authentication).
 
-## Transactions
+## Transactions {#transactions}
 
 `TRUNCATE` commits a schema change that a `ROLLBACK` can't undo. In an explicit
 transaction, the server returns `CADB0538` `StatementNotAllowedInTransaction`:
@@ -122,7 +122,7 @@ The truncate takes effect on all nodes when the schema change commits. If a
 later step fails, CamusDB logs the failure and the statement returns success,
 because the table is already empty.
 
-## Identity sequences
+## Identity sequences {#identity-sequences}
 
 ```camussql
 TRUNCATE TABLE orders RESTART IDENTITY;
@@ -141,7 +141,7 @@ that it couldn't restart. The table is empty, and those sequences continue
 from their current values. Run `ALTER SEQUENCE ... RESTART` on those sequences
 to finish the reset.
 
-## Concurrent readers and writers
+## Concurrent readers and writers {#concurrent-readers-and-writers}
 
 Before it changes anything, `TRUNCATE` takes an exclusive lock on the rows of
 the table. The lock makes the switch to the empty contents atomic for
@@ -209,7 +209,7 @@ After `orphan_retention_ms` (default 7 days), the background collector deletes
 the retired rows, index entries, and metadata. After that, you can't recover
 them.
 
-## Time travel
+## Time travel {#time-travel}
 
 A [time-travel read](/docs/time-travel-reads) of a truncated table, at a
 snapshot before the truncate, returns an error:
@@ -237,7 +237,7 @@ when the table had rows.
 
 To read the old rows, recover them with `RELINK` and query the new table.
 
-## Branch databases
+## Branch databases {#branch-databases}
 
 In a [branch database](/docs/database-branching), the rows of a table combine
 the changes made in the branch with the rows inherited from its ancestors.
@@ -267,20 +267,20 @@ REFRESH MATERIALIZED VIEW orders_by_day;
 
 See [Materialized views](/docs/materialized-views).
 
-## Statistics
+## Statistics {#statistics}
 
 After a truncate, `SHOW STATISTICS` and the planner treat the table as
 unmeasured. Run `ANALYZE` after you load the table again. See
 [SHOW STATISTICS](/docs/show-statistics).
 
-## Row-level TTL
+## Row-level TTL {#row-level-ttl}
 
 A [row-level TTL](/docs/row-level-ttl) (time to live) job that started before a
 truncate stops when the truncate commits. It doesn't delete rows from the
 retired contents, which you can recover, or from the new contents. CamusDB
 cleans up the records of the stopped job in the background.
 
-## Error codes
+## Error codes {#error-codes}
 
 | Code | Name | When it occurs |
 | --- | --- | --- |
@@ -295,7 +295,7 @@ cleans up the records of the stopped job in the background.
 `CADB0537` and `CADB0538` return HTTP 400 and the gRPC status
 `FAILED_PRECONDITION`. See [Error codes](/docs/error-codes).
 
-## Not supported
+## Not supported {#not-supported}
 
 - Several tables in one statement, such as `TRUNCATE a, b, c`.
 - `CASCADE`. Drop the child table or the foreign key first.

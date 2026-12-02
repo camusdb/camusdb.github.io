@@ -34,7 +34,7 @@ returns the true nearest rows. There is no approximation and no recall setting
 to tune. The cost grows linearly with the number of rows. Read [Cost](#cost)
 before you use it on a very large table.
 
-## How a vector is stored
+## How a vector is stored {#how-a-vector-is-stored}
 
 A vector is stored as `BYTES`. Use the .NET or TypeScript vector helper to pack
 your embedding, then bind it as a parameter. The driver handles the encoding.
@@ -73,7 +73,7 @@ CREATE TABLE docs (
 `STORAGE PLAIN` stores each embedding in its row. See
 [Storage strategy for embeddings](#storage-strategy-for-embeddings).
 
-### Set the dimension with a CHECK constraint
+### Set the dimension with a CHECK constraint {#set-the-dimension-with-a-check-constraint}
 
 `BYTES(N)` sets a maximum length. A 767-element embedding fits a `BYTES(3072)`
 column. A value longer than `N` bytes returns `CADB0302 ValueTooLong`. The
@@ -96,7 +96,7 @@ A `NULL` embedding passes `CHECK (vector_dims(embedding) = 768)`, because
 `vector_dims(NULL)` is `NULL`, and a check fails only on `false`. Use `NOT NULL`
 to require a vector. See [Check constraints](/docs/check-constraints).
 
-### Storage strategy for embeddings
+### Storage strategy for embeddings {#storage-strategy-for-embeddings}
 
 An embedding is a `BYTES` value, and the rules in
 [Large values](/docs/storage-layout) apply to it. A 768-dimension embedding is
@@ -120,7 +120,7 @@ ALTER TABLE docs ALTER COLUMN embedding SET STORAGE PLAIN;
 ALTER TABLE docs REWRITE STORAGE;
 ```
 
-## Distance functions
+## Distance functions {#distance-functions}
 
 The three functions take two vectors of the same dimension and return `FLOAT64`.
 
@@ -156,7 +156,7 @@ are the same as without SIMD, but the summation order can change the last bits
 of a result. Big-endian hosts, and vectors shorter than one SIMD group, use
 the regular loop.
 
-### Return the distance as a column
+### Return the distance as a column {#return-the-distance-as-a-column}
 
 To also return the distance, sort by an alias:
 
@@ -170,7 +170,7 @@ LIMIT 10;
 For how `ORDER BY` resolves an alias, see
 [Sort the rows](/docs/sql-queries#sort-the-rows-and-divide-them-into-pages).
 
-## Send the query vector as a parameter
+## Send the query vector as a parameter {#send-the-query-vector-as-a-parameter}
 
 Send the query vector as a bind parameter. As a hexadecimal literal, a
 768-dimension vector adds about 6 KB of text to each statement. Each query then
@@ -205,7 +205,7 @@ Other notes:
 - `LIMIT` can also be a parameter. CamusDB binds the value before it builds the
   plan, and a parameterized limit bounds the sort in the same way.
 
-## Bounded topk and full sort plans
+## Bounded topk and full sort plans {#bounded-topk-and-full-sort-plans}
 
 Use `EXPLAIN` to see how CamusDB ranks a query. With a `LIMIT`, the sort is
 bounded, and the plan shows a `topk` node. For example, for a table `v` and a
@@ -236,7 +236,7 @@ flowchart LR
 `EXPLAIN (ANALYZE)` shows the work of each node. The scan node counts each row
 it read, and the `topk` node counts only the rows it kept.
 
-### When the bound applies
+### When the bound applies {#when-the-bound-applies}
 
 The bound is `offset + limit` rows. CamusDB must rank the rows that `OFFSET`
 skips. CamusDB uses a full sort in these cases:
@@ -253,14 +253,14 @@ skips. CamusDB uses a full sort in these cases:
 `LIMIT 0` returns no rows. CamusDB doesn't read the input, and it doesn't
 evaluate the sort expression.
 
-### Order of equal keys
+### Order of equal keys {#order-of-equal-keys}
 
 The `topk` node and the full sort return the same rows, and they put `NULL`
 values in the same position. They can return rows with equal keys in a
 different order. SQL doesn't specify that order. Add a second key to
 `ORDER BY` when you need a fixed order.
 
-## Errors
+## Errors {#errors}
 
 | Condition | Error |
 | --- | --- |
@@ -276,7 +276,7 @@ CamusDB checks for `NaN` and infinity when a vector function reads the value.
 The column type doesn't say that the bytes are a vector, and a write to a
 `BYTES` column doesn't check for these values.
 
-## Transactions and time travel
+## Transactions and time travel {#transactions-and-time-travel}
 
 A nearest-neighbor query is a regular read, and the usual visibility rules
 apply:
@@ -288,7 +288,7 @@ apply:
 See [Transactions and isolation](/docs/serializable-transactions) and
 [Time-travel reads](/docs/time-travel-reads).
 
-## Cluster behavior
+## Cluster behavior {#cluster-behavior}
 
 Each node ranks the full table, including the
 [spans](/docs/concepts#ranges-and-spans) (key ranges) that other nodes
@@ -299,7 +299,7 @@ can therefore send all matching rows across the network to that node.
 CamusDB doesn't have a distributed top-k operator to limit this traffic. See
 [Distributed queries](/docs/distributed-queries).
 
-## Cost
+## Cost {#cost}
 
 These figures come from an Apple M3 with 10,000 rows, 768 dimensions, and the
 SIMD distance functions active:
@@ -331,7 +331,7 @@ To keep queries fast:
 2. Reduce the candidate rows with a `WHERE` clause. CamusDB applies the filter
    before the ranking, and a selective filter reduces the rows that it measures.
 
-## Limits
+## Limits {#limits}
 
 CamusDB doesn't support these features yet:
 
@@ -343,7 +343,7 @@ CamusDB doesn't support these features yet:
   catalog doesn't record the element type.
 - A distributed top-k. See [Cluster behavior](#cluster-behavior).
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Data types](/docs/data-types)
 - [Check constraints](/docs/check-constraints)

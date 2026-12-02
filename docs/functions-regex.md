@@ -11,7 +11,7 @@ example in a `WHERE` clause or a `CHECK` constraint.
 CamusDB also supports the PostgreSQL match operators, such as `~` and `~*`. Use `regexp_like` when you need a flags argument, or when a function
 reads more clearly.
 
-## The functions
+## The functions {#the-functions}
 
 | Function | Returns | Description |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Positions start at 1. `regexp_matches` and `regexp_split_to_table` return sets,
 and they aren't supported yet. They return `CADB0400`. Use `regexp_match` and
 `regexp_split_to_array`.
 
-## Examples
+## Examples {#examples}
 
 Find rows that match a pattern:
 
@@ -93,7 +93,7 @@ SELECT regexp_split_to_array('one,two,three', ',');
 -- ["one", "two", "three"]
 ```
 
-## Flags
+## Flags {#flags}
 
 The optional `flags` argument is a `STRING` of zero or more flag characters:
 
@@ -109,7 +109,7 @@ The optional `flags` argument is a `STRING` of zero or more flag characters:
 
 An unknown flag returns `CADB0400`.
 
-## Matching rules
+## Matching rules {#matching-rules}
 
 A pattern can match anywhere in the string. To match the full value, use `^`
 and `$`:
@@ -153,7 +153,7 @@ With a `start` argument, `^` refers to the start of the string, and not to the
 start position. In multiline mode, `^` and `$` can also match at line
 boundaries.
 
-## NULLs and errors
+## NULLs and errors {#nulls-and-errors}
 
 A regex function returns `NULL` if a required input is `NULL`. If the inputs
 aren't `NULL`, and the match isn't found, a position function returns `0`.

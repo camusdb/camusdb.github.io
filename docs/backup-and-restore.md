@@ -33,7 +33,7 @@ smaller problem, a lighter tool is often faster:
 [Which recovery tool to use](#which-recovery-tool-to-use) compares the four
 tools.
 
-## How a CamusDB backup works
+## How a CamusDB backup works {#how-a-camusdb-backup-works}
 
 CamusDB takes a physical backup of its storage engine. The backup contains a
 base image and the [write-ahead log (WAL)](/docs/concepts#wal), which records
@@ -49,7 +49,7 @@ A restore is offline. It builds the storage in a new directory, and the running
 server doesn't change. You restore first, then start a server on the restored
 directory.
 
-## Physical backups versus logical dumps
+## Physical backups versus logical dumps {#physical-backups-versus-logical-dumps}
 
 Backups are the recovery path for a database that is too large for a dump. A
 logical export, such as [camus-dump](/docs/camus-dump), reads each row through
@@ -74,7 +74,7 @@ A seeded join with `pitr_bootstrap_from` requires RocksDB for both
 [Solarium](https://solariumdb.github.io/). See
 [storage-engine choices](/docs/configuration#solarium-storage-engine).
 
-## Enable backups
+## Enable backups {#enable-backups}
 
 Backups are off by default. Set a backup directory under `kahuna:`, then
 restart the node:
@@ -112,7 +112,7 @@ The backup and restore directories must be owner-only (mode `0700`), and they
 can't be symbolic links. A directory that fails this check returns
 `CADB070F BackupInsecureRoot` before any file is written.
 
-## Authorization
+## Authorization {#authorization}
 
 With authentication enabled, the backup and restore endpoints need the bearer
 token of a superuser, as for user administration:
@@ -129,7 +129,7 @@ With authentication disabled, only loopback callers can use these endpoints.
 Requests from other addresses return `CADB0517 InsufficientPrivilege`. See
 [Authentication and authorization](/docs/sql-authentication).
 
-## API
+## API {#api}
 
 All endpoints are under `/v1`, and they use JSON with camelCase fields.
 
@@ -169,7 +169,7 @@ Each response has a status. A failure has an error code:
 { "status": "failed", "code": "CADB0701", "message": "..." }
 ```
 
-### Chains and recoverable coverage
+### Chains and recoverable coverage {#chains-and-recoverable-coverage}
 
 A restore replays one chain: a full backup at the root plus the incremental
 backups on top of it. `GET /v1/backups/{id}/chain` validates that chain and
@@ -262,7 +262,7 @@ flowchart TD
 restore. Use it when the restore shares a volume with other important
 workloads.
 
-## Seed a joining node from a backup
+## Seed a joining node from a backup {#seed-a-joining-node-from-a-backup}
 
 A regular node that joins a running cluster with an empty WAL starts at index
 zero of the replication log ([Raft](/docs/concepts#raft)). The leader sends it a
@@ -320,7 +320,7 @@ startup stops with `CADB0710 PitrBootstrapFailed`:
 
 After a partial seed attempt, copy a new restored directory before you retry.
 
-## Clusters
+## Clusters {#clusters}
 
 On a single node, coordinated and full backups are the same operation.
 
@@ -351,7 +351,7 @@ Backups aren't encrypted at rest. File system permissions protect the files,
 and the MAC protects their integrity. Keep `backup_dir` on a volume with access
 control, ideally an encrypted one.
 
-## Retention
+## Retention {#retention}
 
 Garbage collection is automatic. It starts after each backup and at regular
 intervals. These settings control it:
@@ -381,7 +381,7 @@ For disk space, plan for the retained WAL (`pitr_window_seconds` times your
 write throughput) plus the base images in that window. Set the window to a
 realistic recovery need, because a longer window retains more WAL.
 
-## Which recovery tool to use
+## Which recovery tool to use {#which-recovery-tool-to-use}
 
 CamusDB has four recovery tools, each for a different need.
 
@@ -399,7 +399,7 @@ and it is the right tool for migrations. For disaster recovery, a
 large dump takes much longer to replay than an image takes to restore. See
 [Physical backups versus logical dumps](#physical-backups-versus-logical-dumps).
 
-## Error codes
+## Error codes {#error-codes}
 
 | Code | Name | HTTP | Meaning |
 | --- | --- | --- | --- |
@@ -424,7 +424,7 @@ large dump takes much longer to replay than an image takes to restore. See
 Three codes are retryable: `CADB070A`, `CADB070B`, and `CADB070D`. After each
 one, no backup is published. The other codes need an operator decision first.
 
-## Current limits
+## Current limits {#current-limits}
 
 - Backups use the local file system only. Object storage isn't available yet.
 - Backups aren't encrypted at rest.
@@ -433,7 +433,7 @@ one, no backup is published. The other codes need an operator decision first.
   operations. `camus-cli` has a shell command for each operation except
   restore.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Configuration](/docs/configuration)
 - [Cluster mode](/docs/cluster)

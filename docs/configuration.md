@@ -23,7 +23,7 @@ Some settings can change while the cluster is running. See
 [Runtime cluster settings](/docs/runtime-cluster-settings). To see the values
 that a running node uses, run [`SHOW VARIABLES`](/docs/show-variables).
 
-## The configuration file
+## The configuration file {#the-configuration-file}
 
 At startup, CamusDB reads the first configuration file that it finds. For an
 installed node, run `camusdb init` to write a starter file that you own:
@@ -42,7 +42,7 @@ replace it.
 CamusDB merges the selected YAML file with CLI flags and environment variables
 into one resolved configuration.
 
-## Configuration discovery
+## Configuration discovery {#configuration-discovery}
 
 CamusDB looks for a file in this order:
 
@@ -60,7 +60,7 @@ doesn't start. It doesn't use the next location.
 To see what a node resolved, run [`SHOW VARIABLES`](/docs/show-variables). The
 `source` column names the layer that supplied each value.
 
-## Precedence
+## Precedence {#precedence}
 
 The highest layer wins:
 
@@ -76,7 +76,7 @@ For example, if YAML has `mode: cluster`, `--mode standalone` starts the node in
 standalone mode. If you don't pass the flag,
 the node starts in cluster mode.
 
-## CLI flags and YAML fields
+## CLI flags and YAML fields {#cli-flags-and-yaml-fields}
 
 The following keys also have a CLI flag or an environment variable:
 
@@ -116,7 +116,7 @@ Deploy the same builds on all nodes. See
 The other keys are YAML only. The [settings reference](/docs/settings-reference)
 lists them.
 
-## Inline C# functions and triggers
+## Inline C# functions and triggers {#inline-c-functions-and-triggers}
 
 Inline definitions let database users create C# functions and row triggers, and
 you don't deploy DLLs. Both features are off by default, and you turn them on
@@ -138,7 +138,7 @@ budgets. The checks happen between framework operations. A hard limit on the
 process heap is the last protection for memory. See
 [Cache defaults proportional to memory](#cache-defaults-proportional-to-memory).
 
-## HTTP/3 on the HTTPS port
+## HTTP/3 on the HTTPS port {#http3-on-the-https-port}
 
 The REST API can also serve HTTP/3 over QUIC. HTTP/3 is off by default. To turn
 it on, set `http3_enabled: true`. The node also needs an HTTPS certificate:
@@ -172,7 +172,7 @@ If `http3_enabled` is on, but HTTP/3 can't start, the node starts and logs a
 warning with the cause. `SHOW CONNECTIONS` shows an HTTP/3 connection with the
 protocol `HTTP/3`.
 
-## gRPC listener
+## gRPC listener {#grpc-listener}
 
 The client gRPC API is on by default:
 
@@ -206,7 +206,7 @@ Raft, but clients need a certificate that their trust store recognizes.
 can execute at the same time before the server applies backpressure. See
 [gRPC API](/docs/grpc-api).
 
-## Cluster peer transport
+## Cluster peer transport {#cluster-peer-transport}
 
 In cluster mode, CamusDB uses the HTTP endpoints of the other nodes for
 internal requests, for example forwarded schema changes. If those endpoints
@@ -221,7 +221,7 @@ for that peer. If peer TLS is off, the shared node secret of the internal routes
 is sent over plaintext HTTP. At startup, CamusDB logs warnings for cluster
 configurations with plaintext traffic between nodes or to clients.
 
-## Dashboard
+## Dashboard {#dashboard}
 
 The read-only operator dashboard is on by default, on the HTTP port:
 
@@ -235,7 +235,7 @@ With authentication off, the dashboard is available from the same machine only.
 With authentication on, it uses a session cookie, and each panel applies the
 privileges of the user. See [Operator dashboard](/docs/operator-dashboard).
 
-## Slow query log
+## Slow query log {#slow-query-log}
 
 The slow query log is off by default:
 
@@ -251,7 +251,7 @@ Turn it on when you diagnose a node. It records slow statements in memory, and
 clears it. You can turn it on at runtime. See
 [Slow query log](/docs/slow-query-log).
 
-## Statement statistics and index usage
+## Statement statistics and index usage {#statement-statistics-and-index-usage}
 
 Use [statement statistics](/docs/statement-stats) to find expensive query
 shapes, and [index usage](/docs/index-usage) to find indexes that aren't used:
@@ -266,7 +266,7 @@ The two switches can change at runtime. A change to the shape capacity needs a
 restart. Both features count in memory on each node. A restart resets
 them.
 
-## Key-range sharding and range splits
+## Key-range sharding and range splits {#key-range-sharding-and-range-splits}
 
 `key_range_sharding` is off by default for new clusters. A cluster records its
 routing mode when it is created, and a restart can't change it for existing
@@ -292,7 +292,7 @@ The other split and merge keys are in the
 [Key-range sharding](/docs/key-range-sharding) and
 [`SHOW RANGES`](/docs/show-ranges).
 
-## Transaction outcome retention
+## Transaction outcome retention {#transaction-outcome-retention}
 
 Kahuna can keep the final outcome of a transaction after it finishes. CamusDB
 uses these records to continue a finalize, or to diagnose an uncertain commit.
@@ -310,7 +310,7 @@ kahuna:
 pruning. `transaction_outcome_retention_max` sets the maximum number of records.
 If the count limit evicts records first, a large age limit doesn't help.
 
-## Kahuna engine section
+## Kahuna engine section {#kahuna-engine-section}
 
 The `kahuna:` map tunes [Kahuna](/docs/concepts#kahuna), the transactional
 key/value layer in each node. Through Kahuna, it also tunes
@@ -358,7 +358,7 @@ cache of the operating system. This helps when the same disk also handles Raft
 WAL fsyncs. To read from the RocksDB block cache only, and bypass the page
 cache, set it to `true`.
 
-### Storage damage and lost log entries
+### Storage damage and lost log entries {#storage-damage-and-lost-log-entries}
 
 With RocksDB or Solarium, a store that detects damage stops serving data. The
 node gives up leadership and doesn't become a candidate, and it doesn't rewrite
@@ -382,7 +382,7 @@ SQLite doesn't have page checksums, and its WAL replay can stop at a damaged
 frame. Its Raft metadata uses `synchronous=NORMAL`, whatever `wal_sync_writes`
 is. Note that a healthy endpoint doesn't verify each stored byte.
 
-### Solarium storage engine
+### Solarium storage engine {#solarium-storage-engine}
 
 [Solarium](https://solariumdb.github.io/) is a managed key/value engine. It can store
 the KV state and the Raft WAL. It doesn't need a native library. CamusDB includes its providers, and you don't need an extension DLL:
@@ -426,7 +426,7 @@ memtable budget tries to cover it, but it stops at half the shared cache. With
 node can log warnings about forced WAL flushes. To prevent them, set both
 budgets explicitly.
 
-#### Flush and compaction pacing
+#### Flush and compaction pacing {#flush-and-compaction-pacing}
 
 For RocksDB and Solarium, `storage_compaction_rate_mbps` limits the flush and
 compaction writes of the KV store, in decimal MB/s. Zero or unset doesn't limit
@@ -440,7 +440,7 @@ uses max(2, CPUs / 2) by default. Choose the pacing for the disk and the
 workload. With too little bandwidth, pending compactions accumulate. Then writes can slow
 down.
 
-### One-phase apply-time validation
+### One-phase apply-time validation {#one-phase-apply-time-validation}
 
 `kahuna.one_phase_apply_time_validation` is on by default. It lets an eligible
 read-modify-write transaction commit in one durable Raft round. The transaction
@@ -462,7 +462,7 @@ Treat the setting as a switch for the full cluster:
   committed-head ledger, start once with the setting off, and let a checkpoint
   happen. Then remove the override and restart.
 
-### Log entries per commit
+### Log entries per commit {#log-entries-per-commit}
 
 Kahuna.Core 1.19.0 adds two startup settings that can reduce the number of
 Raft log entries written for durable transactions. Both default to `false`.
@@ -479,7 +479,7 @@ You can turn either setting off. Turning off the bundle setting changes
 future writes. Nodes still need a compatible build to read entries already
 in the log.
 
-### Persistent MVCC revision retention
+### Persistent MVCC revision retention {#persistent-mvcc-revision-retention}
 
 Kahuna stores several versions of each row. Then readers see a consistent
 snapshot ([MVCC](/docs/concepts#mvcc)). Each version is stored in the key/value
@@ -498,7 +498,7 @@ branch pins the snapshot that it forked from, and reclamation respects the pin.
   each key. The default `0` turns it off. A count limit can remove history in the
   PITR window on busy keys. You should prefer the age limit.
 
-### Write aggregation
+### Write aggregation {#write-aggregation}
 
 Kahuna groups key/value writes into Raft batches before replication. By
 default, a dedicated timer thread wakes the batch at its deadline. A batch can
@@ -518,7 +518,7 @@ short of CPU at high concurrency can set both delays to `1` ms to accumulate
 larger batches at the cost of added latency. A one-node cluster uses the
 cluster defaults. Explicit settings override the defaults in either mode.
 
-### Garbage collection and write batching
+### Garbage collection and write batching {#garbage-collection-and-write-batching}
 
 The shipped server disables .NET's dynamic garbage collection adaptation.
 This helps a busy leader avoid frequent small collections when the write
@@ -529,7 +529,7 @@ batching cycles, the server logs a startup warning. To run with adaptation
 enabled, set `kahuna.key_value_write_precise_wake: false` and keep
 `kahuna.key_value_write_post_completion_hold_ms` at 1 or higher.
 
-### Raft WAL shard column families
+### Raft WAL shard column families {#raft-wal-shard-column-families}
 
 Eight `kahuna.wal_shard_*` keys override the RocksDB column-family settings of
 the Raft log. CamusDB leaves them unset by default, and the Kommander defaults
@@ -549,7 +549,7 @@ apply. They apply when `kahuna.wal_storage` is `rocksdb`.
 Larger flush units can reduce write amplification in the Raft log. However,
 they also increase memory pressure and replay work at restart. With universal compaction, `wal_shard_max_bytes_for_level_base_mb` is ignored.
 
-### Memory profile
+### Memory profile {#memory-profile}
 
 `memory_profile` (or `--memory-profile`) selects the defaults of the four cache
 sizes below. It doesn't change the worker counts or durability. An application
@@ -582,7 +582,7 @@ The default is `1024` worker threads, and `512` completion-port threads. Use it
 for load tests or diagnostics, when runtime metrics show queued work in the
 thread pool. It is an environment variable, read when the process starts.
 
-### Cache defaults proportional to memory
+### Cache defaults proportional to memory {#cache-defaults-proportional-to-memory}
 
 With `memory_profile: prod`, most unset keys keep the Kahuna default. The four
 cache sizes are different. If you don't set them, CamusDB computes them at
@@ -637,7 +637,7 @@ a small container can't fit that budget in half of the block cache, CamusDB uses
 the smaller value, and Kommander logs a warning at startup. To fix it, raise both
 RocksDB budgets explicitly, or reduce the WAL shard sizes.
 
-## Validation errors
+## Validation errors {#validation-errors}
 
 The following conditions stop the node at startup with `InvalidConfig`:
 

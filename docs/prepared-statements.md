@@ -11,9 +11,9 @@ and you can run the same statement again with different values. The
 [Python](/docs/python-driver) drivers bind named parameters and encode the
 values for you.
 
-## Use parameters through your driver
+## Use parameters through your driver {#use-parameters-through-your-driver}
 
-### The .NET client
+### The .NET client {#the-net-client}
 
 With an open `CamusConnection`:
 
@@ -24,7 +24,7 @@ command.Parameters.Add("@year", ColumnType.Integer64, 1977L);
 await using var reader = await command.ExecuteReaderAsync();
 ```
 
-### The TypeScript connector
+### The TypeScript connector {#the-typescript-connector}
 
 With a configured client:
 
@@ -34,7 +34,7 @@ const rows = await client.query(
 );
 ```
 
-### The Python driver
+### The Python driver {#the-python-driver}
 
 With an open Python connection:
 
@@ -58,7 +58,7 @@ A prepared statement belongs to the node that prepared it. It isn't replicated.
 Behind a load balancer, a driver prepares each statement once on each node that
 it reaches.
 
-## What preparing saves
+## What preparing saves {#what-preparing-saves}
 
 An inline request sends the full statement text each time, and the server parses
 it again. A prepared statement is parsed and registered once. This means that
@@ -76,7 +76,7 @@ After that, the execution is the same, for example the isolation and the
 retries. You need [retry helpers](/docs/serializable-retries) for transactions
 as usual.
 
-## What you can prepare
+## What you can prepare {#what-you-can-prepare}
 
 You can prepare `SELECT`, `INSERT`, `UPDATE`, `DELETE`, and `SHOW` statements.
 This includes node-level statements such as `SHOW VARIABLES`, and
@@ -89,7 +89,7 @@ you try to prepare them.
 The privileges aren't checked when you prepare a statement. They're checked
 at each execution, for the user of that request.
 
-## Parameter names
+## Parameter names {#parameter-names}
 
 A name that appears more than once binds one value, and all its occurrences use
 that value. This also applies to names in subqueries:
@@ -103,7 +103,7 @@ A parameter that gets no argument is an error, and it doesn't become `NULL`. An
 argument that matches no parameter is ignored. If you misspell an argument
 name, its parameter gets no argument, and the statement returns an error.
 
-## Limits
+## Limits {#limits}
 
 Each limit is a `config.yml` key (see [Configuration](/docs/configuration)).
 For all keys except `prepared_statement_sweep_interval_ms`, `0` means no limit.
@@ -138,7 +138,7 @@ error, and the client must close the statements that it no longer needs.
 Expired REST statements are removed first. This means that you reach a limit
 when all your statements are in use.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [.NET driver](/docs/dotnet-driver)
 - [TypeScript connector](/docs/typescript-connector)

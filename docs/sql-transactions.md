@@ -26,7 +26,7 @@ The SQL endpoints of the HTTP API return `CADB0407` for `BEGIN`.
 This page covers the SQL syntax. For the guarantees, see
 [Transactions and isolation](/docs/serializable-transactions).
 
-## Isolation
+## Isolation {#isolation}
 
 Serializable is the default. To choose the isolation level, run
 `SET TRANSACTION ISOLATION LEVEL` as the first statement of the transaction.
@@ -56,7 +56,7 @@ For a read-then-write decision, keep [SELECT FOR UPDATE](/docs/sql-queries#for-u
 and the write in one explicit transaction. The locks are released at commit or
 rollback. An autocommit locking read can't protect a later request.
 
-## Failed statements
+## Failed statements {#failed-statements}
 
 When a statement fails in an explicit transaction, the transaction is aborted.
 This includes a cancelled read, and a statement that isn't allowed, such as a
@@ -81,7 +81,7 @@ Fix invalid input before you try again. For a retryable conflict, run the unit
 of work again from `BEGIN`, as described in
 [Retries and conflicts](/docs/serializable-retries).
 
-## Read-only transactions
+## Read-only transactions {#read-only-transactions}
 
 A read-only transaction is a good choice for a report or a data export. It
 reads one consistent snapshot and takes no locks. It also can't change data by
@@ -139,7 +139,7 @@ A Read Committed read-only transaction that you start from the client is
 different. In it, `SET TRANSACTION ISOLATION LEVEL SERIALIZABLE READ WRITE` as
 the first statement makes the transaction Serializable and writable.
 
-## Transactional schema changes
+## Transactional schema changes {#transactional-schema-changes}
 
 You can apply supported schema changes and the data migration that goes with
 them in one transaction by default. Later statements can use the new schema
@@ -191,7 +191,7 @@ refresh left storage to clean up. Run the drop in autocommit mode.
 Server and database administration statements, such as `CREATE DATABASE` and
 `GRANT`, commit separately at either setting.
 
-### Changes that scan existing rows
+### Changes that scan existing rows {#changes-that-scan-existing-rows}
 
 Schema changes that scan a table created in the same transaction can run
 after writes to it. They read the transaction's own rows.
@@ -213,7 +213,7 @@ table must already exist. The transaction must add the key before changing the
 referenced table's schema or rows. If the foreign key needs a new backing
 index, the same row lock restriction applies to the referencing table.
 
-### Sequence counters
+### Sequence counters {#sequence-counters}
 
 `nextval` and `setval` change sequence counters immediately. A rollback
 leaves those changes in place. For an existing sequence, an `ALTER SEQUENCE`
@@ -221,7 +221,7 @@ that changes how it issues values takes effect on the counter during commit.
 Draws before then use the old definition, including draws in the transaction
 that altered it.
 
-### Commit and retry behavior
+### Commit and retry behavior {#commit-and-retry-behavior}
 
 A transaction can change the schema of one database only. A schema change in a
 second database returns `CADB0538`.
@@ -245,7 +245,7 @@ row writes can already be committed while the schema change waits for
 confirmation. Don't run the work again. For more information, see
 [Retry an unresolved finalize](/docs/serializable-retries#retry-an-unresolved-finalize).
 
-## Locking strategy
+## Locking strategy {#locking-strategy}
 
 Pessimistic locking is the default. It takes locks before it changes data.
 Optimistic locking checks for conflicts at commit. To choose the strategy, run
@@ -264,7 +264,7 @@ The isolation level decides what an optimistic transaction protects. For the
 combinations, see
 [Locking strategy](/docs/serializable-transactions#pessimistic-and-optimistic-locking).
 
-## Priority
+## Priority {#priority}
 
 The priority of a transaction decides which waiting transaction starts first
 when a node is overloaded. Transactions wait to start only when the admission
@@ -285,7 +285,7 @@ write.
 For the levels and the gate settings, see
 [Transaction priority](/docs/transaction-priority).
 
-## Related topics
+## Related topics {#related-topics}
 
 - [Transactions and isolation](/docs/serializable-transactions)
 - [Transaction priority](/docs/transaction-priority)

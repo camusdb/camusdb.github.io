@@ -19,7 +19,7 @@ health and backups. You don't need a SQL client on each machine.
   }}
 />
 
-## Quick start
+## Quick start {#quick-start}
 
 You need a running CamusDB server. By default, it serves REST on port `5095`
 and gRPC on port `5096`. The console can use either protocol.
@@ -52,7 +52,7 @@ The tool listens on loopback only. ASP.NET Core options such as `--urls` change
 the listen address, and the console then doesn't open the browser. Before you
 serve other machines, read [Deploy on a network](#deploy-on-a-network).
 
-### Run it with Docker
+### Run it with Docker {#run-it-with-docker}
 
 ```bash
 docker run --rm -p 127.0.0.1:8080:8080 \
@@ -70,7 +70,7 @@ Open `http://localhost:8080`.
   until an authenticated gate is in front. See
   [Deploy on a network](#deploy-on-a-network).
 
-### Run from source
+### Run from source {#run-from-source}
 
 With the .NET 10 SDK, from a checkout of
 [camusdb-webconsole](https://github.com/camusdb/camusdb-webconsole):
@@ -82,7 +82,7 @@ dotnet run
 
 Open the address that the application prints.
 
-## Run SQL
+## Run SQL {#run-sql}
 
 The editor is Monaco, the editor of VS Code, with CamusDB SQL highlighting and
 completion. Each tab has separate SQL and results.
@@ -106,7 +106,7 @@ queries appear as tables, and `alias.` lists the columns of that table only.
 Names that are keywords get backticks. DDL from the editor refreshes the
 completion and the schema tree.
 
-### Transactions
+### Transactions {#transactions}
 
 Each statement commits by itself, unless a transaction is open. To open a
 transaction, execute `BEGIN` or `START TRANSACTION`. To close it, execute
@@ -135,7 +135,7 @@ Some statements behave differently in a transaction:
 
 For more information, see [Transactions](/docs/sql-transactions).
 
-### Query history
+### Query history {#query-history}
 
 The clock button lists the last 200 statements, newest first. Each entry shows
 details such as the database and the duration. You can search the entries by
@@ -146,7 +146,7 @@ The history is in the `localStorage` of the browser. The console replaces each
 string literal of `CREATE USER` and `ALTER USER` with `'********'`. This means
 that the history doesn't contain passwords.
 
-## Work with results
+## Work with results {#work-with-results}
 
 How a statement shows its result:
 
@@ -161,7 +161,7 @@ The grid styles each cell by its type. Blobs show as hex. `NUMERIC` shows its ex
 `JSONB` shows the document in PostgreSQL text form, with the full document in a
 tooltip. A JSON `null` shows as `null`, and SQL `NULL` shows as `NULL`.
 
-### Paging
+### Paging {#paging}
 
 A `SELECT` without a final `LIMIT` or `OFFSET` loads one page of `MaxRows` rows
 (default `1000`). This includes `WITH … SELECT`. **Fetch more** adds the next
@@ -173,7 +173,7 @@ page. You should add `ORDER BY` when the page order must be stable.
   load up to `MaxRows` rows. The console warns when it cuts the
   result.
 
-### Sort and filter
+### Sort and filter {#sort-and-filter}
 
 Click a column header to sort ascending. Click again for descending, and a
 third time to remove the sort. `NUMERIC` sorts by exact value, and `NULL` sorts
@@ -184,7 +184,7 @@ first.
 | Query tab | The loaded rows. Use **Filter loaded rows** to filter. |
 | Data tab (**Edit/View Data**) | The table, on the server. A header click adds `ORDER BY`, and the **WHERE** box adds a condition. The console writes the new query into the editor of the tab. |
 
-### Copy cells
+### Copy cells {#copy-cells}
 
 Click a cell to select it. Shift+click or drag to select a rectangle.
 Ctrl/Cmd+A selects all the loaded rows, and Esc clears the selection.
@@ -202,7 +202,7 @@ pastes as cells. Right-click a cell for other formats:
 A copy contains the loaded rows only. A new sort or filter clears the
 selection. **Fetch more** clears it too.
 
-### Export
+### Export {#export}
 
 **Export** in the results toolbar downloads the loaded rows as CSV or JSON. The
 export uses the sort and filter of the grid, and it doesn't execute the query
@@ -216,7 +216,7 @@ To export all the rows of a table, right-click it and choose **Export Table**. T
 stops at `MaxRows` rows, and it warns when it cuts the result. For a full
 logical backup, use [camus-dump](/docs/camus-dump).
 
-## Query plans
+## Query plans {#query-plans}
 
 Execute `EXPLAIN` or one of its forms, such as `EXPLAIN (ANALYZE)`. The
 results toolbar then shows a **Table | Steps | Graph**
@@ -273,7 +273,7 @@ to select its operator.
 
 For the operator names and plan fields, see [EXPLAIN](/docs/explain).
 
-## Browse and change the schema
+## Browse and change the schema {#browse-and-change-the-schema}
 
 The sidebar shows a tree of the databases and their objects, such as tables and
 functions. Under each table, you can see objects such as its columns and
@@ -294,7 +294,7 @@ Hover over an object for details. For example, a foreign key shows its parent
 table and its actions. A function shows its compile state on the node that
 answered, such as `compiled`.
 
-### Context menus
+### Context menus {#context-menus}
 
 Right-click an object for its actions. Each **Drop** asks for confirmation.
 
@@ -334,7 +334,7 @@ the SQL in the editor.
   default. For more information, see
   [C# extensions](/docs/csharp-extensions#inline-functions).
 
-## Edit rows
+## Edit rows {#edit-rows}
 
 **Edit/View Data** on a table opens a data tab. Each row gets **Edit** and
 **Delete** actions, also on the right-click menu of the row. The tab sorts and
@@ -353,7 +353,7 @@ filters the rows on the server.
 
 After an edit or a delete, the tab executes its query again.
 
-## Administration
+## Administration {#administration}
 
 **Administration** in the app bar opens views of one node: the node that
 answered the connection of the console.
@@ -377,7 +377,7 @@ The other panels need a superuser. Statement statistics contain the SQL of
 other users, and backups cover all the databases on the node. To inspect
 another node in these panels, change the console connection.
 
-### Check node resources
+### Check node resources {#check-node-resources}
 
 **Node** shows the free space of each engine volume against the write
 watermark, and the CPU and memory use. *Below watermark* means that the node
@@ -385,7 +385,7 @@ returns `CADB0536` for writes. Click **Take reading** to refresh, or turn on
 automatic readings at 5-second intervals. For more information, see
 [Node stats](/docs/node-stats).
 
-### Find expensive statements
+### Find expensive statements {#find-expensive-statements}
 
 [Statement statistics](/docs/statement-stats) are off by default. Turn them on
 for the node:
@@ -398,14 +398,14 @@ In **Statements**, take two readings to compare an interval, or turn on the
 10-second refresh. You can filter by SQL text or database, and sort by columns
 such as total time and calls. **Reset baseline** returns to cumulative totals.
 
-### Review index usage
+### Review index usage {#review-index-usage}
 
 **Index usage** can filter to drop candidates: non-unique indexes that get
 writes but no reads. The counters reset when the node restarts. Before you drop
 an index, check each node over a representative workload. For more
 information, see [Index usage](/docs/index-usage).
 
-### Manage backups
+### Manage backups {#manage-backups}
 
 The **Backups** panel needs a backup configuration on the server, and it uses
 the REST backup API. Set `BackupEndpoint` when the console connects over gRPC,
@@ -414,7 +414,7 @@ coordinator: the node that [leads](/docs/concepts#leader) the backup metadata
 of the cluster. For more information, see
 [Backup and restore](/docs/backup-and-restore).
 
-## Configuration
+## Configuration {#configuration}
 
 The console reads the `CamusDB` section of `appsettings.json`. You can set a key
 from the environment with the `CamusDB__` prefix, for example
@@ -444,7 +444,7 @@ store.
 The UI state, such as the open SQL tabs, is stored in the `localStorage` of
 the browser. The dark or light theme is stored in a cookie. The console doesn't store a password or a token in the browser.
 
-## Authentication
+## Authentication {#authentication}
 
 CamusDB authentication is off by default, and the console then sends no
 credentials. On a server started with `CAMUSDB_AUTH_ENABLED=true`, sign in with
@@ -477,7 +477,7 @@ A user without `SELECT` on a table sees the table name in the schema tree, and
 `CADB0516` to `CADB0519`, see
 [Error codes](/docs/error-codes#common-user-facing-errors).
 
-### Token-only consoles
+### Token-only consoles {#token-only-consoles}
 
 Set `CamusDB__RequireAccessToken=true` when another system issues tokens, such
 as an SSO broker or a [vendor launch](#vendor-launch), and nobody types a
@@ -488,7 +488,7 @@ user name or a password from any caller returns an error.
   server, the console connects without an identity.
 - If `User` or `Password` is also set, the console doesn't start.
 
-### TLS
+### TLS {#tls}
 
 With authentication on, a request with credentials over HTTP without TLS
 returns an error, except from loopback. For each server that isn't on loopback, use an `https://`
@@ -500,7 +500,7 @@ endpoint.
   loopback. Set `CamusDB__AllowInsecureCredentials=true` only when another layer,
   such as a VPN, protects that link.
 
-## Deploy on a network
+## Deploy on a network {#deploy-on-a-network}
 
 The console doesn't have a separate sign-in. Anyone who can reach it can use
 its CamusDB connection with all its privileges, also for DDL and backups.
@@ -521,7 +521,7 @@ option of Docker. The proxy is then the only way in. A bare `-p 8080:8080`
 listens on all host addresses, and on Linux the firewall rules of Docker
 bypass `ufw`.
 
-### Endpoint safety
+### Endpoint safety {#endpoint-safety}
 
 **Configure** and vendor launch payloads can change the CamusDB endpoint. The
 console process opens that URL. This means that a visitor could make it reach
@@ -546,7 +546,7 @@ supported. An invalid entry stops the startup. The configured
 `CamusDB:Endpoint` is always accepted. If neither control is set, the console
 logs a warning at startup.
 
-### Security controls
+### Security controls {#security-controls}
 
 The console limits failed sign-ins and vendor launch requests, and the open
 browser connections of each client address. All these controls are on by
@@ -573,7 +573,7 @@ These controls use the socket peer address, and they ignore
 visitors have the address of the proxy. Configure trusted forwarded headers, or
 raise the limits and enforce limits at the proxy.
 
-## Vendor launch
+## Vendor launch {#vendor-launch}
 
 Another product can open the console under a different brand name. The CamusDB
 access token doesn't go to the browser of the user. Use it when your
@@ -624,7 +624,7 @@ environment variable.
   until it expires, and a reload restores the vendor session. To limit this,
   shorten `SessionLifetimeMinutes`.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [camus-cli](/docs/camus-cli)
 - [camus-dump](/docs/camus-dump)

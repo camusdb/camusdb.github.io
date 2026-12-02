@@ -10,7 +10,7 @@ applications or customers on one CamusDB node or cluster. Each database has
 separate tables and grants. As in PostgreSQL or
 MySQL, a client selects a database before it works with tables.
 
-## When to use a separate database
+## When to use a separate database {#when-to-use-a-separate-database}
 
 Use a separate database to keep one set of data apart from another:
 
@@ -26,7 +26,7 @@ the retention window. You can also grant a user access to one database only.
 However, a [backup](/docs/backup-and-restore) always covers all databases on the
 node.
 
-## Create a database
+## Create a database {#create-a-database}
 
 You must create a database before you use it:
 
@@ -48,7 +48,7 @@ With authentication enabled, a database on which you have no grant returns the
 same error. This means that a user can't find out whether a hidden database
 exists.
 
-## Connect to a database
+## Connect to a database {#connect-to-a-database}
 
 You can select the database in the following ways:
 
@@ -57,7 +57,7 @@ You can select the database in the following ways:
 - The database name in a request to the [HTTP API](/docs/http-api) or the
   [gRPC API](/docs/grpc-api).
 
-## Branch a database
+## Branch a database {#branch-a-database}
 
 ```camussql
 CREATE DATABASE feature_checkout BRANCH FROM app;
@@ -68,7 +68,7 @@ to test a feature or a migration on realistic data. The source database doesn't
 change. For more information, see
 [Database branching](/docs/database-branching).
 
-## List databases
+## List databases {#list-databases}
 
 ```camussql
 SHOW DATABASES;
@@ -87,7 +87,7 @@ To list the branches of a database, or the parents of a branch, use
 `SHOW BRANCHES FROM` and `SHOW ANCESTORS FROM`. For more information, see
 [Inspect the branches](/docs/database-branching#inspect-the-branches).
 
-## Drop a database
+## Drop a database {#drop-a-database}
 
 ```camussql
 DROP DATABASE IF EXISTS app;
@@ -104,7 +104,7 @@ To recover it, use `CREATE DATABASE ... RELINK TO`. For more information, see
 
 A database with a branch can't be dropped. Drop the branches first.
 
-## Rename a database
+## Rename a database {#rename-a-database}
 
 The following two statements are the same:
 
@@ -130,7 +130,7 @@ transaction is rolled back.
 A rename to a name that exists returns `CADB0012`. A rename to a reserved name
 returns `CADB0018`.
 
-## Reserved names
+## Reserved names {#reserved-names}
 
 The following names are reserved:
 
@@ -142,7 +142,7 @@ The following names are reserved:
 A `CREATE DATABASE` or a rename to one of these names returns
 `CADB0018 DatabaseNameReserved`. The check ignores case.
 
-## Error codes
+## Error codes {#error-codes}
 
 | Code | Name | Typical cause |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ A `CREATE DATABASE` or a rename to one of these names returns
 | `CADB0508` | `DatabaseHasLiveDescendants` | A `DROP DATABASE` on a database that has branches. Drop the branches first. |
 | `CADB0510` | `OrphanNotFound` | A `CREATE DATABASE ... RELINK TO` uses an orphan ID that doesn't exist, was recovered, or was deleted. |
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Tutorial](/docs/intro)
 - [Database branching](/docs/database-branching)

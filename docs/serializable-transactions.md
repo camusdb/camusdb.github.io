@@ -25,7 +25,7 @@ COMMIT;
 Use `ROLLBACK` to discard the changes. For more syntax, see
 [Transactions in SQL](/docs/sql-transactions).
 
-## Isolation levels
+## Isolation levels {#isolation-levels}
 
 Isolation controls what a transaction sees when other clients change data.
 
@@ -66,7 +66,7 @@ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
 After a read or a write, `SET TRANSACTION` returns `CADB0400`.
 
-## Read-only and read-write modes
+## Read-only and read-write modes {#read-only-and-read-write-modes}
 
 A **serializable read-only transaction** gives a report one consistent view of
 the data across several queries.
@@ -97,7 +97,7 @@ work can wait, or it can return a retryable error.
 An autocommit `SELECT` reads one snapshot at either isolation level. It doesn't
 protect a write in a later request.
 
-### Read Committed snapshots and limits
+### Read Committed snapshots and limits {#read-committed-snapshots-and-limits}
 
 In an explicit pessimistic Read Committed transaction, each `SELECT` reads a
 committed snapshot taken when that statement starts. It also sees the earlier
@@ -122,7 +122,7 @@ value in a separate statement, you don't get the same protection.
 In an optimistic transaction, reads use the latest committed values, and they
 are validated at commit. See [Locking strategy](#pessimistic-and-optimistic-locking).
 
-## Handle conflicts and limits
+## Handle conflicts and limits {#handle-conflicts-and-limits}
 
 A conflict can abort a transaction even when its SQL is valid. Retry the unit of
 work from `BEGIN`, including its reads and application checks. CamusDB doesn't
@@ -141,7 +141,7 @@ A snapshot read can wait a short time for a commit that is in progress. If that
 wait doesn't finish within its budget, the statement returns the retryable
 `CADB0504`.
 
-## Explicit row-locking reads
+## Explicit row-locking reads {#explicit-row-locking-reads}
 
 Use [SELECT FOR UPDATE](/docs/sql-queries#for-update) to lock rows before you
 change them in the same explicit transaction. The locks last until commit or
@@ -157,7 +157,7 @@ read-only transaction, it returns `CADB0400`.
 An autocommit `FOR UPDATE` releases its locks when the statement commits. This
 means that it can't protect a later request.
 
-### Row-lock waits
+### Row-lock waits {#row-lock-waits}
 
 At either isolation level, a pessimistic write or a plain `FOR UPDATE` can
 wait for a held row lock. A transaction can wait if it is older than the
@@ -219,7 +219,7 @@ value, and the transaction can get a conflict later. `0` turns off the wait,
 and the longest wait is `1000` ms. For more information, see the
 [settings reference](/docs/settings-reference).
 
-## Guarantees across nodes
+## Guarantees across nodes {#guarantees-across-nodes}
 
 A committed transaction is atomic and durable, and no transaction reads
 uncommitted data. Writes to several [partitions](/docs/concepts#partition), or

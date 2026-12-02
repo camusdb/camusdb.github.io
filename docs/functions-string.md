@@ -32,7 +32,7 @@ An argument of another type returns `CADB0400`. Some of these functions also
 take a `BYTES` value and count bytes. For more information, see
 [Text functions that also take bytes](/docs/functions-bytes#text-functions-that-also-take-bytes).
 
-## Examples
+## Examples {#examples}
 
 In these examples, the `robots` table has the names `'  R2-D2 '` and `'T-800'`.
 
@@ -59,7 +59,7 @@ SELECT concat('robot-', 7, '-', true);
 -- 'robot-7-true'
 ```
 
-## Case and white space
+## Case and white space {#case-and-white-space}
 
 The search functions compare characters exactly, and they are case-sensitive.
 For example, `contains('Robot', 'robot')` returns `false`. To ignore case, apply
@@ -78,7 +78,7 @@ The SQL-standard forms `TRIM(BOTH 'x' FROM name)` and
 `SUBSTRING(name FROM 2 FOR 3)` return an error. Use `trim(name, 'x')` and
 `substring(name, 2, 3)`.
 
-## substring rules
+## substring rules {#substring-rules}
 
 A start below 1 uses up part of the length, as in PostgreSQL.
 
@@ -92,7 +92,7 @@ SELECT substring('abcde', 9);     -- ''
 A start past the end returns an empty string. A negative length returns
 `CADB0400`, also when the start is past the end.
 
-## Join values as text
+## Join values as text {#join-values-as-text}
 
 `concat` converts each argument to text and joins the results. It uses the
 same text form as `to_string`. For example, a `UUID` becomes lowercase text with
@@ -109,7 +109,7 @@ SELECT concat('R2', NULL, '-D2'); -- 'R2-D2'
 SELECT 'R2' || NULL || '-D2';     -- NULL
 ```
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Regex functions](/docs/functions-regex)
 - [Bytes functions](/docs/functions-bytes)

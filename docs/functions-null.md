@@ -12,7 +12,7 @@ values for a boolean condition.
 Most scalar functions return `NULL` when an argument is `NULL`. These functions
 don't.
 
-## The functions
+## The functions {#the-functions}
 
 | Function | Returns | Result |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ don't.
 
 For the common type, see [Type rules](#type-rules).
 
-## Examples
+## Examples {#examples}
 
 Return a label when `tag` is `NULL`:
 
@@ -64,7 +64,7 @@ SELECT COALESCE(NULLIF(tag, ''), 'untagged') AS tag
 FROM items;
 ```
 
-## IF
+## IF {#if}
 
 Use `IF(condition, true_result, else_result)` for a conditional value:
 
@@ -79,7 +79,7 @@ returns the third. The condition must be `BOOL`: `IF(1, 2, 3)` returns
 `CADB0400`. The two results need a common type, as the branches of a `CASE`
 expression do.
 
-## NULLIF
+## NULLIF {#nullif}
 
 `nullif(value, other)` is the opposite of `ifnull`. It is the same as
 `CASE WHEN value = other THEN NULL ELSE value END`.
@@ -92,7 +92,7 @@ expression do.
   the `INT64` value `1`.
 - Both arguments are evaluated.
 
-## GREATEST and LEAST
+## GREATEST and LEAST {#greatest-and-least}
 
 Use `GREATEST` for a lower bound, or `LEAST` for an upper bound:
 
@@ -112,7 +112,7 @@ order. This means that `NaN` is above infinity, and that string comparison is
 case-sensitive: `GREATEST('a', 'B')` returns `'a'`. To compare values across
 rows, use `MAX` or `MIN`.
 
-## Type rules
+## Type rules {#type-rules}
 
 These functions and `CASE` use the same
 [conditional result rules](/docs/data-types#conditional-result-types). The
@@ -135,7 +135,7 @@ The error message names the two types:
 CamusException (CADB0400): No common type for the results of COALESCE: Integer64 and String; write a CAST to make the types agree
 ```
 
-## Evaluation order
+## Evaluation order {#evaluation-order}
 
 `COALESCE` and its two-argument forms evaluate the arguments from left to
 right. They stop at the first value that isn't `NULL`:

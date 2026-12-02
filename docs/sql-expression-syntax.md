@@ -31,7 +31,7 @@ SELECT
 FROM series;
 ```
 
-## Digit separators
+## Digit separators {#digit-separators}
 
 A numeric literal can have one underscore between two digits to group them.
 The underscores don't change the value.
@@ -51,7 +51,7 @@ is an identifier.
 Hexadecimal number literals, such as `0xFF`, aren't supported. They return
 `CADB0400`. For a bytes value, write `X'FF'`.
 
-## The `%` operator
+## The `%` operator {#the--operator}
 
 `a % b` is the remainder of `a / b`. It has the same precedence as `*` and `/`,
 and it groups from left to right.
@@ -86,7 +86,7 @@ The precedence of `^` is the same as in PostgreSQL.
 Write `-(2 ^ 2)` for -4 and `2 ^ (3 ^ 2)` for 512. For `NULL` arguments and
 errors, see [pow](/docs/functions-math).
 
-## Operator precedence
+## Operator precedence {#operator-precedence}
 
 The table lists the operators from the tightest binding to the loosest. A row
 with left grouping groups from left to right. Use parentheses to make a mixed
@@ -119,7 +119,7 @@ old `a = b IS NULL` can be stored as `a = (b IS NULL)`. To use the current
 grouping, check `SHOW CREATE VIEW` or `SHOW CREATE TABLE`, and create the
 definition again.
 
-## LIKE and ILIKE patterns
+## LIKE and ILIKE patterns {#like-and-ilike-patterns}
 
 `LIKE` matches the full string. `%` matches any sequence of characters,
 including an empty one. `_` matches one Unicode code point, such as an emoji.
@@ -153,7 +153,7 @@ can change. A materialized view has its old rows until the next refresh. Escape
 literal underscores and backslashes in stored patterns where needed. During an
 upgrade, servers of different versions can give different results.
 
-## IN-list values
+## IN-list values {#in-list-values}
 
 An `IN` or `NOT IN` list can contain columns as well as literals and
 parameters.
@@ -168,7 +168,7 @@ row, and it can't use an index. Other expressions in a list, such as
 `IN (quantity + 1, 2)`, return `CADB0406`. Use a subquery or separate
 comparisons for those cases.
 
-## The `::` cast
+## The `::` cast {#the--cast}
 
 `x::type` is a short form of `CAST(x AS type)`. It uses the same type names as
 `CAST`, such as `text` and `int`. For the list, see
@@ -186,7 +186,7 @@ only `b` is cast. To cast a larger expression, put it in parentheses, as in
 `(a + b)::text`. `SHOW CREATE VIEW` and `CHECK` constraints show the
 `CAST(x AS type)` form.
 
-## Array subscripts
+## Array subscripts {#array-subscripts}
 
 `value[n]` reads element `n` of an array. The first element is `1`.
 
@@ -207,7 +207,7 @@ A subscript works in any expression, such as a `WHERE` condition or a `CHECK`
 constraint. Array slices such as `tags[1:2]` aren't supported. An update of one
 element, such as `UPDATE t SET tags[1] = 'x'`, isn't supported either.
 
-## Array elements
+## Array elements {#array-elements}
 
 Each element of `ARRAY[...]` can be any expression, such as a cast or an
 aggregate.
@@ -226,7 +226,7 @@ would infer.
 For the type rules, see [Array literals](/docs/data-types#array-literals). For
 functions such as `cardinality`, see [Array functions](/docs/functions-array).
 
-## Subqueries in expressions
+## Subqueries in expressions {#subqueries-in-expressions}
 
 A subquery in parentheses can be a value in an expression.
 
@@ -244,7 +244,7 @@ An uncorrelated subquery is executed once. For the correlated positions and
 examples, see
 [Subqueries in WHERE](/docs/joins-and-subqueries#subqueries-in-where).
 
-## Quantified comparisons
+## Quantified comparisons {#quantified-comparisons}
 
 A quantified comparison compares a value with each element of an array, or
 with each row of a subquery. All comparison operators work with each
@@ -293,7 +293,7 @@ apply to it, and its rows can have different types. Each row is compared with
 the left operand by the same rule that the operator uses outside a quantifier.
 An `ARRAY[...]` literal returns an error if the elements have no common type.
 
-### NULL rules
+### NULL rules {#null-rules}
 
 The result is the same as the expansion with `OR` and `AND`, and it uses their
 `NULL` rules.
@@ -320,7 +320,7 @@ fails if the result is `false`. This means that `CHECK ('banned' <> ALL (tags))`
 allows a `NULL` array. It also allows an array that contains a `NULL` element
 and no `'banned'`.
 
-### Stored form
+### Stored form {#stored-form}
 
 Some forms are membership tests, and they are stored in an equivalent form.
 Stored definitions and `EXPLAIN` show that form.
@@ -345,7 +345,7 @@ gets an extra pair of parentheses.
 | `x >= ANY (tags)` | `x >= ANY (tags)` |
 | `x <> ANY (SELECT y FROM u)` | `x <> ANY ((SELECT y FROM u))` |
 
-### Index use
+### Index use {#index-use}
 
 An `ARRAY[...]` literal becomes an `IN` list only in a membership form, when all
 its elements are constants or parameters. The planner can then use an index on
@@ -356,7 +356,7 @@ call, which is evaluated for each row.
 ordering operator, such as `<`, don't use an index either. They are evaluated
 for each row.
 
-### Forms that return an error
+### Forms that return an error {#forms-that-return-an-error}
 
 - A quantifier with no argument, or with more than one argument, returns
   `CADB0406`.
@@ -369,7 +369,7 @@ A column can have a quantifier name, such as `any`. The word is a quantifier
 only when an argument in parentheses follows it on the right side of a
 comparison.
 
-## JSONB operators
+## JSONB operators {#jsonb-operators}
 
 CamusDB supports the PostgreSQL operators for `JSONB` documents, such as `->>`
 and `@>`. For the full list, see [Operators](/docs/json#operators).
@@ -399,7 +399,7 @@ the `#`, and they return no error. camus-cli 0.19.0 sends `#` to the server as
 XOR. Update the shell before you use XOR in it.
 :::
 
-## Characters and statement boundaries
+## Characters and statement boundaries {#characters-and-statement-boundaries}
 
 An unknown character outside quoted text or a comment returns `CADB0406` with
 its line and column. For example, an unexpected backslash or a `$` by itself is

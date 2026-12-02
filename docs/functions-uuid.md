@@ -23,7 +23,7 @@ You should store UUIDs in a `UUID` column. A UUID is stored as a 128-bit value,
 and its index encoding has the same sort order as the values. This means that a `UUID` column
 uses less memory and disk than the same value as `STRING` text.
 
-## The functions
+## The functions {#the-functions}
 
 | Function | Returns | Description |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ column default, the function is called once for each inserted row.
 A `UUID` default must be a `UUID` column. On a `STRING` column, the default
 returns `CADB0400`.
 
-## Choose a generator
+## Choose a generator {#choose-a-generator}
 
 A version 7 UUID starts with the time. This means that new values are near each
 other in an index. A version 4 UUID is random, and new values are spread over
@@ -67,7 +67,7 @@ INSERT INTO import_jobs (id, source_name)
 VALUES (gen_uuid_v4(), 'external-import');
 ```
 
-## Literals and casts
+## Literals and casts {#literals-and-casts}
 
 A `UUID` value can be written as one of the following strings:
 
@@ -107,7 +107,7 @@ SELECT CAST('550e8400-e29b-41d4-a716-446655440000' AS GUID);
 
 Malformed text in an `INSERT` or a `CAST` returns `CADB0400 InvalidInput`.
 
-## Filters and indexes
+## Filters and indexes {#filters-and-indexes}
 
 You can use a `UUID` column as a primary key, in unique and secondary indexes,
 and in equality and range filters:

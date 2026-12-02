@@ -4,6 +4,8 @@
 // There are various equivalent ways to declare your Docusaurus config.
 // See: https://docusaurus.io/docs/api/docusaurus-config
 
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import camusTheme from './src/prism/camusTheme.js';
 
 // The Google Fonts subsets of JetBrains Mono leave out box-drawing characters,
@@ -17,6 +19,72 @@ const monoSymbols =
   codePointRange(0x2500, 0x257f) + // box drawing
   codePointRange(0x2190, 0x2199) + // arrows
   '▲▶▼◀'; // triangles
+
+// Docusaurus copies static/ into the output of each locale. The playground
+// loads its engine from /playground-engine/, and docs/book.md links to /book/,
+// so a locale under its own path, such as /es/, does not need these copies.
+// A single-locale build (`docusaurus build --locale es`) is served from the
+// root and keeps them.
+const ROOT_ONLY_STATIC_DIRS = ['book', 'playground-engine'];
+
+function rootOnlyStaticPlugin() {
+  return {
+    name: 'root-only-static',
+    async postBuild({outDir, baseUrl, i18n}) {
+      if (!baseUrl.endsWith(`/${i18n.currentLocale}/`)) {
+        return;
+      }
+      await Promise.all(
+        ROOT_ONLY_STATIC_DIRS.map((dir) =>
+          fs.rm(path.join(outDir, dir), {recursive: true, force: true}),
+        ),
+      );
+    },
+  };
+}
+
+// A Docusaurus dev server serves one locale. `npm run start` (scripts/start.mjs)
+// runs one dev server per locale and sets CAMUSDB_DOCS_DEV_ES_PORT. The
+// English server forwards /es/ to the Spanish server, so both languages and
+// the language menu work on one URL. The Spanish hot-reload socket uses
+// /es/ws, so that it goes through the same forward.
+function devLocalesPlugin(context) {
+  const esPort = process.env.CAMUSDB_DOCS_DEV_ES_PORT;
+  return {
+    name: 'dev-locales',
+    configureWebpack(config, isServer) {
+      if (!esPort || isServer) {
+        return {};
+      }
+      if (context.i18n.currentLocale === 'es') {
+        return {
+          // This server writes generated code to .docusaurus-es (see
+          // scripts/start.mjs). The webpack disk cache stores module paths, so
+          // it needs its own name, or it keeps paths into .docusaurus.
+          ...(config.cache &&
+            typeof config.cache === 'object' && {
+              cache: {name: `${config.cache.name}-${path.basename(context.generatedFilesDir)}`},
+            }),
+          devServer: {
+            client: {webSocketURL: {pathname: '/es/ws'}},
+            webSocketServer: {type: 'ws', options: {path: '/es/ws'}},
+          },
+        };
+      }
+      return {
+        devServer: {
+          proxy: [
+            {
+              context: (pathname) => pathname === '/es' || pathname.startsWith('/es/'),
+              target: `http://localhost:${esPort}`,
+              ws: true,
+            },
+          ],
+        },
+      };
+    },
+  };
+}
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -50,12 +118,16 @@ const config = {
     `https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=${encodeURIComponent(monoSymbols)}&display=swap`,
   ],
 
-  // Even if you don't use internationalization, you can use this field to set
-  // useful metadata like html lang. For example, if your site is Chinese, you
-  // may want to replace "en" with "zh-Hans".
+  // English is served from the root and Spanish from /es/. A page with no
+  // Spanish file in i18n/es/ shows the English text, with a notice. To see the
+  // translation status, run `python3 scripts/translation-status.py`.
   i18n: {
     defaultLocale: 'en',
-    locales: ['en'],
+    locales: ['en', 'es'],
+    localeConfigs: {
+      en: {label: 'English', htmlLang: 'en'},
+      es: {label: 'Español', htmlLang: 'es'},
+    },
   },
 
   headTags: [
@@ -76,6 +148,8 @@ const config = {
   ],
 
   plugins: [
+    rootOnlyStaticPlugin,
+    devLocalesPlugin,
     [
       '@docusaurus/plugin-client-redirects',
       {
@@ -105,11 +179,14 @@ const config = {
           sidebarPath: './sidebars.js',
           editUrl:
             'https://github.com/camusdb/camusdb.github.io/tree/main/',
+          // A translated page links to its file in i18n/<locale>/.
+          editLocalizedFiles: true,
         },
         blog: {
           showReadingTime: true,
           editUrl:
             'https://github.com/camusdb/camusdb.github.io/tree/main/',
+          editLocalizedFiles: true,
         },
         theme: {
           customCss: './src/css/custom.css',
@@ -132,9 +209,10 @@ const config = {
         // Search-only key. Safe to commit; never put the crawler key here.
         apiKey: '4bce7f90e4896c3f699731e08db06a09',
         indexName: 'camusdb_github_io_spbbubi3jt_pages',
-        // The site is single-locale and unversioned, so contextual filtering
-        // by docusaurus_tag would only ever exclude valid results.
-        contextualSearch: false,
+        // Filters results by the language of the page (language:en or
+        // language:es). The docs are unversioned, so the docusaurus_tag filter
+        // matches every record.
+        contextualSearch: true,
       },
       navbar: {
         title: 'CamusDB',
@@ -163,6 +241,10 @@ const config = {
             to: '/playground',
             label: 'Playground',
             position: 'left',
+          },
+          {
+            type: 'localeDropdown',
+            position: 'right',
           },
           {
             href: 'https://github.com/camusdb/camusdb',

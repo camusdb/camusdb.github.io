@@ -16,7 +16,7 @@ You don't need to coordinate ports and startup order by hand. The source and
 runnable examples are in
 [camusdb-aspire](https://github.com/camusdb/camusdb-aspire).
 
-## Choose a package
+## Choose a package {#choose-a-package}
 
 | Package | Install in | Purpose | Target frameworks |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ image `docker.io/camusdb/camusdb:0.19.0` by default. To use a different image,
 set the image tag, as shown in
 [Authentication and server options](#authentication-and-server-options).
 
-## Add CamusDB to the AppHost
+## Add CamusDB to the AppHost {#add-camusdb-to-the-apphost}
 
 Install the package in your AppHost project:
 
@@ -85,7 +85,7 @@ flowchart TD
 The AppHost creates the database only. Manage the tables and migrations through
 your application or your migration workflow.
 
-## Run a local cluster
+## Run a local cluster {#run-a-local-cluster}
 
 Use `AddCamusDBCluster` to develop against replication and to try node
 failures. You don't need to configure peers or export certificates. The default
@@ -110,7 +110,7 @@ TLS on the container network, and its port isn't published to the host. The
 client HTTP and gRPC endpoints use plaintext. This means that the setup is for
 local development only. When your machine stops, all the nodes stop.
 
-### Readiness and connections
+### Readiness and connections {#readiness-and-connections}
 
 Each node checks `/v1/cluster/health`. At the first startup, all the nodes must
 be healthy before the AppHost creates databases and starts the services that
@@ -134,7 +134,7 @@ cluster have endpoint lists in `Uri` and `GrpcUri`, and `Database` for a
 database resource. A cluster doesn't have single-endpoint properties, such as
 `Host`.
 
-### Configure all the nodes
+### Configure all the nodes {#configure-all-the-nodes}
 
 To apply common image or environment settings, use `ConfigureNodes`:
 
@@ -151,7 +151,7 @@ use an odd node count: three nodes tolerate one unavailable node, and five
 tolerate two. `nodes: 1` uses cluster mode, but it doesn't have redundancy. See
 [Growing a one-node cluster](/docs/growing-a-one-node-cluster).
 
-## Register the ADO.NET client
+## Register the ADO.NET client {#register-the-adonet-client}
 
 Install the package in the service project:
 
@@ -186,7 +186,7 @@ shares the endpoint health and access-token state, and a transient
 `CamusConnection`. Open an injected connection before you execute commands. For
 the rest of the driver API, see the [.NET driver](/docs/dotnet-driver).
 
-### Multiple databases
+### Multiple databases {#multiple-databases}
 
 In the AppHost, reference each database resource from the service. Then use
 keyed registrations to choose a connection:
@@ -200,7 +200,7 @@ For example, in an endpoint, resolve the orders connection with
 `[FromKeyedServices("orders")] CamusConnection connection`. The attribute is in
 `Microsoft.Extensions.DependencyInjection`.
 
-## Register an EF Core context
+## Register an EF Core context {#register-an-ef-core-context}
 
 Install the package in the service project:
 
@@ -239,7 +239,7 @@ builder.AddCamusDBDbContext<AppDbContext>("appdb",
 
 For entity mapping and migrations, see the [EF Core provider](/docs/ef-core).
 
-## Connection strings and protocols
+## Connection strings and protocols {#connection-strings-and-protocols}
 
 The AppHost exposes `http` on container port 5095 and `grpc` on 5096. The host
 ports are assigned dynamically, unless you pass `httpPort` and `grpcPort` to
@@ -274,7 +274,7 @@ variables, for example `Host` as `APPDB_HOST`:
 | `Database` | The database, for a database resource. |
 | `Username`, `Password` | The credentials, with authentication. |
 
-## Authentication and server options
+## Authentication and server options {#authentication-and-server-options}
 
 Authentication is off by default. To turn it on, pass a secret parameter:
 
@@ -309,7 +309,7 @@ builder.AddCamusDB("camus")
     .WithEnvironment("CAMUS_INITIAL_PARTITIONS", "8");
 ```
 
-## Client configuration and observability
+## Client configuration and observability {#client-configuration-and-observability}
 
 Both service integrations read `ConnectionStrings:{connectionName}`, which
 `WithReference` normally supplies. To run a service with no AppHost, you can
@@ -351,7 +351,7 @@ Configure the health endpoints and OpenTelemetry exporters in your service,
 usually through the Aspire service defaults. The integration doesn't expose a
 health endpoint or configure an exporter.
 
-## Run the sample application
+## Run the sample application {#run-the-sample-application}
 
 The `playground` directory of the repository has an AppHost and a minimal API
 with `GET /todos` and `POST /todos`:
@@ -376,7 +376,7 @@ dotnet run --project playground/CamusDB.AppHost -- --Playground:Authentication=t
 dotnet run --project playground/CamusDB.AppHost -- --Playground:ClusterNodes=3
 ```
 
-### Try the three-node Notes example
+### Try the three-node Notes example {#try-the-three-node-notes-example}
 
 The repository also has a
 [cluster example](https://github.com/camusdb/camusdb-aspire/tree/main/examples/ClusterExample)

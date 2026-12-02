@@ -82,7 +82,7 @@ INSERT INTO orders (id, customer_id, total) VALUES
 
 </details>
 
-## Join forms
+## Join forms {#join-forms}
 
 CamusDB supports four join forms in the `FROM` clause.
 
@@ -102,7 +102,7 @@ JOIN b ON b.a_id = a.id
 LEFT JOIN c ON c.b_id = b.id;
 ```
 
-## Inner joins
+## Inner joins {#inner-joins}
 
 `JOIN` and `INNER JOIN` are equivalent. This query lists the posts of each user.
 
@@ -164,7 +164,7 @@ ORDER BY u.role;
 2 rows in set (00:00:00.0017451)
 ```
 
-## Outer joins
+## Outer joins {#outer-joins}
 
 A left outer join returns all rows of the left side, also the rows that don't
 match.
@@ -234,7 +234,7 @@ PostgreSQL.
 A `RIGHT JOIN` whose left operand is a join returns `CADB0533`. Rewrite the
 query with the preserved table on the left side, often with a derived table.
 
-## Cross joins
+## Cross joins {#cross-joins}
 
 `CROSS JOIN` returns the Cartesian product, which pairs each row of one side
 with each row of the other.
@@ -249,7 +249,7 @@ It is the same as the comma form without an equality predicate. When all
 sources are cross joins, CamusDB can take an equality from the `WHERE` clause and plan
 it as a join predicate.
 
-### How joins execute
+### How joins execute {#how-joins-execute}
 
 For an inner or left outer join with an equality key, the planner picks one of
 three strategies.
@@ -282,7 +282,7 @@ rows. The output is the same either way.
 CamusDB doesn't use a broadcast hash join for a left outer join. A remote probe
 can return matches, but it can't produce the padded rows of the preserved side.
 
-### Comma joins
+### Comma joins {#comma-joins}
 
 For compatibility, CamusDB supports comma joins. An equality predicate in the
 `WHERE` clause becomes a join condition. A predicate on one source is a filter.
@@ -297,7 +297,7 @@ ORDER BY u.amount;
 Prefer an explicit `JOIN ... ON` in new code. It separates the join condition
 from the filters, which makes both easier to read and change.
 
-### Serializable transactions and join indexes
+### Serializable transactions and join indexes {#serializable-transactions-and-join-indexes}
 
 In a Serializable read-write transaction, joins and subquery reads protect
 matching rows and absent keys, just as single-table reads do. The locks last
@@ -310,7 +310,7 @@ protection. Parameters are resolved during join planning, and an indexed
 pessimistic and optimistic Serializable locking. Read-only snapshots take no
 such locks. See [Transactions and isolation](/docs/serializable-transactions).
 
-## Current join limits
+## Current join limits {#current-join-limits}
 
 `FULL JOIN` and `FULL OUTER JOIN` aren't supported yet. They return
 `CADB0533`, or a syntax error when the left table has an alias. `NATURAL JOIN`
@@ -339,7 +339,7 @@ These rules also apply in expressions, such as a `CASE` branch or a function
 argument. The rules for [CHECK definitions](/docs/check-constraints) and
 [RETURNING](/docs/sql-writes#returning) also apply.
 
-### Scalar subqueries
+### Scalar subqueries {#scalar-subqueries}
 
 A scalar subquery returns one column, and it stands for a single value.
 
@@ -355,7 +355,7 @@ Zero rows give `NULL`. More than one row is an error. `SELECT *` and
 all subquery kinds, such as `IN` and `ANY`. More than one expanded column
 returns an error.
 
-### Subqueries in projections and writes
+### Subqueries in projections and writes {#subqueries-in-projections-and-writes}
 
 This statement compares each product with the highest price.
 
@@ -399,7 +399,7 @@ A correlated subquery returns `CADB0533` in some positions. Examples are
 `HAVING` and the select list of a query that groups or aggregates. For all the
 positions, see the table at the start of this section.
 
-### Correlated values
+### Correlated values {#correlated-values}
 
 A correlated subquery can compute a value for each outer row. Your application
 doesn't need a separate request for each row.
@@ -451,7 +451,7 @@ skip the error. Name errors and known type errors fail before rows are read.
 `EXPLAIN` can therefore read data for an inner query. It doesn't execute the
 outer query. See [EXPLAIN](/docs/explain).
 
-### IN and NOT IN
+### IN and NOT IN {#in-and-not-in}
 
 `IN` and `NOT IN` take a correlated or uncorrelated subquery that returns
 exactly one column.
@@ -492,7 +492,7 @@ also for a `NULL` outer value. Use `NOT EXISTS` when the inner column can be
 Correlated forms are evaluated for each outer row. The semi-join and anti-join
 rewrite applies to eligible uncorrelated forms.
 
-### EXISTS
+### EXISTS {#exists}
 
 `EXISTS` works with correlated and uncorrelated subqueries. Only the existence
 of a row matters, so the inner select list can be `*` or any columns.
@@ -561,7 +561,7 @@ the full query pipeline. CamusDB can reuse results for repeated outer values in
 one statement. See
 [correlated subquery planning](/docs/query-planning#correlated-subqueries).
 
-## Derived tables
+## Derived tables {#derived-tables}
 
 A derived table is a `SELECT` in parentheses in the `FROM` clause. It needs an
 alias. Without one, the query returns a syntax error.
@@ -743,7 +743,7 @@ A list runs as a derived table of `UNION ALL` rows. For thousands of reusable
 rows, use a stored table. `EXPLAIN` shows the list as a `values` node with the
 detail `alias=v, rows=N`.
 
-## Check the plan
+## Check the plan {#check-the-plan}
 
 Plan choice matters most for queries with several sources. `EXPLAIN` shows the
 chosen join strategy and whether CamusDB used an index.

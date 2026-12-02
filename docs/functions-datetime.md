@@ -21,7 +21,7 @@ returns `CADB0400`. Its time zone is ambiguous. You can also write
 [typed literals](/docs/data-types#typed-datetime-literals), such as
 `DATE '2024-06-15'`.
 
-## Units
+## Units {#units}
 
 | Units | Where |
 | --- | --- |
@@ -33,7 +33,7 @@ Plural names, such as `days` and `millennia`, also work. As a part, `week` is th
 ISO 8601 week. `millisecond` and `microsecond` are the fraction of the second
 (0 to 999, and 0 to 999999).
 
-## The functions
+## The functions {#the-functions}
 
 | Function | Returns | Description |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ ISO 8601 week. `millisecond` and `microsecond` are the fraction of the second
 | `last_day(value)` | `DATE` | The last day of the UTC month of `value`. |
 | `to_char`, `to_timestamp`, `to_date`, `date_format`, `str_to_date` | | See [Pattern formatting and parsing](#pattern-formatting-and-parsing). |
 
-## Time zones
+## Time zones {#time-zones}
 
 Use a time zone to group orders by local business day or show an event in a
 user's local time. `date_trunc`, `date_part`, and `to_char` accept an optional
@@ -93,7 +93,7 @@ their target node has a different version of the zone data. An
 [expression index](/docs/sql-indexes#expression-indexes) cannot use these
 three-argument forms.
 
-## Transaction, statement, and clock time
+## Transaction, statement, and clock time {#transaction-statement-and-clock-time}
 
 The clock functions follow PostgreSQL:
 
@@ -108,7 +108,7 @@ The clock functions follow PostgreSQL:
 Use `now()` for one time across a transaction. To measure elapsed time in a
 transaction, use `clock_timestamp()`.
 
-## MySQL shortcuts
+## MySQL shortcuts {#mysql-shortcuts}
 
 Each shortcut takes a temporal value and returns one of its UTC parts:
 
@@ -132,7 +132,7 @@ SELECT EXTRACT(year FROM '2024-06-16'), dayofweek('2024-06-16'), week('2024-01-0
 -- 2024, 1, 1
 ```
 
-## Typed results
+## Typed results {#typed-results}
 
 You can insert the result of a temporal function into a temporal column, or
 compare it with one, and you don't need a cast:
@@ -152,7 +152,7 @@ FROM events;
 `date_add` returns a `DATETIME`. This means that a day added to a `DATE` gives a
 datetime at UTC midnight. A `DATE` and a `DATETIME` can be compared.
 
-## Examples
+## Examples {#examples}
 
 ```camussql
 SELECT current_timestamp(), now(), current_date();
@@ -202,7 +202,7 @@ returns `CADB0400`, and the message names the part. Years must be from 1 to
 rounds up to 60 seconds goes to the next minute. A `makedate` day after the end
 of the year continues into the next year. A day below 1 returns `CADB0400`.
 
-## Interval functions
+## Interval functions {#interval-functions}
 
 Use [intervals](/docs/data-types#intervals) to compute calendar ages or to
 group timestamps into buckets:
@@ -251,7 +251,7 @@ origin. A
 value before the origin goes to the bucket before it. A `NULL` argument of an
 interval function returns `NULL`.
 
-### Extracting interval fields
+### Extracting interval fields {#extracting-interval-fields}
 
 `EXTRACT` and `date_part` read the parts of an interval, and they don't
 normalize them:
@@ -270,7 +270,7 @@ remaining month.
 
 The calendar positions, such as `dow`, can't be extracted from an interval. They return `CADB0400`.
 
-## NULLs and errors
+## NULLs and errors {#nulls-and-errors}
 
 The functions return `NULL` if an argument is `NULL`. This also applies to
 `EXTRACT` and the MySQL shortcuts.
@@ -282,7 +282,7 @@ The following conditions return `CADB0400`:
 - A Unix timestamp outside the supported range.
 - A date or time overflow.
 
-## Pattern formatting and parsing
+## Pattern formatting and parsing {#pattern-formatting-and-parsing}
 
 These functions format a `DATE` or `DATETIME` as text with a pattern, or parse
 text into a value. There are two pattern languages:
@@ -321,7 +321,7 @@ SELECT date_format(created, '%W %M %e, %Y') FROM events;
 SELECT * FROM events WHERE created >= str_to_date('June 17, 2024', '%M %e, %Y');
 ```
 
-### Rules for all patterns
+### Rules for all patterns {#rules-for-all-patterns}
 
 - **UTC is the default.** Pass a [time zone](#time-zones) to `to_char` to format the local time.
 - **Names are English.** Month and day names don't change with the server
@@ -335,7 +335,7 @@ SELECT * FROM events WHERE created >= str_to_date('June 17, 2024', '%M %e, %Y');
   text is cached. This means that a literal pattern isn't compiled again for each
   row.
 
-### PostgreSQL template patterns
+### PostgreSQL template patterns {#postgresql-template-patterns}
 
 Keywords are case-sensitive, as in PostgreSQL. A numeric field has an upper-case
 and a lower-case spelling, such as `YYYY` and `yyyy`. A name field has three
@@ -373,7 +373,7 @@ spellings, and the spelling sets the case of the printed name.
 Other characters print as written. Put letters in double quotes. A letter can start a keyword. For example, write `'YYYY-MM-DD"T"HH24:MI:SS'` for
 the ISO 8601 form.
 
-### MySQL specifiers
+### MySQL specifiers {#mysql-specifiers}
 
 | Specifier | Format output | Notes |
 |-----------|---------------|-------|
@@ -401,7 +401,7 @@ the ISO 8601 form.
 Another specifier returns `CADB0400`. MySQL prints the letter, which hides
 mistakes in the pattern.
 
-### How parsing works
+### How parsing works {#how-parsing-works}
 
 The parse functions are strict. Text that doesn't
 match the pattern returns `CADB0400`. The message quotes the text and the
@@ -456,7 +456,7 @@ The clock fields follow these rules:
 
 `to_date` reads and checks the time fields, and then it returns the date only.
 
-#### Two-digit and three-digit years
+#### Two-digit and three-digit years {#two-digit-and-three-digit-years}
 
 The short year fields, such as `YY` and `%y`, give the nearest year to 2020, as
 in PostgreSQL:
@@ -471,13 +471,13 @@ in PostgreSQL:
 `YYYY` and `%Y` read the year as written. For example, `26` with `YYYY` is the
 year 26.
 
-### Pattern result types
+### Pattern result types {#pattern-result-types}
 
 `str_to_date` returns `DATETIME`. In MySQL, the pattern decides whether it
 returns `DATE` or `DATETIME`. In CamusDB, the result type comes from the
 argument types. For a `DATE`, use `to_date(text, pattern)`.
 
-### Differences from PostgreSQL
+### Differences from PostgreSQL {#differences-from-postgresql}
 
 - **Separators.** PostgreSQL lets any separator in the pattern match any
   separator in the text, and it skips extra spaces. CamusDB requires the same
@@ -501,7 +501,7 @@ argument types. For a `DATE`, use `to_date(text, pattern)`.
 - **Not supported.** Number formatting, such as `to_char(123, '999')`. These template keywords aren't supported either:
   `TH FX TM CC J RM A.M. P.M. BC AD TZH TZM SSSS`.
 
-### Differences from MySQL
+### Differences from MySQL {#differences-from-mysql}
 
 - **Unknown specifiers.** MySQL prints the letter. CamusDB returns an error.
 - **Strict parse.** MySQL allows some text that doesn't match the pattern, and

@@ -32,7 +32,7 @@ The table lists failures that Caraxes found. Its checks now guard against them.
 | Placement | Placement / range-split / leader-balancer bugs that appear when all [partitions](/docs/concepts#partition) carry work. |
 | Measurement | False performance results, for example from a saturated client or from a comparison of builds. |
 
-## Quick start
+## Quick start {#quick-start}
 
 A run needs three things on the host.
 
@@ -51,7 +51,7 @@ Caraxes builds the node image from `docker/Dockerfile` in your CamusDB
 checkout. This means that a run tests the code on your disk. CI can use the
 exit code directly. See [Exit codes](#exit-codes).
 
-## How a run works
+## How a run works {#how-a-run-works}
 
 `run` does the full cycle in eight steps.
 
@@ -96,7 +96,7 @@ The `run` command has four flags that you use often.
 | `--run-root <dir>` | Sets the directory for run output. The default is `./runs`. |
 | `--correctness-only` | Shows recovery time and throughput recovery, but they don't fail the run. Use it on CI machines of unknown speed. The correctness checks apply as usual. |
 
-## Scenario files
+## Scenario files {#scenario-files}
 
 A scenario is one YAML file. Its `name` is required, and it uses the pattern
 `[a-z0-9][a-z0-9-]*`. This scenario kills a random node for 20 seconds during a
@@ -143,7 +143,7 @@ checks:
 A duration has the unit `ms`, `s`, `m`, or `h`, as in `250ms`. A bare number
 means seconds.
 
-## Workloads
+## Workloads {#workloads}
 
 Each workload kind has a different correctness check. Choose the kind by the failure
 that you want to catch.
@@ -178,7 +178,7 @@ split settings starts as normal, and no split happens. Set
 VACUOUS means that the run didn't test what it claims to test. See
 [Key-range sharding](/docs/key-range-sharding).
 
-### Isolation checks with Elle
+### Isolation checks with Elle {#isolation-checks-with-elle}
 
 [Elle](https://github.com/jepsen-io/elle) is the isolation checker from the
 Jepsen project. The three Elle workloads record each attempt in
@@ -265,7 +265,7 @@ elle:
 Elle writes `elle-result.json`. `valid? = true` passes, and `false` fails.
 `unknown` also fails. It means that the search didn't prove the model.
 
-## Faults
+## Faults {#faults}
 
 The `nemesis` block injects faults while the workload is in progress. Event
 times count from the start of the workload container, which includes the
@@ -322,7 +322,7 @@ workload ends. `min_interval` defaults to `10s`, and `max_interval` to `20s`.
 `duration` defaults to `10s`. A `random` schedule can't pick the
 `sql` fault.
 
-### Disk faults
+### Disk faults {#disk-faults}
 
 `fill-disk` needs `cluster.data_tmpfs_mb`, which puts `/data` on a size-capped
 RAM disk. The full node must refuse writes with `CADB0536`
@@ -344,7 +344,7 @@ nemesis:
     - { at: 7m, fault: slow-disk, target: camus2, duration: 60s, write_bps: 2097152 }
 ```
 
-### Storage corruption
+### Storage corruption {#storage-corruption}
 
 `disk-corrupt` kills the node with SIGKILL, damages one data file on its
 volume, and restarts the node when the fault heals. It doesn't work with
@@ -362,7 +362,7 @@ volume, and restarts the node when the fault heals. It doesn't work with
 See `scenarios/corrupt-store-sst-bitflip-rf1.yml` and
 `scenarios/corrupt-store-sst-bitflip-rf3.yml`.
 
-### Clock skew
+### Clock skew {#clock-skew}
 
 `clock-skew` needs `cluster.clock_skew: true`. It moves only the node's wall
 clock. `offset_ms` can't be `0`, and it must be within ±12 hours. That clock feeds CamusDB's [hybrid logical clock](/docs/concepts#hlc)
@@ -378,7 +378,7 @@ nemesis:
     - { at: 15s, fault: clock-skew, target: camus1, duration: 20s, offset_ms: 10000 }
 ```
 
-### Range splits
+### Range splits {#range-splits}
 
 `split` divides one key space of a table in the workload database at its median
 key. At the scheduled time, it calls
@@ -396,7 +396,7 @@ scheduled split didn't commit or didn't start.
 
 See `scenarios/bank-split-kill-window.yml`.
 
-### Backups and node replacement
+### Backups and node replacement {#backups-and-node-replacement}
 
 With `cluster.backups: true`, the `backup` fault takes backups during the load,
 and Caraxes grades their cost. `backup_kind` is `incremental` (the default),
@@ -431,7 +431,7 @@ nemesis:
 
 See [Backup and restore](/docs/backup-and-restore).
 
-### Online schema changes
+### Online schema changes {#online-schema-changes}
 
 The `sql` fault executes one statement on a node during the workload, such as
 `CREATE INDEX` or `ALTER TABLE ... ADD COLUMN`. The `sql` key is the
@@ -454,7 +454,7 @@ After the workload, `schema_verify` checks the result of the change.
 
 See `scenarios/schema-add-column-kill.yml` and `scenarios/schema-index-kill.yml`.
 
-## Verdict
+## Verdict {#verdict}
 
 A scenario passes when all three conditions are true.
 
@@ -502,7 +502,7 @@ the error rate falls to 1 percent or below. It writes the results to
 The node health and divergent-apply checks apply to all scenarios, also to
 those that inject no faults.
 
-## Capacity evidence
+## Capacity evidence {#capacity-evidence}
 
 A throughput number alone is easy to misread. Caraxes records the context that
 explains it.
@@ -537,7 +537,7 @@ their coefficient of variation is 10 percent or less. It also shows the spread
 between them, as context. `CamusDB.Workload compare` returns an error for two
 results from different builds or workload shapes. See [Workload utility](/docs/workload-utility).
 
-## Matrix sweeps
+## Matrix sweeps {#matrix-sweeps}
 
 A matrix tests each combination of settings and writes one report.
 
@@ -568,7 +568,7 @@ The axes are `locking`, `isolation`, `txn_mode`, `nodes`, `sharding`,
 test one cell. The sweep writes `matrix-report.md` and `matrix.json`, and it
 exits with a nonzero code if a cell failed.
 
-## Leader-balance test
+## Leader-balance test {#leader-balance-test}
 
 This test checks the leader balancer on an idle cluster.
 
@@ -581,7 +581,7 @@ checks that the balancer moves leadership back. The test passes when the node ge
 least half of its fair share and the leadership spread is close to even.
 `leader-balance` takes `--skip-build`.
 
-## Cluster commands
+## Cluster commands {#cluster-commands}
 
 These commands manage a cluster outside a test run.
 
@@ -599,7 +599,7 @@ Nodes are named `camus1` to `camusN`. Node `i` publishes REST on host port
 `15095 + i - 1` and gRPC on `16095 + i - 1`. A Caraxes cluster can then run
 next to a local server on ports 5095 and 5096.
 
-## Cluster spec
+## Cluster spec {#cluster-spec}
 
 Only `name` is required. Caraxes checks the spec before it starts anything. An
 invalid `--spec` file exits with code `2`. An invalid `cluster` block in a
@@ -640,7 +640,7 @@ scenario or matrix file exits with code `1`.
 | `log_levels` | `{}` | Log level per category, for a diagnostic run. |
 | `env` | `{}` | Extra environment variables for all nodes. |
 
-## Workload keys
+## Workload keys {#workload-keys}
 
 `workload` keys map to [`CamusDB.Workload`](/docs/workload-utility) flags.
 A chaos run tests behavior under faults. Its defaults put less load on the
@@ -691,7 +691,7 @@ cluster than the defaults of the standalone tool.
 | `predicate_max_writes_per_group`, `predicate_max_txn_length` | `12`, `3` | `predicate` only: writes per group, steps per transaction. |
 | `predicate_read` | `index` | `predicate` only: `index` / `scan` / `range`. |
 
-## Artifacts
+## Artifacts {#artifacts}
 
 Each run writes to `runs/`, or to the directory that `--run-root` sets. You can
 delete the files, but they are the evidence
@@ -714,7 +714,7 @@ Use it to trace a verdict back to its code.
 | `runs/matrix/<name>/` | `matrix-report.md` and `matrix.json`. The cells are in `cells/scenarios/<cell>/`, and their clusters are in `cells/clusters/`. |
 | `runs/leader-balance/<cluster>/` | `leader-balance.md` and `leaders.jsonl`. |
 
-## Exit codes
+## Exit codes {#exit-codes}
 
 | Code | Meaning |
 |---|---|
@@ -723,7 +723,7 @@ Use it to trace a verdict back to its code.
 | `2` | The command line or a `--spec` file is invalid, or a scenario or matrix file has a YAML error or an unknown key. |
 | `130` | Stopped with Ctrl-C. |
 
-## Bundled scenarios and CI
+## Bundled scenarios and CI {#bundled-scenarios-and-ci}
 
 | File or family | Tests |
 |---|---|
@@ -761,7 +761,7 @@ GitHub Actions starts these workflows on a schedule.
 Not covered yet: block-device faults through device-mapper. They need root
 access on the host.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Workload utility](/docs/workload-utility): the load generator that Caraxes
   uses.

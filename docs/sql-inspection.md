@@ -8,7 +8,7 @@ Use `SHOW` and `DESCRIBE` to see the schema and the state of a database. For
 example, you can check a table before a migration, or find the grants of a user.
 This page lists the statements and links to the pages with the details.
 
-## Databases
+## Databases {#databases}
 
 ```camussql
 SHOW DATABASES;
@@ -18,7 +18,7 @@ SHOW DATABASE;
 `SHOW DATABASES` lists the databases. `SHOW DATABASE` shows the current
 database and its comment, if it has one.
 
-### Branches
+### Branches {#branches}
 
 ```camussql
 SHOW BRANCHES FROM prod;
@@ -34,7 +34,7 @@ For a database that isn't a branch, the result is empty.
 
 For more information, see [Database branching](/docs/database-branching).
 
-## Tables and columns
+## Tables and columns {#tables-and-columns}
 
 ```camussql
 SHOW TABLES;
@@ -58,7 +58,7 @@ least one privilege.
 output includes the comments, the secondary indexes with their `INCLUDE`
 columns, and the foreign keys.
 
-## Views
+## Views {#views}
 
 ```camussql
 SHOW VIEWS;
@@ -82,7 +82,7 @@ object. For more information, see [Views](/docs/views) and
 `SHOW COLUMNS` and `DESCRIBE` work on views and materialized views.
 `SHOW INDEXES` works on materialized views.
 
-## Indexes
+## Indexes {#indexes}
 
 ```camussql
 SHOW INDEXES FROM robots;
@@ -93,7 +93,7 @@ The `Include` column lists the extra columns of a covering index. The `Key`
 column gives the SQL key list, including any expressions. For more
 information, see [Indexes](/docs/sql-indexes).
 
-## Recoverable objects
+## Recoverable objects {#recoverable-objects}
 
 ```camussql
 SHOW ORPHAN DATABASES;
@@ -105,7 +105,7 @@ pass its `id` to `CREATE DATABASE ... RELINK TO` or `CREATE TABLE ... RELINK TO`
 For more information, see
 [Recover dropped objects](/docs/recover-dropped-objects).
 
-## Grants
+## Grants {#grants}
 
 ```camussql
 SHOW GRANTS;
@@ -116,7 +116,7 @@ SHOW GRANTS FOR myapp;
 user, and it needs a superuser. For more information, see
 [Authentication and authorization](/docs/sql-authentication).
 
-## Query plans
+## Query plans {#query-plans}
 
 ```camussql
 EXPLAIN SELECT * FROM robots WHERE year = 2024;
@@ -127,7 +127,7 @@ EXPLAIN (ANALYZE) SELECT * FROM robots WHERE year = 2024 LIMIT 5;
 
 For the output, see [EXPLAIN](/docs/explain).
 
-## Statistics
+## Statistics {#statistics}
 
 ```camussql
 SHOW STATISTICS FOR robots;
@@ -156,7 +156,7 @@ background. For more information, see
 [Automatic analyze](/docs/automatic-analyze) and
 [Query planning](/docs/query-planning).
 
-## Workload statistics
+## Workload statistics {#workload-statistics}
 
 ```camussql
 SHOW STATEMENT STATS;
@@ -172,7 +172,7 @@ collection is on by default.
 
 Both statements need a superuser. The counters are kept in memory, for one node.
 
-## Extensions
+## Extensions {#extensions}
 
 ```camussql
 SHOW EXTENSIONS;
@@ -191,7 +191,7 @@ column shows one of the following values:
 To check a deployment, compare `version` and `sha256` on each node. For all
 columns, see [C# extensions](/docs/csharp-extensions#inspect-loaded-extensions).
 
-## Range placement
+## Range placement {#range-placement}
 
 ```camussql
 SHOW RANGES FROM TABLE robots;
@@ -208,7 +208,7 @@ partition's [leader](/docs/concepts#leader) is on this node.
 
 For more information, see [SHOW RANGES](/docs/show-ranges).
 
-## Raft partitions
+## Raft partitions {#raft-partitions}
 
 Use `SHOW PARTITIONS` to check which nodes lead or host partitions and to spot
 replicas that are falling behind.
@@ -235,7 +235,7 @@ database selection and transaction state. When authentication is enabled, it
 requires a superuser. To locate the partition that serves a table or index
 span, use [SHOW RANGES](/docs/show-ranges).
 
-## Node state
+## Node state {#node-state}
 
 These `SHOW` statements show the state of the server. With authentication
 enabled, they need a superuser. However, any user can see their own rows in

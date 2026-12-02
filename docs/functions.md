@@ -26,7 +26,7 @@ To add your own scalar functions in C#, see
 [C# extensions](/docs/csharp-extensions). The same extension system also
 supports table functions, aggregates, row triggers, and stored procedures.
 
-## Categories
+## Categories {#categories}
 
 - [Session functions](/docs/functions-session) return the current database and
   user.
@@ -62,7 +62,7 @@ running totals for each row. They use
 `OVER (...)`. You can use them in the select list and in the final `ORDER BY`
 only.
 
-## Nulls and volatile functions
+## Nulls and volatile functions {#nulls-and-volatile-functions}
 
 Most functions return `NULL` when an argument is `NULL`.
 [Null functions](/docs/functions-null) covers the exceptions, such as `coalesce`

@@ -28,7 +28,7 @@ Compared with editing `config.yml` on each node and restarting it:
 Settings that define a node, such as its data directory, can only change in
 `config.yml`, with a restart.
 
-## Which settings you can change
+## Which settings you can change {#which-settings-you-can-change}
 
 Each setting has a mutability and a scope. Both appear in
 [`SHOW VARIABLES`](/docs/show-variables).
@@ -67,7 +67,7 @@ SHOW VARIABLES;                     -- value, type, default, source, mutability,
 SHOW VARIABLES LIKE 'ttl_%';        -- filtered by name
 ```
 
-## Change a setting
+## Change a setting {#change-a-setting}
 
 ```camussql
 SET CLUSTER SETTING max_mutations_per_transaction = 40000;
@@ -113,7 +113,7 @@ Cluster settings are stored in one [partition](/docs/concepts#partition). Its
 [leader](/docs/concepts#leader), the node that coordinates its writes, commits
 each change. A node that receives the statement forwards it to the leader.
 
-## Undo a change
+## Undo a change {#undo-a-change}
 
 ```camussql
 RESET CLUSTER SETTING max_mutations_per_transaction;
@@ -123,7 +123,7 @@ RESET CLUSTER SETTING max_mutations_per_transaction;
 configuration again, in the order shown in [Precedence](#precedence). A node
 whose `config.yml` sets the key goes back to that value.
 
-## Precedence
+## Precedence {#precedence}
 
 For a `runtime` setting, a node uses the first value it finds in this list:
 
@@ -139,7 +139,7 @@ The `source` column of `SHOW VARIABLES` shows where a node's value comes from:
 `cluster`, `cli`, `env`, `config`, or `default`. Use it to see why a node
 doesn't use the value in its `config.yml`.
 
-## List the cluster settings
+## List the cluster settings {#list-the-cluster-settings}
 
 ```camussql
 SHOW CLUSTER SETTINGS;
@@ -170,7 +170,7 @@ removed. An empty result means that no cluster settings exist.
 `SHOW VARIABLES` shows the values that the current node uses, after it merges
 the cluster settings with its local configuration.
 
-## Confirm that a change reached all nodes
+## Confirm that a change reached all nodes {#confirm-that-a-change-reached-all-nodes}
 
 `SHOW VARIABLES` describes only the node that receives the statement. To check a
 change, run it on each node:
@@ -188,7 +188,7 @@ the value doesn't change, check the node's connection to the leader of the
 settings partition. Then look in the node's logs for a warning about a failed
 apply.
 
-## Errors
+## Errors {#errors}
 
 Three of these errors use the code `CADB0400`. Read the message to tell them
 apart:
@@ -205,18 +205,18 @@ A `kahuna.*` key also returns the restart-class error.
 A rejected change isn't written. The cluster settings and the node's
 configuration don't change.
 
-## Standalone mode
+## Standalone mode {#standalone-mode}
 
 The three statements also work on a single node, with the same validation and
 persistence. A single-node deployment can change settings live with no cluster.
 
-## Startup
+## Startup {#startup}
 
 A node starts with its file configuration. It switches to the cluster settings
 before it serves queries. This means that a restarted node can't disagree with
 the cluster.
 
-## Permissions
+## Permissions {#permissions}
 
 With authentication enabled, the three statements require a superuser. Other
 users get `CADB0517`
@@ -225,7 +225,7 @@ users get `CADB0517`
 
 With authentication disabled, any caller can run the three statements.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Configuration](/docs/configuration) for the full list of settings and how a
   node reads its configuration at startup.

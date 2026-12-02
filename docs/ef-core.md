@@ -30,19 +30,19 @@ For an Aspire application, use the
 [.NET Aspire integration](/docs/aspire#register-an-ef-core-context) to register a
 pooled context with health checks and telemetry.
 
-## Sample application
+## Sample application {#sample-application}
 
 CamusShop is a robot store that uses the EF Core provider for migrations and for
 a checkout with serializable retries. See the
 [CamusShop advanced sample](/docs/advanced-samples#camusshop).
 
-## Install
+## Install {#install}
 
 ```bash
 dotnet add package CamusDB.EntityFrameworkCore
 ```
 
-### Supported versions
+### Supported versions {#supported-versions}
 
 The package has a build for each EF Core major version. NuGet selects the build
 for your target framework:
@@ -61,7 +61,7 @@ also for copies that plugins load. The AppContext switch
 `CamusDB.EntityFrameworkCore.DisableEfCoreVersionCheck` turns off the check. Use
 it only for diagnosis.
 
-## Configure the provider
+## Configure the provider {#configure-the-provider}
 
 Register the provider with `UseCamusDB(...)`:
 
@@ -93,7 +93,7 @@ public sealed class AppDbContext : DbContext
 }
 ```
 
-## Reuse an existing connection
+## Reuse an existing connection {#reuse-an-existing-connection}
 
 To share a `CamusConnection`, or to manage a transaction outside the context,
 pass the connection:
@@ -111,7 +111,7 @@ var options = new DbContextOptionsBuilder<AppDbContext>()
 The `DbContext` doesn't own a connection that you pass, and it doesn't dispose
 it.
 
-## Define a model
+## Define a model {#define-a-model}
 
 Map an ObjectId primary key with the `"id"` or `"oid"` store type. If the client
 should create the ObjectId, mark the property as generated on add:
@@ -169,7 +169,7 @@ modelBuilder.Entity<Robot>(b =>
 A row that breaks the check constraint throws a `DbUpdateException`. Its inner
 `CamusException` has the code `CADB0303`.
 
-## Type mapping
+## Type mapping {#type-mapping}
 
 The provider supports the following CLR-to-store mappings:
 
@@ -228,7 +228,7 @@ A vector property can be `float[]` or `byte[]` with
 [`IsVector(dimensions)`](#vector-queries). It is stored as packed bytes. It
 isn't a SQL array.
 
-## Create tables
+## Create tables {#create-tables}
 
 `EnsureCreated()` creates the tables of the model. If the database doesn't
 exist, it creates the database first:
@@ -249,9 +249,9 @@ necessary.
 await ctx.Database.EnsureDeletedAsync();
 ```
 
-## Basic CRUD
+## Basic CRUD {#basic-crud}
 
-### Insert
+### Insert {#insert}
 
 ```csharp
 await using var ctx = new AppDbContext(options);
@@ -268,7 +268,7 @@ ctx.Robots.Add(new Robot
 await ctx.SaveChangesAsync();
 ```
 
-### Query
+### Query {#query}
 
 ```csharp
 await using var ctx = new AppDbContext(options);
@@ -280,7 +280,7 @@ List<Robot> active = await ctx.Robots
     .ToListAsync();
 ```
 
-### Update
+### Update {#update}
 
 ```csharp
 await using var ctx = new AppDbContext(options);
@@ -292,7 +292,7 @@ robot.Price = 99.0;
 await ctx.SaveChangesAsync();
 ```
 
-### Delete
+### Delete {#delete}
 
 ```csharp
 await using var ctx = new AppDbContext(options);
@@ -304,7 +304,7 @@ ctx.Robots.Remove(robot);
 await ctx.SaveChangesAsync();
 ```
 
-### Bulk update and delete
+### Bulk update and delete {#bulk-update-and-delete}
 
 Use EF Core `ExecuteUpdateAsync()` and `ExecuteDeleteAsync()` when the change
 can execute as one statement on the server. The entities aren't loaded into the
@@ -354,7 +354,7 @@ For more information, see [Joined writes](/docs/sql-writes#joined-writes).
 Bulk operations skip the change tracker, as in other EF Core providers. A
 provider-managed row-version token doesn't change, unless you set it.
 
-## LINQ translation
+## LINQ translation {#linq-translation}
 
 The provider translates the common relational query shapes to CamusDB SQL:
 
@@ -396,7 +396,7 @@ var top = await ctx.Customers
     .ToListAsync();
 ```
 
-### Inline and parameter collections
+### Inline and parameter collections {#inline-and-parameter-collections}
 
 An inline or parameter array that you use in other ways than `Contains` becomes a
 `VALUES` source. This needs CamusDB 0.18.4 or later. `Contains` expands to `IN`:
@@ -411,7 +411,7 @@ An empty parameter array produces no source rows. `Max` or `Min` of an unfiltere
 a subquery over `VALUES`. These collections are local to the query. They aren't
 mapped `ARRAY` columns.
 
-### String members and conversions
+### String members and conversions {#string-members-and-conversions}
 
 String operations execute on the server when they map to CamusDB functions:
 
@@ -472,7 +472,7 @@ List<Person> people = await ctx.People
 `Regex.IsMatch` and `Regex.Replace` translate. `EF.Functions` also has
 `Regexp*` helpers, such as `RegexpCount` and `RegexpSubstr`.
 
-### Math and date arithmetic
+### Math and date arithmetic {#math-and-date-arithmetic}
 
 The following `Math` methods translate to server functions:
 
@@ -524,7 +524,7 @@ Date arithmetic and `TimeSpan` arithmetic translate to
 `DateTime.Now` and `DateTime.Today` aren't supported. The component and `Total*`
 members of `TimeSpan` aren't supported either.
 
-### String concatenation and interpolation
+### String concatenation and interpolation {#string-concatenation-and-interpolation}
 
 String `+` and `string.Concat` translate to SQL `||`. A `NULL` operand is
 treated as an empty string, as in C#. Simple string interpolation also
@@ -542,7 +542,7 @@ translated either. EF
 Core can format these values on the client in the final projection. In a filter
 or an ordering, they raise a translation error.
 
-### Set operations
+### Set operations {#set-operations}
 
 | LINQ | SQL |
 | --- | --- |
@@ -554,7 +554,7 @@ or an ordering, they raise a translation error.
 For the server behavior, see
 [Set operations](/docs/sql-queries#set-operations).
 
-## JSON documents
+## JSON documents {#json-documents}
 
 Document properties map to `JSONB`. A string property needs
 `HasColumnType("jsonb")`. For a GIN index, use `HasMethod("gin")`:
@@ -583,7 +583,7 @@ owned or complex `ToJson()` mapping of EF Core isn't translated either. For
 document operators, use raw SQL. For more information, see
 [JSON documents](/docs/json).
 
-## Vector queries
+## Vector queries {#vector-queries}
 
 Declare a `float[]` or `byte[]` embedding with `IsVector`:
 
@@ -654,7 +654,7 @@ Vector ranking is exact. Use an `OrderBy` on a distance with `Take(k)`. Then the
 server can plan a bounded top-k query. For more information, see
 [Vector search](/docs/vector-search).
 
-## Transactions
+## Transactions {#transactions}
 
 The provider supports EF Core transactions:
 
@@ -670,7 +670,7 @@ await tx.CommitAsync();
 
 With an endpoint pool, all the commands of a transaction go to the same node.
 
-## Transaction defaults
+## Transaction defaults {#transaction-defaults}
 
 Serializable isolation is the server default. To set the default transaction
 options of a context, use the provider options:
@@ -705,7 +705,7 @@ var options = new DbContextOptionsBuilder<AppDbContext>()
 you don't set comes from the connection string. If the connection string
 doesn't set it, the server default applies.
 
-## Retry on serializable conflicts
+## Retry on serializable conflicts {#retry-on-serializable-conflicts}
 
 Serializable is the default isolation level of CamusDB. This means that
 `SaveChangesAsync()` and `CommitTransactionAsync()` can fail when a concurrent
@@ -775,7 +775,7 @@ transaction outside the strategy, the first query or `SaveChangesAsync()` in it
 throws `InvalidOperationException`. This is the standard EF Core rule for a
 retrying strategy.
 
-## Prepared statements
+## Prepared statements {#prepared-statements}
 
 The .NET driver prepares EF Core queries and `SaveChangesAsync()` statements
 automatically, after the same SQL has executed enough times. You don't need EF
@@ -799,7 +799,7 @@ var options = new DbContextOptionsBuilder<AppDbContext>()
 [Prepared statements](/docs/dotnet-driver#prepared-statements) in the driver
 page, and [Prepared statements](/docs/prepared-statements).
 
-## Query result cache
+## Query result cache {#query-result-cache}
 
 To use the CamusDB query result cache for a LINQ query, add `WithCache(...)`.
 The provider adds the `{cache=...}` hint to the generated SQL:
@@ -822,7 +822,7 @@ To evict cache entries, use `EvictCacheAsync(...)` or `EvictAllCacheAsync()` on
 the `CamusConnection`. For more information, see
 [Query result cache](/docs/query-result-cache).
 
-## Migrations
+## Migrations {#migrations}
 
 The provider includes design-time services. This means that the standard EF
 tools can find it:
@@ -897,7 +897,7 @@ change. A change of the column type isn't supported.
 `DropCheckConstraint` emits `DROP CONSTRAINT`. CamusDB finds the named `CHECK`
 or named `NOT NULL` constraint.
 
-## Comments
+## Comments {#comments}
 
 For table and column comments, use the `HasComment` API of EF Core. For index
 comments, use the `HasComment` extension of the provider:
@@ -922,7 +922,7 @@ migrationBuilder.Sql("COMMENT ON DATABASE app IS 'Application database'");
 Comments help people and AI agents that inspect the database through the
 CamusDB MCP server.
 
-## Views
+## Views {#views}
 
 To map a read-only entity to a CamusDB view, use `ToView(...)`:
 
@@ -968,7 +968,7 @@ await ctx.Database.ExecuteSqlRawAsync(
     "REFRESH MATERIALIZED VIEW customer_totals");
 ```
 
-## Truncate tables
+## Truncate tables {#truncate-tables}
 
 To empty a base table, and not load its rows into the change tracker, use
 `TruncateTableAsync(...)`:
@@ -982,7 +982,7 @@ ctx.ChangeTracker.Clear();
 indexes stay the same. You can recover the old contents during the retention
 window. For more information, see [TRUNCATE TABLE](/docs/truncate-table).
 
-## Relationships and foreign keys
+## Relationships and foreign keys {#relationships-and-foreign-keys}
 
 Migrations and `EnsureCreated()` create a CamusDB `FOREIGN KEY` constraint for
 each relationship of the EF model:
@@ -1018,7 +1018,7 @@ optionsBuilder.UseCamusDB(connectionString, o =>
     o.UseForeignKeyConstraints(false));
 ```
 
-## Concurrency
+## Concurrency {#concurrency}
 
 The provider supports two EF Core optimistic-concurrency styles.
 
@@ -1066,7 +1066,7 @@ then occur at `CommitTransactionAsync()`. With optimistic locking, conflicts are
 checked at the commit. For more information, see
 [Locking strategy](/docs/serializable-transactions#pessimistic-and-optimistic-locking).
 
-## Current limitations
+## Current limitations {#current-limitations}
 
 The provider doesn't emulate database features that CamusDB doesn't support:
 

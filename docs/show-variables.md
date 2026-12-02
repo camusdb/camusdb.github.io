@@ -38,14 +38,14 @@ ttl_enabled                       false   bool   true     config   runtime     c
 ttl_span_lease_ms                 30000   int    30000    default  runtime     cluster
 ```
 
-## Effective values
+## Effective values {#effective-values}
 
 The rows show the values that the node uses after all layers are merged.
 `SHOW VARIABLES` doesn't read `config.yml` again. If an environment variable or
 a command-line flag overrides a key, the row shows the override. A key that you
 commented out in `config.yml` shows its built-in default.
 
-## Columns
+## Columns {#columns}
 
 | Column | Meaning |
 | --- | --- |
@@ -72,7 +72,7 @@ hash routing, the row shows `false` with source `default`. You can't change this
 runtime. For more information, see
 [key-range routing mode](/docs/key-range-sharding#the-mode-is-fixed-when-the-cluster-is-created).
 
-## LIKE patterns
+## LIKE patterns {#like-patterns}
 
 The optional pattern matches the variable name. It uses the same
 [wildcards and escapes](/docs/sql-expression-syntax#like-and-ilike-patterns) as
@@ -85,7 +85,7 @@ variable names are lowercase. This means that `LIKE 'TTL_%'` matches no rows.
 A pattern that matches no variable returns no rows. The pattern can be any
 string literal, including an `E'...'` string.
 
-## Secrets and keys that aren't listed
+## Secrets and keys that aren't listed {#secrets-and-keys-that-arent-listed}
 
 Secrets are masked. The output lists `bootstrap_superuser_password`,
 `access_token_server_key`, and `node_secret`, because you might need to know
@@ -106,7 +106,7 @@ To find the port of a node, read the configuration file or the startup banner.
 Computed values, such as the effective spill threshold, aren't listed either.
 The settings that produce them are listed.
 
-## Node-local output
+## Node-local output {#node-local-output}
 
 `SHOW VARIABLES` describes the node that receives the statement. It isn't sent to
 the [leader](/docs/concepts#leader).
@@ -117,7 +117,7 @@ leader would hide these differences. To compare the configuration of a cluster,
 run the statement on each node. The same rule applies to
 [`SHOW ENGINE STATS`](/docs/engine-stats).
 
-## Permissions
+## Permissions {#permissions}
 
 With authentication enabled, the statement requires a superuser. The secrets
 are masked. However, the output shows the full security configuration of the
@@ -126,7 +126,7 @@ node, such as whether TLS is required and the rate limits. Other users get
 
 With authentication disabled, any caller can run the statement.
 
-## Change settings
+## Change settings {#change-settings}
 
 `SHOW VARIABLES` is read-only. CamusDB doesn't support `SET GLOBAL` or session
 variables.
@@ -145,7 +145,7 @@ until you reset it.
 the locking of the current transaction. The `default_*` variables apply to a
 transaction that doesn't set these values.
 
-## See also
+## See also {#see-also}
 
 - [Settings reference](/docs/settings-reference) for the valid values of each
   variable.

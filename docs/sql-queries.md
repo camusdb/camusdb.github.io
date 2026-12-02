@@ -115,7 +115,7 @@ INSERT INTO jobs (id, state) VALUES (1, 'ready'), (2, 'ready'), (3, 'ready'), (4
 
 </details>
 
-## Clause order
+## Clause order {#clause-order}
 
 Write the clauses in this order.
 
@@ -136,7 +136,7 @@ the projection and `DISTINCT` are applied.
 The final `ORDER BY` and the pagination apply last, to the projected result.
 This means that they can use output aliases.
 
-## Select the columns
+## Select the columns {#select-the-columns}
 
 ```camussql
 SELECT * FROM robots;
@@ -161,7 +161,7 @@ Note that this differs from PostgreSQL, which uses the function name or
 `?column?`. Give a computed column an alias if something reads it by name, such
 as a view or a client.
 
-### DISTINCT
+### DISTINCT {#distinct}
 
 `DISTINCT` removes duplicate output rows after the projection. Two `NULL` values
 count as equal.
@@ -214,7 +214,7 @@ When a `NOT NULL` index covers the distinct columns, the planner reads the
 distinct values from that index, and it doesn't build a hash table.
 [`EXPLAIN`](/docs/explain) shows which path is used.
 
-### CASE expressions
+### CASE expressions {#case-expressions}
 
 `CASE` picks a value based on conditions. The searched form checks its
 conditions in order.
@@ -277,7 +277,7 @@ boolean condition, use [`IF(condition, a, b)`](/docs/functions-null#if).
 `CASE` and `END` are reserved keywords. To use one as a column name, see
 [Backticks](/docs/sql#backticks).
 
-## Filter the rows
+## Filter the rows {#filter-the-rows}
 
 ```camussql
 SELECT id, name
@@ -310,7 +310,7 @@ more information, see
 `BETWEEN` includes both bounds. For example, `year BETWEEN 2001 AND 2004`
 includes 2001 and 2004.
 
-### Pattern matching
+### Pattern matching {#pattern-matching}
 
 `LIKE` and `ILIKE` match the full value. `%` matches any number of characters,
 and `_` matches one Unicode code point. `ILIKE` ignores case, also for
@@ -355,7 +355,7 @@ doesn't hang.
 To extract or replace text with a regular expression, see
 [Regex functions](/docs/functions-regex).
 
-### IN lists
+### IN lists {#in-lists}
 
 ```camussql
 SELECT id, name FROM robots WHERE year IN (2020, 2022, 2024);
@@ -435,7 +435,7 @@ If an index gives the requested order, the sort is skipped. This means that
 `ORDER BY` with `LIMIT` on an indexed column is much cheaper than a sort of the
 table. For more information, see [Query planning](/docs/query-planning).
 
-## Parameters
+## Parameters {#parameters}
 
 Placeholders can stand in for values in filters and pagination.
 
@@ -449,7 +449,7 @@ LIMIT @limit;
 The client that sends the statement binds the values. For more information, see
 [Parameters and prepared statements](/docs/prepared-statements).
 
-## Aggregate the rows
+## Aggregate the rows {#aggregate-the-rows}
 
 | Function | Result |
 | --- | --- |
@@ -471,7 +471,7 @@ A column that isn't in `GROUP BY` can't be selected with an aggregate. For
 example, `SELECT name, COUNT(*) FROM robots` returns `CADB0400`. Add
 `GROUP BY name` to fix it.
 
-### GROUP BY
+### GROUP BY {#group-by}
 
 `GROUP BY` takes columns and expressions.
 
@@ -502,7 +502,7 @@ FROM robots
 GROUP BY year + 100;
 ```
 
-### HAVING
+### HAVING {#having}
 
 `HAVING` filters the groups after aggregation. It can use three kinds of item.
 
@@ -581,7 +581,7 @@ Two forms return `CADB0400`.
 - The same CTE name twice in one `WITH`.
 - An index hint on a CTE reference, such as `x@{FORCE_INDEX=...}`.
 
-### Reuse and materialization
+### Reuse and materialization {#reuse-and-materialization}
 
 A CTE that the statement reads once is inlined, as a derived table. A CTE that
 is read more than once is computed once, and the readers share its rows. To
@@ -607,7 +607,7 @@ A `WITH` in parentheses, for example in a subquery, is always inlined, also with
 stored as derived tables. For more information, see
 [Views](/docs/views#cte-bodies).
 
-### Supported statements and limits
+### Supported statements and limits {#supported-statements-and-limits}
 
 `WITH` can start a query or a write statement, such as `UPSERT`. It also works
 in three other places.
@@ -736,7 +736,7 @@ SELECT customer_id FROM archived_orders;
 `UNION` returns each customer once. Use `UNION ALL` when repeated rows matter,
 or when the inputs don't overlap and you want to skip the duplicate check.
 
-### Choose an operation
+### Choose an operation {#choose-an-operation}
 
 Rows match by the values at each column position. In a set operation, `NULL`
 matches `NULL`. This differs from the comparison `NULL = NULL`.
@@ -772,7 +772,7 @@ SELECT customer_id FROM email_opt_outs;
 2 rows in set (00:00:00.0025822)
 ```
 
-### Match columns and types
+### Match columns and types {#match-columns-and-types}
 
 Both queries must return the same number of columns. Columns match by
 position, and the output names come from the leftmost query. A different
@@ -794,7 +794,7 @@ Values are converted before they're compared. For example,
 values has the type `STRING`, but it can take the type of the other operand in
 an enclosing set operation.
 
-### Precedence and pagination
+### Precedence and pagination {#precedence-and-pagination}
 
 `INTERSECT` binds more tightly than `UNION` and `EXCEPT`. `UNION` and `EXCEPT`
 group from left to right. Use parentheses to choose another grouping.
@@ -824,7 +824,7 @@ expression, put the operation in a derived table. A query in parentheses can't
 have a second set of trailing clauses. Keep the clauses in the parentheses, or
 use a derived table.
 
-### Use combined results elsewhere
+### Use combined results elsewhere {#use-combined-results-elsewhere}
 
 You can use a set operation wherever a query can be, such as in a derived table
 or as the source of `INSERT ... SELECT`.
@@ -850,7 +850,7 @@ statement, and the view owner's privileges in a view body.
 All operands read the snapshot of the statement. An `AS OF SYSTEM TIME` clause
 on one operand returns `CADB0409`.
 
-#### Views
+#### Views {#views}
 
 A [view](/docs/views) or a [materialized view](/docs/materialized-views) can
 store a set operation as its body.
@@ -871,7 +871,7 @@ For a set operation in a derived table or a subquery of a view body, list the
 columns. A `*` in those operands returns `CADB0400`. `SHOW CREATE VIEW` shows
 the grouping with parentheses.
 
-### Execution and limits
+### Execution and limits {#execution-and-limits}
 
 `UNION ALL` returns the rows of its operands as they're read. An outer `LIMIT`
 can stop the operands early. `UNION` uses the `DISTINCT` operator. `INTERSECT`
@@ -930,7 +930,7 @@ rows are stored. If you omit it, all input rows are one partition. The window
 sets the output order. To number rows in a repeatable order, add a unique
 column, such as `id`, to the window `ORDER BY`.
 
-### Supported functions
+### Supported functions {#supported-functions}
 
 | Function | Result |
 | --- | --- |
@@ -952,7 +952,7 @@ fallback can be widened to that type, but it can't be narrowed. The fallback is
 used when the requested row is outside the partition. A `NULL` value in an
 existing row is returned as `NULL`.
 
-### Running totals and frames
+### Running totals and frames {#running-totals-and-frames}
 
 A frame selects the rows of the partition that a calculation uses.
 
@@ -1014,7 +1014,7 @@ A window `sum` or `avg` over `FLOAT64` adds exact values and rounds once. Its
 result doesn't depend on the row order. This means that it can differ in the
 last binary digit from a normal aggregate.
 
-### Filter a window result
+### Filter a window result {#filter-a-window-result}
 
 Window functions are computed after the filters and the grouping. To filter on
 a computed rank, use an outer query. This query returns the three largest
@@ -1056,7 +1056,7 @@ orders. Window functions can also use the group keys and aggregates of a
 grouped query, such as `rank() OVER (ORDER BY sum(total) DESC)` with
 `GROUP BY customer_id`.
 
-### Execution and restrictions
+### Execution and restrictions {#execution-and-restrictions}
 
 Window functions are computed on the node that executes the statement, after
 the results of distributed scans and aggregates are collected. Functions with
@@ -1116,7 +1116,7 @@ FOR UPDATE OF jobs NOWAIT;
 `FOR UPDATE`. `FOR SHARE` and `FOR KEY SHARE` aren't supported. `FOR SHARE`
 returns `CADB0533`.
 
-### Choose how to handle held rows
+### Choose how to handle held rows {#choose-how-to-handle-held-rows}
 
 | Option | When another transaction has the row lock |
 | --- | --- |
@@ -1150,7 +1150,7 @@ meet a predicate-lock conflict before it reaches a row lock. The scan can wait
 for that lock even with `NOWAIT`. If it can't wait or its deadline expires,
 it returns `CADB0502`.
 
-### Returned values and lock scope
+### Returned values and lock scope {#returned-values-and-lock-scope}
 
 The statement scans and sorts the candidate rows, and it locks them in batches.
 Then it reads their latest committed values, and it checks `WHERE` again. A
@@ -1168,7 +1168,7 @@ Normal `SELECT` reads of these rows aren't blocked. Another writer or locking
 read of these rows gets a conflict. A later `UPDATE` or `DELETE` in the same
 transaction uses the locks that it already has.
 
-### Restrictions and autocommit
+### Restrictions and autocommit {#restrictions-and-autocommit}
 
 The statement needs the `SELECT` and `UPDATE` privileges on one table. It
 returns `CADB0400` in a read-only transaction and in an optimistic transaction.
@@ -1195,7 +1195,7 @@ Committed. The server default is Serializable.
 executes it and takes real locks. For more information, see
 [locking-read plans](/docs/explain#locking-reads).
 
-## Read a past snapshot
+## Read a past snapshot {#read-a-past-snapshot}
 
 `AS OF SYSTEM TIME` reads a consistent snapshot of the past. Write it after the
 `FROM` source and before `WHERE`.
@@ -1211,7 +1211,7 @@ The clause works on read-only statements in autocommit mode. It applies to the
 full statement, including joins and subqueries. For the formats and the
 retention limits, see [Time-travel reads](/docs/time-travel-reads).
 
-## Force an index
+## Force an index {#force-an-index}
 
 If you know that an index suits a predicate better than the planner's estimate
 suggests, name it in a hint.

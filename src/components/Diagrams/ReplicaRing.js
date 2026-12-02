@@ -1,4 +1,5 @@
 import React from 'react';
+import {translate} from '@docusaurus/Translate';
 import styles from './styles.module.css';
 import {Defs, Icon, Label, TextLines, fitText, listText, measureLabel, normalize, textWidth, useDiagramId} from './shared';
 
@@ -101,7 +102,9 @@ function layout({nodes, leader, center, client, edges}) {
   const startAngle = client ? Math.PI : -Math.PI / 2;
 
   // Leader mode labels each node with its role unless the node sets its own sub.
-  const defaultSub = (i) => (edges === 'ring' ? undefined : i === 0 ? 'Leader' : 'Follower');
+  const leaderSub = translate({id: 'diagrams.replicaRing.leader', message: 'Leader'});
+  const followerSub = translate({id: 'diagrams.replicaRing.follower', message: 'Follower'});
+  const defaultSub = (i) => (edges === 'ring' ? undefined : i === 0 ? leaderSub : followerSub);
   const measured = ordered.map((n, i) =>
     measureLabel(n.label, n.sub === undefined ? defaultSub(i) : n.sub, {
       maxWidth: CARD.w - CARD.textX - 14,

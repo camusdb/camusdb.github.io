@@ -84,7 +84,7 @@ CREATE TABLE payments (
 
 </details>
 
-## Quick example
+## Quick example {#quick-example}
 
 ```camussql
 -- Copy rows between tables
@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS orders_empty AS SELECT * FROM orders WITH NO DATA;
 The source query can use the same features as a standalone `SELECT`, including
 joins and parameters. The source can also be a [view](/docs/views). Reading a view doesn't make the view writable.
 
-## INSERT INTO ... SELECT
+## INSERT INTO ... SELECT {#insert-into--select}
 
 Columns match by position. The first output column of the source goes into the
 first target column, whatever their names are:
@@ -143,7 +143,7 @@ returns `0`.
 An `ORDER BY` in the source is allowed, but it doesn't set the order in which
 rows are stored.
 
-### Handle existing keys
+### Handle existing keys {#handle-existing-keys}
 
 Put `ON CONFLICT` after the source query to skip or update rows that already
 exist. For example, import a stock snapshot and leave the other columns as they
@@ -174,13 +174,13 @@ The target needs a unique index on the conflict columns.
 primary key. For duplicate input rows, privileges, and triggers, see
 [conflict handling](/docs/sql-writes#on-conflict).
 
-### Copy a table into itself
+### Copy a table into itself {#copy-a-table-into-itself}
 
 `INSERT INTO t SELECT ... FROM t` reads the full source before it writes the
 first row. This means that the statement doesn't read the rows it inserts, and
 it always ends.
 
-### Size limit and locks
+### Size limit and locks {#size-limit-and-locks}
 
 A transaction can insert at most `max_mutations_per_transaction` rows (default
 20,000). A larger copy returns `CADB0506`. Split the copy into several
@@ -193,7 +193,7 @@ copy can block writers for a long time. A
 [time travel](#time-travel-recover-historical-data) source doesn't take these
 locks.
 
-## CREATE TABLE ... AS SELECT
+## CREATE TABLE ... AS SELECT {#create-table--as-select}
 
 The new table gets the output columns of the source query, with the types that
 the query returns to a client. For the `order_totals` table from the quick
@@ -226,7 +226,7 @@ column. A NULL parameter creates a STRING column. Write `CAST(@price AS FLOAT64)
 when the type must be fixed. `INSERT ... SELECT` uses the parameter values in
 the same way to determine the types of the source expressions.
 
-### Primary key
+### Primary key {#primary-key}
 
 Each CamusDB table needs a primary key, and a query result doesn't have one.
 CTAS adds a first column, `id OID NOT NULL DEFAULT gen_id()`, as the primary
@@ -237,7 +237,7 @@ CamusDB doesn't use a column from the query as the key, because query results
 can repeat values. To use a key of your choice, create the table first and then
 fill it with `INSERT INTO ... SELECT`.
 
-### Column names and types
+### Column names and types {#column-names-and-types}
 
 Each output column must have a name and a type. These projections return error
 `CADB0400`:
@@ -259,7 +259,7 @@ SELECT (SELECT MAX(amount) FROM payments) AS largest_payment;
 A scalar subquery column can take the name of its inner column. An aggregate
 such as `MAX` needs an alias.
 
-### Table creation and row loading commit separately
+### Table creation and row loading commit separately {#table-creation-and-row-loading-commit-separately}
 
 CTAS creates the table in a separate commit. In cluster mode, CamusDB
 replicates that commit to the other nodes through [Raft](/docs/concepts#raft),
@@ -271,7 +271,7 @@ your transaction. The two steps aren't atomic:
   process stops between the two commits, an empty table remains. The error
   message says so when it can.
 
-## Time travel: recover historical data
+## Time travel: recover historical data {#time-travel-recover-historical-data}
 
 Both statements accept `AS OF SYSTEM TIME` on the source. The source reads the
 data as it was at a past moment, and the statement writes into the present:
@@ -300,7 +300,7 @@ A historical `SELECT` returns error `CADB0409` in an explicit transaction. A
 copy with a time travel source works in one. The source reads at the
 snapshot, and the writes are part of your transaction.
 
-### What time travel can and cannot recover
+### What time travel can and cannot recover {#what-time-travel-can-and-cannot-recover}
 
 Time travel reads the table as it was at the snapshot. Before you rely on it
 during an incident, note what it can do:
@@ -321,7 +321,7 @@ During a copy, CamusDB stops reclamation of row versions at the snapshot of the
 copy. This protection starts when the copy starts. It can't bring back versions
 that were reclaimed earlier.
 
-## Row counts and empty-copy warnings
+## Row counts and empty-copy warnings {#row-counts-and-empty-copy-warnings}
 
 Both statements return the number of rows written. A time travel copy that
 writes no rows also returns a warning, to the client and in the server log.
@@ -338,7 +338,7 @@ snapshot …
 For the response fields, see the [HTTP API](/docs/http-api#post-execute-sql-ddl)
 and [gRPC API](/docs/grpc-api#sql-service) references.
 
-## Privileges
+## Privileges {#privileges}
 
 `INSERT ... SELECT` needs `Insert` on the target and `Select` on each source
 table, including tables that the query reads through a join or a subquery.
@@ -346,7 +346,7 @@ table, including tables that the query reads through a join or a subquery.
 `CREATE TABLE ... AS SELECT` needs `CreateTable` on the database and `Select`
 on each source table.
 
-## RETURNING
+## RETURNING {#returning}
 
 An `INSERT ... SELECT` can end with a `RETURNING` list that returns values from
 the copied rows:

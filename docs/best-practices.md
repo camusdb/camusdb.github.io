@@ -8,7 +8,7 @@ These practices help your schema and workload scale on CamusDB. Some apply to
 all deployments. Others apply when [key-range sharding](/docs/key-range-sharding)
 is on. Each section says which case applies.
 
-## How CamusDB places data
+## How CamusDB places data {#how-camusdb-places-data}
 
 Read this section first. The other practices follow from it.
 
@@ -32,9 +32,9 @@ It doesn't control the order of row ids. With key-range sharding, new rows go
 to the newest range of the row key space, for any primary key. The practices
 below spread the writes across the primary and secondary indexes.
 
-## Primary keys
+## Primary keys {#primary-keys}
 
-### Every table needs a primary key
+### Every table needs a primary key {#every-table-needs-a-primary-key}
 
 A `CREATE TABLE` without a primary key returns an error:
 
@@ -45,7 +45,7 @@ CADB0400: A primary key column is mandatory in the table
 CamusDB doesn't add a hidden key. Choose a key that real queries use. Then the
 primary index does useful work.
 
-### Avoid keys that always increase
+### Avoid keys that always increase {#avoid-keys-that-always-increase}
 
 With key-range sharding, a key that always increases sends all the inserts to
 the last range of the primary index. That range becomes a hotspot. A split
@@ -62,7 +62,7 @@ The following keys increase over time:
 A sequence has a second cost. It is one logical counter, and each insert that
 needs a value goes through it. See [Sequences](/docs/sequences).
 
-### Use a well-spread key
+### Use a well-spread key {#use-a-well-spread-key}
 
 When key-range sharding is on, use `gen_uuid_v4()` for tables with a high
 insert rate. A version 4 UUID is random. This means that new keys spread across
@@ -87,7 +87,7 @@ CamusDB doesn't have bit-reversed sequences. Use `gen_uuid_v4()`.
 
 For the generators, see [UUID functions](/docs/functions-uuid).
 
-### Match a composite key to the access pattern
+### Match a composite key to the access pattern {#match-a-composite-key-to-the-access-pattern}
 
 Put first a well-spread column that all queries filter on, such as `tenant_id`
 or `player_id`. Put the ordering column second:
@@ -117,9 +117,9 @@ means that the key doesn't have a global hotspot. The query reads the primary
 index, and then it fetches each row by its row id. A primary key doesn't
 support `INCLUDE`.
 
-## Secondary indexes
+## Secondary indexes {#secondary-indexes}
 
-### The hotspot rule applies to indexes
+### The hotspot rule applies to indexes {#the-hotspot-rule-applies-to-indexes}
 
 With key-range sharding, each secondary index has separate ranges. An index
 whose first key column is a time column becomes a hotspot, for the same reason
@@ -140,7 +140,7 @@ CREATE INDEX match_events_kind_idx ON match_events (kind, created_at);
 A column with few values, such as `kind`, spreads the writes across those values
 only. A column such as `player_id` spreads them better.
 
-### Use covering indexes on hot read paths
+### Use covering indexes on hot read paths {#use-covering-indexes-on-hot-read-paths}
 
 To declare a covering index, use `INCLUDE (...)`. CamusDB doesn't have the
 `STORING` keyword. The included columns are stored with each index entry. This
@@ -156,7 +156,7 @@ INCLUDE (score);
 The included values of one entry are limited to 4 KiB
 (`max_index_include_tuple_bytes`). See [Indexes](/docs/sql-indexes).
 
-### Add indexes for real queries
+### Add indexes for real queries {#add-indexes-for-real-queries}
 
 Each index adds one mutation to each row insert and delete. An update of an
 indexed column also writes the index. These mutations count toward the limit
@@ -168,9 +168,9 @@ from the row. Then the write is a distributed write. To find the indexes that
 your queries use, see [Index usage](/docs/index-usage). You should drop an
 index that no query uses.
 
-## Row and column design
+## Row and column design {#row-and-column-design}
 
-### Keep rows small
+### Keep rows small {#keep-rows-small}
 
 A row is the unit of storage and versioning. An update of one column writes a
 new version of the row.
@@ -185,7 +185,7 @@ A smaller value is stored in the row. Move such a value to a separate table if
 it is next to columns that change often. For example, a 1 KiB JSON profile in
 the same row as a match counter is written again at each match.
 
-### Avoid a single hot row
+### Avoid a single hot row {#avoid-a-single-hot-row}
 
 A global counter, or one configuration row that all transactions update, makes
 all writers conflict on one key. Serializable transactions then abort with
@@ -213,7 +213,7 @@ WHERE name = 'matches_played';
 You can also compute the total from the source rows later, for example with a
 [materialized view](/docs/materialized-views) that you refresh on a schedule.
 
-### Use foreign keys where integrity matters
+### Use foreign keys where integrity matters {#use-foreign-keys-where-integrity-matters}
 
 A [foreign key](/docs/foreign-keys) protects integrity. However, it adds work to
 each write that changes a constrained column:
@@ -232,9 +232,9 @@ each write that changes a constrained column:
 Consider each foreign key on a write-heavy table. A parent row that many
 children reference, and that also changes often, is a point of contention.
 
-## Transactions and contention
+## Transactions and contention {#transactions-and-contention}
 
-### Keep transactions small and short
+### Keep transactions small and short {#keep-transactions-small-and-short}
 
 A small transaction takes fewer locks, and it conflicts less with other
 transactions. If you can, touch the key range of one entity, such as one
@@ -250,7 +250,7 @@ Each read-write transaction has these limits:
 | Serializable read-write transaction lifetime | 1 hour | `CADB0505 TransactionLifetimeExceeded` |
 | Mutations per transaction | 20,000 | `CADB0506 TransactionMutationLimitExceeded` |
 
-### Retry on the client
+### Retry on the client {#retry-on-the-client}
 
 Serializable transactions can abort by design. Your application must handle
 this:
@@ -275,7 +275,7 @@ Each driver has a helper for this:
 
 For the full rules, see [Retries and conflicts](/docs/serializable-retries).
 
-### Use historical reads when you don't need the latest data
+### Use historical reads when you don't need the latest data {#use-historical-reads-when-you-dont-need-the-latest-data}
 
 `AS OF SYSTEM TIME` reads a committed snapshot from the past, and it doesn't
 block writers. Use it for dashboards and leaderboards that can be a few seconds
@@ -290,9 +290,9 @@ LIMIT 100;
 
 See [Time-travel reads](/docs/time-travel-reads).
 
-## Operations
+## Operations {#operations}
 
-### Use row-level TTL for expired rows
+### Use row-level TTL for expired rows {#use-row-level-ttl-for-expired-rows}
 
 A large `DELETE` is one large transaction. It can reach the mutation limit, and
 it locks rows for a long time. Use [row-level TTL](/docs/row-level-ttl) to
@@ -318,7 +318,7 @@ Note the following:
 If you must delete rows yourself, delete them in batches well below the limit
 of 20,000 mutations.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Key-range sharding](/docs/key-range-sharding)
 - [SHOW RANGES](/docs/show-ranges)

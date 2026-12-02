@@ -15,7 +15,7 @@ Use it for Python services and scripts. The package name is
 examples are in [camusdb-py](https://github.com/camusdb/camusdb-py). This page
 describes version 0.2.3.
 
-## Install
+## Install {#install}
 
 The driver needs Python 3.10 or later:
 
@@ -26,7 +26,7 @@ pip install camusdb-py
 For HTTP/2 over HTTPS, install `'camusdb-py[http2]'` and pass `http2=True`. The
 driver doesn't support gRPC or HTTP/3.
 
-## Create a database and query it
+## Create a database and query it {#create-a-database-and-query-it}
 
 Start CamusDB with the [installation guide](/docs/server-installation). This
 example uses its default REST port, 5095:
@@ -63,7 +63,7 @@ data statement. At the end of the `with` block, the connection commits and close
 exception, it rolls back. Schema DDL executes separately,
 and a rollback doesn't undo it.
 
-## Connection settings
+## Connection settings {#connection-settings}
 
 Pass a connection string or keyword arguments. If you combine them, a keyword
 overrides the same setting in the string:
@@ -116,7 +116,7 @@ another node. The code tells you if the request was sent:
 The .NET and TypeScript drivers use the two codes in the same way. Connections
 to the same nodes share the rotation and health state in the process.
 
-### Authentication
+### Authentication {#authentication}
 
 With `user` and `password`, the driver signs in and sends a cached bearer token
 with later requests. Connections with the same nodes and credentials share the
@@ -136,7 +136,7 @@ of the plaintext hop. You can also call `conn.login(user, password)` and
 `conn.logout()`. For users and grants, see
 [SQL authentication](/docs/sql-authentication).
 
-## Parameters and values
+## Parameters and values {#parameters-and-values}
 
 Use `@name` placeholders with a mapping. A key can include or omit the `@`. You
 should always bind values, and not write them into the SQL text:
@@ -187,7 +187,7 @@ single_precision = Typed(9.5, ColumnType.FLOAT32)
 `FLOAT32` results are Python floats. A string can also bind to an `OID` column.
 `camusdb.ObjectId.generate()` creates an id on the client.
 
-### Intervals
+### Intervals {#intervals}
 
 `datetime.timedelta` and `camusdb.Interval` parameters bind as ISO 8601
 interval text. Cast them in SQL. Result cells are Python strings:
@@ -216,7 +216,7 @@ A list of timedelta values needs an explicit `STRING` element type:
 `Typed(values, ColumnType.ARRAY, element_type=ColumnType.STRING)`. The server
 doesn't have an interval column type. See [Intervals](/docs/data-types#intervals).
 
-### JSON documents
+### JSON documents {#json-documents}
 
 A `dict` binds as [JSONB](/docs/json). A `list` binds as `ARRAY`. To send a list
 as one JSON array document, or to bind raw JSON text, use `Typed`:
@@ -245,7 +245,7 @@ Arrays of JSONB values aren't supported. Send one JSON array document. A
 document deeper than 512 levels raises `DataError` before it is sent. A
 malformed server response raises `InterfaceError`.
 
-## Read results
+## Read results {#read-results}
 
 `execute()` returns a cursor with all its rows in memory. Iterate it, or use the DB-API fetch methods, such as `fetchmany()`. `cursor.arraysize` sets the
 default size of `fetchmany()`.
@@ -275,7 +275,7 @@ isn't one bulk request.
 `cursor.insert(table, row)` uses the typed HTTP insert route, and you don't
 write SQL.
 
-### Stream large results
+### Stream large results {#stream-large-results}
 
 To read a large result as a stream, use `stream()`. Read the iterator to the
 end, or close it, to release its HTTP connection:
@@ -293,7 +293,7 @@ The description is available when the first row arrives. Writes with
 rows have arrived, a serialization conflict can't be replayed. The timeout
 applies to each wait for data, and not to the full stream.
 
-## Transactions and retries
+## Transactions and retries {#transactions-and-retries}
 
 Autocommit is off by default. The first data statement begins a transaction,
 and `commit()` or `rollback()` ends it. A connection that closes rolls back its
@@ -348,7 +348,7 @@ For a custom retry loop, use `camusdb.is_retryable(exc)`.
 An unresolved commit (`CADB0509`) is different. `commit()` sends the same commit again, up to 10
 times. It doesn't replay the work.
 
-## asyncio
+## asyncio {#asyncio}
 
 The async interface has the same transaction and parameter behavior:
 
@@ -383,7 +383,7 @@ Await `connect()` and the methods that send requests, such as `execute()` and
 `cursor.stream(sql, parameters)`, and read the iterator to the end or close it.
 `camusdb.aio.run_transaction()` takes an async callback.
 
-## Errors and administration
+## Errors and administration {#errors-and-administration}
 
 Driver errors have a `code` and a `message`. They use the DB-API classes:
 
@@ -408,7 +408,7 @@ outside the data transaction of the connection. See
 means that a semicolon in the body doesn't end the statement. See
 [C# extensions](/docs/csharp-extensions).
 
-### Node statistics and backups
+### Node statistics and backups {#node-statistics-and-backups}
 
 `conn.node_stats()` returns the resource readings of the selected node, such as
 the free disk space. To inspect a pool, pass each node:
@@ -442,7 +442,7 @@ can't restore backups. See [Backup and restore](/docs/backup-and-restore).
 
 The asyncio connection has the same administration methods, with `await`.
 
-## Current limits
+## Current limits {#current-limits}
 
 - `threadsafety` is `1`. Threads can share the module, but each thread needs a
   separate connection.

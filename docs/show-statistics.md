@@ -35,7 +35,7 @@ Table statistics aren't the same as [engine statistics](/docs/engine-stats).
 `SHOW ENGINE STATS` shows the runtime metrics of the storage and replication
 layers.
 
-## Result columns
+## Result columns {#result-columns}
 
 The result has one row for each statistics target. The `kind` column says what
 a row describes.
@@ -60,7 +60,7 @@ A `NULL` has one of two meanings. Either the value doesn't apply to the row,
 such as `distinct_count` on an `index` row, or it wasn't collected yet, such as
 `histogram_buckets` before the first `ANALYZE`.
 
-### Row kinds
+### Row kinds {#row-kinds}
 
 | `kind` | One row for | Values |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ compare two results.
 Columns and indexes that are being built aren't shown, as in
 [`SHOW COLUMNS` and `SHOW INDEXES`](/docs/sql-inspection).
 
-## Statistics before and after ANALYZE
+## Statistics before and after ANALYZE {#statistics-before-and-after-analyze}
 
 Create the tutorial's `robots` table with an index on `year`:
 
@@ -180,7 +180,7 @@ SHOW STATISTICS FOR robots;
 7 rows in set (00:00:00.0025324)
 ```
 
-## Statistics from writes and from ANALYZE
+## Statistics from writes and from ANALYZE {#statistics-from-writes-and-from-analyze}
 
 The example shows two groups of values.
 
@@ -204,7 +204,7 @@ histogram exists, and its bucket count.
 The second group makes range and equality estimates accurate. A `NULL` in
 `histogram_buckets` or `distinct_count` means that it's missing.
 
-## Read it with EXPLAIN
+## Read it with EXPLAIN {#read-it-with-explain}
 
 When [`EXPLAIN`](/docs/explain) shows an `estimated_rows` value that you doubt,
 this statement shows where the number came from:
@@ -223,7 +223,7 @@ If the estimates are wrong and the statistics are missing or old, run
 `stale_mutations` is low, the cause is probably in the cost model. For more
 information, see [Query planning](/docs/query-planning).
 
-## Staleness
+## Staleness {#staleness}
 
 `stale_mutations` counts the rows that writes changed since the last `ANALYZE`.
 
@@ -232,13 +232,13 @@ With the defaults, a table is analyzed again when `stale_mutations` reaches 20%
 of `estimated_rows` plus 500. This tells you how soon a table will be analyzed
 again. It also explains why a small table isn't analyzed automatically.
 
-## Statistics after TRUNCATE
+## Statistics after TRUNCATE {#statistics-after-truncate}
 
 After a [`TRUNCATE`](/docs/truncate-table), the old statistics aren't used. The
 result shows the `table` row with `NULL` values, and the planner treats the
 table as not measured. Run `ANALYZE` after you load the table again.
 
-## Value formats
+## Value formats {#value-formats}
 
 A bound is shown in literal form:
 
@@ -260,7 +260,7 @@ The following column types have limited statistics:
 | `UUID` | Bounds and a distinct count. `histogram_buckets` is `NULL`. |
 | `BYTES`, `JSONB`, `ARRAY` | The column doesn't appear. |
 
-## Scope and freshness
+## Scope and freshness {#scope-and-freshness}
 
 The values are those of the node that answers. A node that is tracking the
 table includes its writes that it hasn't saved to storage yet.
@@ -273,7 +273,7 @@ the node that ran it.
 Statistics that are missing or can't be read are shown as `NULL`. They don't
 make the statement fail.
 
-## Materialized views
+## Materialized views {#materialized-views}
 
 A [materialized view](/docs/materialized-views) stores rows. This means that it
 has statistics, and you can use it with this statement.
@@ -288,7 +288,7 @@ A [view](/docs/views) doesn't store rows, and it doesn't have statistics. The
 statement returns `CADB0523`, with a message that tells you to look at the
 tables of the view.
 
-## Permissions
+## Permissions {#permissions}
 
 `SHOW STATISTICS` needs `SELECT` on the table. The bounds are real values from
 the columns, so the rule is the same as for a `SELECT` on the table.
@@ -298,7 +298,7 @@ the node, such as `SHOW VARIABLES`, need one.
 
 `STATISTICS` isn't a reserved word. You can use it as a table or column name.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Automatic analyze](/docs/automatic-analyze), which refreshes these statistics
   in the background.

@@ -10,7 +10,7 @@ Key-range sharding spreads one large or busy table across several
 default, each table is on one partition. This means that one partition
 [leader](/docs/concepts#leader) coordinates all the writes to that table.
 
-## Spread one table across partitions
+## Spread one table across partitions {#spread-one-table-across-partitions}
 
 By default, CamusDB places the [key spaces](/docs/concepts#key-space) of tables
 and indexes by hash. A key space is the set of storage keys that hold the rows
@@ -63,7 +63,7 @@ the same rows in both routing modes. The placement, the concurrency, and the
 network cost are different. Before you design the keys of a key-range table,
 read [Best practices](/docs/best-practices).
 
-## Turn it on
+## Turn it on {#turn-it-on}
 
 Set `key_range_sharding` in `config.yml` before starting the cluster.
 
@@ -75,7 +75,7 @@ initial_partitions: 4
 The environment variable `CAMUS_KEY_RANGE_SHARDING` (`1`, `true`, `0`, or
 `false`) overrides the YAML value.
 
-### The mode is fixed when the cluster is created
+### The mode is fixed when the cluster is created {#the-mode-is-fixed-when-the-cluster-is-created}
 
 A cluster records its routing mode when it starts for the first time.
 
@@ -93,7 +93,7 @@ A cluster that was created before CamusDB recorded the mode gets it from the
 range map of the first upgraded node. Start an existing node first. Then the
 range map is available before a new node with an empty data directory joins.
 
-## Hash routing compared with key-range routing
+## Hash routing compared with key-range routing {#hash-routing-compared-with-key-range-routing}
 
 | Area | Hash routing | Key-range routing |
 | --- | --- | --- |
@@ -116,13 +116,13 @@ partition, and another partition can stay empty.
 The leader balancer moves leaders. It doesn't move ranges. Only a split or a
 range move changes the partition of a range.
 
-## Partition count
+## Partition count {#partition-count}
 
 A standalone node, or a cluster with one partition, can use key-range routing.
 However, it can't distribute the work. For range splits to move work to other
 partitions, set `initial_partitions: 2` or more.
 
-## Eligible indexes
+## Eligible indexes {#eligible-indexes}
 
 All indexable column types, including `STRING`, have an order-preserving key
 encoding. When key-range sharding is on, all secondary indexes are key-range
@@ -134,7 +134,7 @@ schema. A table can have ranged key spaces and hashed key spaces.
 To see the routing mode of a table or an index, use
 [`SHOW RANGES`](/docs/show-ranges).
 
-## Automatic splits
+## Automatic splits {#automatic-splits}
 
 Automatic splitting is off until you set a threshold. `key_range_sharding: true`
 doesn't turn on a rebalancing policy.
@@ -187,7 +187,7 @@ CamusDB 0.16.3 can lose acknowledged writes when a range moves under write load.
 Use CamusDB 0.16.4 or later before you split ranges under writes.
 :::
 
-## Split a range manually
+## Split a range manually {#split-a-range-manually}
 
 To split a range at a controlled time, for example in a recovery test, use
 `POST /v1/cluster/split-range`. For growth and load, you should use automatic
@@ -246,7 +246,7 @@ didn't attempt a split, and you can retry the request.
 If `determinate` is `false`, the split can land later. Run `SHOW RANGES`
 again and compare the range count with `descriptorsBefore` before you retry.
 
-## Reading split activity
+## Reading split activity {#reading-split-activity}
 
 `SHOW ENGINE STATS` shows the range-split counters for each key space.
 
@@ -261,7 +261,7 @@ again and compare the range count with `descriptorsBefore` before you retry.
 `SHOW RANGES` shows the current ranges. `SHOW ENGINE STATS` shows what the
 splitter tried.
 
-## Concurrent writes
+## Concurrent writes {#concurrent-writes}
 
 A write that is in progress while a range boundary moves gets a retryable
 error.
@@ -276,14 +276,14 @@ Autocommit statements are retried a limited number of times. An explicit
 transaction with more than one statement must start again from `BEGIN`. For
 more information, see [Retries and conflicts](/docs/serializable-retries).
 
-## Remote query fragments
+## Remote query fragments {#remote-query-fragments}
 
 With [distributed queries](/docs/distributed-queries) on, a scan over ranges
 that other nodes lead executes as remote fragments on those nodes. For the
 transport, its authentication, and its wire formats, see
 [The traffic between two nodes](/docs/distributed-queries#the-traffic-between-two-nodes).
 
-## Related
+## Related {#related}
 
 - [SHOW RANGES](/docs/show-ranges)
 - [Distributed queries](/docs/distributed-queries)

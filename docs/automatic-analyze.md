@@ -22,7 +22,7 @@ The job is limited to protect a busy node:
 - Its reads take no locks. It doesn't block your writes, and it can't make your
   transactions abort.
 
-## Check a table
+## Check a table {#check-a-table}
 
 [`SHOW STATISTICS`](/docs/show-statistics) shows when a table was last analyzed,
 and how many rows changed since then:
@@ -48,7 +48,7 @@ info: CamusDB.Core.ICamusDB[0] Auto-analyzed table orders in database shop
 A failed analysis logs a warning with the text
 `Auto-analyze of table orders in database shop failed` and the exception.
 
-## When a table is analyzed
+## When a table is analyzed {#when-a-table-is-analyzed}
 
 A table is analyzed again when its changes since the last `ANALYZE` reach this
 threshold:
@@ -83,7 +83,7 @@ flowchart TD
     R -->|stopped early| A["Publish nothing,<br/>retry at a later sweep"]
 ```
 
-## What the job costs
+## What the job costs {#what-the-job-costs}
 
 The following settings limit the background scan:
 
@@ -109,7 +109,7 @@ analyzed again at a later sweep.
 The new statistics are published in one transaction. Writes that commit during
 the scan aren't lost from the row counts and the index counts.
 
-## Background and manual results
+## Background and manual results {#background-and-manual-results}
 
 Both forms reset `stale_mutations`. They read the table in different ways:
 
@@ -128,7 +128,7 @@ columns in total (`stats_analyze_max_columns`). Columns of type `BOOL`, `BYTES`,
 `JSONB`, and `ARRAY` get no column statistics. `SHOW STATISTICS` shows no row
 for them.
 
-### Run ANALYZE in a transaction
+### Run ANALYZE in a transaction {#run-analyze-in-a-transaction}
 
 You can run `ANALYZE` in an explicit transaction that hasn't written anything.
 The scan reads a separate snapshot, and it can't make your transaction abort.
@@ -137,7 +137,7 @@ In a transaction with uncommitted writes, `ANALYZE` returns `CADB0522`. The
 transaction is also rolled back. The statistics would otherwise miss the rows
 that you wrote. Commit the writes before you run `ANALYZE`.
 
-## Turn the job off for one table
+## Turn the job off for one table {#turn-the-job-off-for-one-table}
 
 You can turn off the job for one table, for example a large append-only log
 table where repeated analysis isn't useful:
@@ -168,7 +168,7 @@ The setting is stored with the table's schema, and it's kept after a restart.
 In a cluster, you can send `ALTER TABLE ... SET` and `ALTER TABLE ... RESET`
 to any node. See [Distributed schema](/docs/distributed-schema#how-a-schema-change-flows).
 
-## Turn the job off for all tables
+## Turn the job off for all tables {#turn-the-job-off-for-all-tables}
 
 All settings on this page can change at runtime:
 
@@ -184,7 +184,7 @@ A change takes effect at the next sweep. Note that a shorter
 `auto_analyze_check_interval_ms` applies after the current wait ends. With the
 default, this can take up to 60 seconds.
 
-## Settings
+## Settings {#settings}
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -205,7 +205,7 @@ default, this can take up to 60 seconds.
 one node. The other settings apply to the cluster. For all statistics settings,
 see [Settings reference](/docs/settings-reference).
 
-## In a cluster
+## In a cluster {#in-a-cluster}
 
 One node analyzes the tables of all databases: the leader of the
 database-registry [partition](/docs/concepts#partition). It finds the tables
@@ -222,7 +222,7 @@ Note the following limits:
   statistics again, for example after a restart. Until then, their plans use the
   older statistics.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [SHOW STATISTICS](/docs/show-statistics)
 - [Query planning](/docs/query-planning)

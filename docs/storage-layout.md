@@ -13,7 +13,7 @@ Use it for large values that most queries don't read, such as document bodies
 or images. Don't use it for values that most queries read, such
 as embeddings for an exact vector search.
 
-## Why out-of-line storage helps
+## Why out-of-line storage helps {#why-out-of-line-storage-helps}
 
 Each row is stored as one key/value entry, and each update writes a new version
 of the row. When a row contains a large value, you pay two costs.
@@ -27,7 +27,7 @@ stores a small pointer to it. A query that doesn't read the large column doesn't
 fetch the value. An update that doesn't change the large column doesn't write it
 again. Compression makes the stored value smaller when it saves enough space.
 
-## Storage strategies
+## Storage strategies {#storage-strategies}
 
 A storage strategy applies to the variable-length types: `STRING`, `BYTES`,
 `JSONB`, and `ARRAY`. Each column of these types has one.
@@ -61,7 +61,7 @@ ALTER TABLE docs ALTER COLUMN thumbnail SET STORAGE PLAIN;
 fixed-size column, such as `INT64` or `FLOAT64`, returns `CADB0414`
 `ColumnStorageNotApplicable`.
 
-## How values are stored
+## How values are stored {#how-values-are-stored}
 
 These steps apply to each value that isn't `NULL`, in this order.
 
@@ -93,7 +93,7 @@ second key lookup.
 Each row records how its values are stored. If you change a setting or a
 strategy, existing rows stay readable.
 
-## Query and write cost
+## Query and write cost {#query-and-write-cost}
 
 - A query that doesn't name an out-of-line column doesn't fetch its value.
   `SELECT *` names all columns, and it fetches all out-of-line values.
@@ -103,7 +103,7 @@ strategy, existing rows stay readable.
   value again. However, the value is fetched if an index or a `CHECK`
   constraint uses the column.
 
-## Transaction limits
+## Transaction limits {#transaction-limits}
 
 Each out-of-line value is one more key, and one more mutation. An insert or a
 delete of a row with `k` out-of-line values costs `k` more mutations than the
@@ -120,7 +120,7 @@ With the default `max_mutations_per_transaction` of 20,000, one statement can
 insert 3,333 of these rows. For more information, see
 [Transaction limits](/docs/transaction-limits).
 
-## Settings
+## Settings {#settings}
 
 These [runtime cluster settings](/docs/runtime-cluster-settings) control how
 new rows are stored, and the size of read and rewrite batches.
@@ -140,7 +140,7 @@ change.
 fetches. It doesn't change query results. A row that is larger than the limit is
 read alone.
 
-## Existing data
+## Existing data {#existing-data}
 
 Rows written before this feature are stored inline and uncompressed. They stay
 readable, and you don't have to convert them.
@@ -178,7 +178,7 @@ option.
 ALTER TABLE docs REWRITE STORAGE INLINE;
 ```
 
-## Downgrades and rolling upgrades
+## Downgrades and rolling upgrades {#downgrades-and-rolling-upgrades}
 
 A binary from before this feature can't read a compressed row or a row with an
 out-of-line value. To downgrade to an older binary, do these four steps.
@@ -192,7 +192,7 @@ During a rolling upgrade, don't store large values until all nodes run a version
 that can read them. An older node can't read these rows, also when a distributed
 query sends them to it.
 
-## Interaction with other features
+## Interaction with other features {#interaction-with-other-features}
 
 - **Branches.** A branch reads inherited out-of-line values from its parent at
   the fork timestamp. A write in the branch stores new values in the branch only.
@@ -205,7 +205,7 @@ query sends them to it.
 - **`TRUNCATE TABLE` and `DROP TABLE`.** The retired or dropped contents include
   the out-of-line values. They're deleted with the contents.
 
-## Error codes
+## Error codes {#error-codes}
 
 | Code | Name | Meaning |
 | --- | --- | --- |

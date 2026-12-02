@@ -8,7 +8,7 @@ The query result cache stores the result of a `SELECT` in memory. When the same
 query is executed again with the same values, CamusDB returns the stored result. It
 doesn't execute the query or read storage again.
 
-## When to use the cache
+## When to use the cache {#when-to-use-the-cache}
 
 Many applications repeat the same read, such as a leaderboard or a dashboard
 panel that refreshes at short intervals. The data behind these reads changes much less often than clients
@@ -35,7 +35,7 @@ The cache isn't a good fit in three cases.
   doesn't see a write on another node until the entry expires. `strict` mode
   removes that delay, at a cost on each hit. See [Strict mode](#strict-mode).
 
-## How the cache works
+## How the cache works {#how-the-cache-works}
 
 The result cache stores complete `SELECT` results in memory, on each node. A
 query opts in with a hint, as in `SELECT * FROM orders {cache=recent_orders}`.
@@ -56,7 +56,7 @@ safe to leave on. Set `query_result_cache_enabled: false` to turn it off.
 This page covers what you need to use and tune the cache. For the mechanisms,
 see [Query result cache internals](/docs/query-result-cache-internals).
 
-## How entries are keyed and invalidated
+## How entries are keyed and invalidated {#how-entries-are-keyed-and-invalidated}
 
 The rest of this page uses four ideas.
 
@@ -81,7 +81,7 @@ The rest of this page uses four ideas.
   until the entry's TTL expires. A `strict` entry is the exception: CamusDB
   validates each hit against live storage first. See [Strict mode](#strict-mode).
 
-### Vocabulary
+### Vocabulary {#vocabulary}
 
 A **family name** is the `name` in `{cache=name}`. It groups a set of entries
 with different parameters, and `EVICT CACHE 'name'` targets one family. CamusDB
@@ -108,9 +108,9 @@ A **key space bucket** is the unit of invalidation: the rows of one table, or
 one index. CamusDB maps each modified key to its bucket to find the affected
 entries.
 
-## Use the cache
+## Use the cache {#use-the-cache}
 
-### The cache hint
+### The cache hint {#the-cache-hint}
 
 Put `{cache=name}` directly after a table reference, after its optional alias.
 
@@ -141,7 +141,7 @@ statement. A statement can have one hint. A second hint is a syntax error
 `@{cache=name}` is another form of the hint, and it takes the same options. It
 matches the index hint syntax, as in `@{FORCE_INDEX=idx}`.
 
-### Evict entries manually
+### Evict entries manually {#evict-entries-manually}
 
 ```camussql
 EVICT CACHE 'recent_orders';   -- drop all entries of that family in the current database
@@ -155,7 +155,7 @@ it isn't case-sensitive.
 `EVICT` is a reserved word. `CACHE` and `ALL` aren't, and tables or columns
 named `cache` or `all` work as before.
 
-### What is eligible for the cache
+### What is eligible for the cache {#what-is-eligible-for-the-cache}
 
 A query uses the cache only if it meets six conditions.
 
@@ -172,7 +172,7 @@ Other queries read live storage. A hint on a join, or a hint only in a `WHERE`
 subquery, isn't used. The response shows the status `bypass` with the reason,
 such as `join` or `inner-hint`.
 
-### Read the cache status
+### Read the cache status {#read-the-cache-status}
 
 Each response to a query with a hint has cache metadata.
 
@@ -239,7 +239,7 @@ These rules describe what you can observe. The
   returns the live rows and doesn't store an entry. The status is `evicted-before-publish` with the
   reason `oversized-result` or `dependency-limit`.
 
-### Strict mode
+### Strict mode {#strict-mode}
 
 An entry that isn't strict can lag behind a write on another node until its TTL
 expires. A `strict` entry removes that lag. At each hit, before it returns the
@@ -261,7 +261,7 @@ Strict mode has three limits.
   would read more than `query_result_cache_strict_validation_max_keys` keys,
   CamusDB treats the entry as stale and executes the query.
 
-## Configuration
+## Configuration {#configuration}
 
 Set these keys in `config.yml`. A change to `query_result_cache_enabled` needs a
 restart. You can change the other keys on a running node with
@@ -302,7 +302,7 @@ Set `query_result_cache_max_bytes` and `query_result_cache_max_entries` to the
 working set that you want in memory. CamusDB doesn't cache a result that is too
 large.
 
-## Limits
+## Limits {#limits}
 
 - The cache is on each node only. It isn't shared across nodes, writes on other
   nodes don't invalidate it immediately, and it isn't kept after a restart. The

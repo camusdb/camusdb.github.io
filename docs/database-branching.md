@@ -35,7 +35,7 @@ branch.
 
 ![CamusDB database branching diagram](/img/database_branching.png)
 
-## Create a branch
+## Create a branch {#create-a-branch}
 
 Create the source database first.
 
@@ -66,7 +66,7 @@ CREATE DATABASE IF NOT EXISTS feature_checkout BRANCH FROM prod;
 Without `IF NOT EXISTS`, an existing name returns `CADB0012`. The source must
 exist, and it can't have a schema change in progress.
 
-## What a branch sees
+## What a branch sees {#what-a-branch-sees}
 
 A branch reads through a chain.
 
@@ -153,7 +153,7 @@ flowchart TD
     S -.->|"read in place,<br/>as of T"| B
 ```
 
-## Schema isolation
+## Schema isolation {#schema-isolation}
 
 A new branch gets a copy of the schema metadata of the source at the fork.
 After that, DDL on the parent and DDL on the branch don't affect each other.
@@ -177,7 +177,7 @@ If the source is refreshing a materialized view when you create the branch,
 the branch doesn't inherit that refresh. It sees the contents of the view that
 were published at the fork timestamp.
 
-## Constraints and writes
+## Constraints and writes {#constraints-and-writes}
 
 A write in a branch affects that branch only. However, constraints apply to the
 branch and its inherited rows together, as if the branch were a full copy.
@@ -195,7 +195,7 @@ inherit a constraint that isn't validated yet.
 A transaction applies to one database. It can change `prod` or
 `feature_checkout`, but not both.
 
-## Large values in a branch
+## Large values in a branch {#large-values-in-a-branch}
 
 A row can point to a large value that is stored outside the row. In a branch,
 the value follows the copy-on-write rule of the row.
@@ -212,7 +212,7 @@ the value follows the copy-on-write rule of the row.
 branch that forked before the rewrite reads the old versions at its fork
 timestamp. See [Large values](/docs/storage-layout).
 
-## Truncate in a branch
+## Truncate in a branch {#truncate-in-a-branch}
 
 The rows of a table in a branch are the branch overlay merged with the rows of
 its ancestors. This means that a [`TRUNCATE`](/docs/truncate-table) in a branch
@@ -228,7 +228,7 @@ applies to the merged view.
 A truncate in a branch doesn't delete data at once. The overlay becomes retired
 contents, which you can recover.
 
-## Drop a branch
+## Drop a branch {#drop-a-branch}
 
 Drop a branch like a database.
 
@@ -321,7 +321,7 @@ The `feature_checkout` row has the timestamp of the fork that created
 `checkout_repro`. Use these statements to find the leaf branches before you drop
 a parent, and to see the snapshot that a branch depends on.
 
-## How it works
+## How it works {#how-it-works}
 
 Each database has a stable internal id. A branch also records the id of its
 source and the HLC timestamp of its fork.
@@ -336,7 +336,7 @@ No rows or index entries are copied. Reads merge the branch overlay with the
 snapshots of its ancestors. Writes, deletes, and new schema objects go into the
 branch.
 
-## Operator notes
+## Operator notes {#operator-notes}
 
 Snapshot retention is the main operational cost. A live branch makes the source
 keep its history from the fork. This means that many long-lived branches over a
@@ -376,7 +376,7 @@ A deep branch chain also adds work to reads. A read can look at one level for
 each ancestor. You should prefer short-lived branches for development, tests,
 and debugging.
 
-### What a drop costs
+### What a drop costs {#what-a-drop-costs}
 
 `DROP DATABASE` purges the private overlay of the branch in limited batches,
 and it returns after the purge finishes. A larger overlay takes longer to drop.
@@ -387,7 +387,7 @@ A temporary failure to read the registry is retried three times, and then it
 returns the retryable `CADB0504`. An incomplete purge keeps its recovery
 markers, and the node continues the purge at startup.
 
-## Privileges in a branch
+## Privileges in a branch {#privileges-in-a-branch}
 
 With [authentication](/docs/sql-authentication) on, a new branch starts with no
 database or table grants. Grants are bound to the database id, and a branch gets
@@ -405,7 +405,7 @@ owner also has a grant on the branch, a write that fires the trigger returns
 `CADB0010` for the branch. For more information, see
 [Trigger recompilation and ownership](/docs/csharp-extensions#trigger-recompilation-and-ownership).
 
-## Current limits
+## Current limits {#current-limits}
 
 These operations are unavailable on branches.
 
@@ -415,7 +415,7 @@ These operations are unavailable on branches.
 - A new parent for a branch whose parent was dropped.
 - A maximum branch depth.
 
-## Error codes
+## Error codes {#error-codes}
 
 | Code | Name | Typical cause |
 | --- | --- | --- |
@@ -425,7 +425,7 @@ These operations are unavailable on branches.
 | `CADB0508` | `DatabaseHasLiveDescendants` | A `DROP DATABASE` of a database that has a live branch. |
 | `CADB0539` | `BranchSnapshotProtectionLost` | The snapshot hold of the branch was removed. Reads of the ancestors return this error, and not a result that can be incomplete. |
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Databases](/docs/databases)
 - [SQL](/docs/sql)

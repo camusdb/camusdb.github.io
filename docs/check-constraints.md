@@ -28,7 +28,7 @@ returns `CADB0303 CheckConstraintViolation`:
 new row violates check constraint "products_price_check"
 ```
 
-## Table-level checks
+## Table-level checks {#table-level-checks}
 
 Use a table-level constraint when the rule compares several columns, or when you
 want to choose the constraint name:
@@ -65,7 +65,7 @@ CREATE TABLE products (
 );
 ```
 
-## Add or drop a check
+## Add or drop a check {#add-or-drop-a-check}
 
 To add a check constraint to a table, use `ALTER TABLE ... ADD CONSTRAINT`:
 
@@ -88,7 +88,7 @@ To drop a check, use its name:
 ALTER TABLE products DROP CONSTRAINT positive_price;
 ```
 
-## Constraint names
+## Constraint names {#constraint-names}
 
 Constraint names are unique in a table. A second constraint with the same name
 returns `CADB0400`.
@@ -118,7 +118,7 @@ A column-level check can't have a name of your choice. The syntax
 `price FLOAT64 CONSTRAINT positive_price CHECK (...)` returns a syntax error. If
 you need a stable name, use a named table-level check.
 
-## NULL values
+## NULL values {#null-values}
 
 A check uses the three-valued logic of SQL. A row violates a check only if the
 expression is `false`:
@@ -149,7 +149,7 @@ CREATE TABLE products (
 );
 ```
 
-## Supported expressions
+## Supported expressions {#supported-expressions}
 
 A check expression must be a deterministic condition on one row. It can use the
 following:
@@ -187,7 +187,7 @@ on a `DATE` column compares dates. Note that a literal that isn't a valid value
 of that type is unequal to all values. This means that `CHECK (u <> 'zzz')` on
 a `UUID` column doesn't reject any row.
 
-### Regular expressions
+### Regular expressions {#regular-expressions}
 
 Regular expressions are useful for format checks:
 
@@ -214,7 +214,7 @@ A malformed pattern returns `CADB0400` at `CREATE TABLE` or `ADD CONSTRAINT`.
 A regular expression error during a write, such as a match timeout, returns
 `CADB0303`.
 
-### CASE expressions
+### CASE expressions {#case-expressions}
 
 Use `CASE ... END` when the rule depends on another column:
 
@@ -232,7 +232,7 @@ CREATE TABLE entries (
 );
 ```
 
-### Array columns
+### Array columns {#array-columns}
 
 A check can test a full `ARRAY(T)` column with `cardinality` and
 `array_contains`, or one position with a subscript:
@@ -257,7 +257,7 @@ and no match, the result is unknown. In that case, a check on
 `NOT array_contains(...)` doesn't reject the row. For more information, see
 [Array functions](/docs/functions-array).
 
-## Named NOT NULL constraints
+## Named NOT NULL constraints {#named-not-null-constraints}
 
 A `NOT NULL` constraint can also have a name. You can then drop it by name:
 
@@ -287,7 +287,7 @@ If `SET NOT NULL` creates an unnamed constraint, the name is
 A column of the primary key is always `NOT NULL`. `DROP NOT NULL` on such a
 column returns `CADB0400`.
 
-## Error codes
+## Error codes {#error-codes}
 
 | Code | Name | Cause |
 | --- | --- | --- |
@@ -295,7 +295,7 @@ column returns `CADB0400`.
 | `CADB0303` | `CheckConstraintViolation` | A row violates a `CHECK` constraint, or `ADD CONSTRAINT ... CHECK` finds a violating row. |
 | `CADB0400` | `InvalidInput` | The check definition is invalid, or the constraint name exists. |
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Tables and columns](/docs/sql-schema)
 - [Data types](/docs/data-types)

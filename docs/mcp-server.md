@@ -31,13 +31,13 @@ library.
 The [CamusDB agent skills](/docs/agent-skills) add guidance for CamusDB SQL and
 schema design.
 
-## Prerequisites
+## Prerequisites {#prerequisites}
 
 - A running CamusDB server that the machine of the MCP client can reach.
 - The .NET 10 SDK, to build the MCP server.
 - The source from `https://github.com/camusdb/camusdb-mcp`.
 
-## Build
+## Build {#build}
 
 Clone the repository and build it:
 
@@ -53,7 +53,7 @@ The executable is at:
 CamusDB.Mcp/bin/Debug/net10.0/CamusDB.Mcp
 ```
 
-## Configuration
+## Configuration {#configuration}
 
 The server reads its configuration from environment variables:
 
@@ -82,7 +82,7 @@ You can also put the credentials in the connection string, for example
 `User=mcp;Password=...`. The other keys are `AccessToken` and `TokenLifetime`. A `CAMUS_MCP_*` variable
 replaces the matching key and its aliases, such as `Uid` and `Pwd`.
 
-### Configure an MCP client
+### Configure an MCP client {#configure-an-mcp-client}
 
 Most MCP clients use a JSON configuration block. Set `command` to the
 executable, and pass the variables in `env`:
@@ -104,7 +104,7 @@ executable, and pass the variables in `env`:
 For a server with authentication enabled, add the credentials as shown in
 [Authentication](#authentication).
 
-## Authentication
+## Authentication {#authentication}
 
 CamusDB authentication is off by default. If authentication is off on the server,
 don't set the credential variables.
@@ -154,7 +154,7 @@ new token. When the token expires or is revoked, tool calls return `CADB0516`. F
 server, you should use `CAMUS_MCP_USER` and
 `CAMUS_MCP_PASSWORD`.
 
-### Privileges
+### Privileges {#privileges}
 
 Grant the MCP user only the privileges that the agent needs. A statement needs
 a grant on each table that it reads, including the tables in joins and
@@ -171,7 +171,7 @@ agent. However, they return `CADB0517` for this user.
 
 No tool creates users or changes grants. Do that from a superuser connection.
 
-### Authentication errors
+### Authentication errors {#authentication-errors}
 
 | Code | Meaning |
 | --- | --- |
@@ -186,7 +186,7 @@ error code and the message, for example
 this table, the message ends with `Hint:` and what to do. The MCP server also
 writes each failed call to its log on stderr.
 
-### TLS
+### TLS {#tls}
 
 With authentication enabled, a request with credentials over plaintext returns
 `CADB0519`, except from loopback. This means that local development over
@@ -198,12 +198,12 @@ If TLS ends at a proxy in front of CamusDB, keep the plaintext connection from
 the proxy in your trusted network. Then start CamusDB with
 `require_tls_when_auth_enabled: false` or `--require-tls-when-auth-enabled false`.
 
-## Tools
+## Tools {#tools}
 
 Each tool call uses a new connection and autocommit mode. A transaction doesn't
 continue from one call to the next.
 
-### Schema tools
+### Schema tools {#schema-tools}
 
 These tools only read:
 
@@ -222,7 +222,7 @@ These tools only read:
 | `show_create` | The DDL that creates an object. `kind` is `table` (the default), `view`, `materialized_view`, `sequence`, `function`, or `trigger`. A trigger also needs `table`. For a table, `withoutIndexes: true` leaves out the secondary indexes. |
 | `get_table_statistics` | The optimizer statistics of a table, from `SHOW STATISTICS FOR TABLE`. |
 
-### Diagnostic tools
+### Diagnostic tools {#diagnostic-tools}
 
 These tools only read. Most of them need a superuser when authentication is on,
 and most of them show only the node that answers. Some take a `like` argument,
@@ -241,7 +241,7 @@ a SQL `LIKE` pattern that filters the rows.
 
 For other `SHOW` statements, such as `SHOW GRANTS`, use `select_query`.
 
-### Query tools
+### Query tools {#query-tools}
 
 | Tool | Description |
 | --- | --- |
@@ -265,7 +265,7 @@ A numeric array binds as `INT64` if all its elements are integers. Otherwise, it
 binds as `FLOAT64`. A `NUMERIC` value in a result is returned as exact decimal
 text.
 
-### Write tools
+### Write tools {#write-tools}
 
 These tools build the SQL from structured arguments, and then run it:
 
@@ -316,7 +316,7 @@ tool also takes the following options:
 The result counts the inserted and the updated rows. Skipped rows aren't
 counted.
 
-## Safety boundary
+## Safety boundary {#safety-boundary}
 
 `select_query` and `explain_query` take SQL text from the agent. Before the SQL
 is sent to CamusDB, the MCP server checks it. A statement that can change data
@@ -362,7 +362,7 @@ flowchart TD
 The write tools accept only names that match `^[a-zA-Z_][a-zA-Z0-9_]*`. All
 values are sent as CamusDB parameters, and no value is put in the SQL text.
 
-## Security notes
+## Security notes {#security-notes}
 
 The MCP server can do anything that its CamusDB user can do. With
 authentication off, anyone who can start the server and reach CamusDB has full

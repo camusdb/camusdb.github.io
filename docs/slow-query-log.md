@@ -16,7 +16,7 @@ SHOW SLOW QUERIES LIKE '%FROM orders%';
 The log is off by default, and its size in memory is limited. Use it to
 diagnose a slow node.
 
-## Enable it
+## Enable it {#enable-it}
 
 Configure the node:
 
@@ -46,7 +46,7 @@ For the total cost of repeated statements, also fast ones, use
 [statement statistics](/docs/statement-stats). You can turn on the two features
 separately.
 
-## What it records
+## What it records {#what-it-records}
 
 Each entry has the facts that usually explain a slow statement:
 
@@ -76,7 +76,7 @@ The newest rows come first.
 | `truncated` | `BOOL` | Whether the stored SQL was shortened. |
 | `sql` | `STRING` | The statement text, up to `slow_query_log_max_sql_length`. Password literals are replaced with `'***'`. |
 
-## Read the result
+## Read the result {#read-the-result}
 
 The example uses this data:
 
@@ -172,13 +172,13 @@ In `CREATE USER ... IDENTIFIED BY ...` and `ALTER USER ... IDENTIFIED BY ...`,
 the password literal is replaced with `'***'` before the entry is stored. A
 password that you bind as a parameter isn't in the statement text.
 
-## Dashboard
+## Dashboard {#dashboard}
 
 The [operator dashboard](/docs/operator-dashboard) has a **Slow queries** panel
 with the same data. It shows the newest entries, highlights full scans and
 spills, and refreshes separately from the rest of the page.
 
-## Permissions and limits
+## Permissions and limits {#permissions-and-limits}
 
 With authentication on, `SHOW SLOW QUERIES` needs a superuser. The rows have the
 SQL text of other users, with literals. This means that table grants can't
@@ -192,7 +192,7 @@ The log has the following limits:
   between two reads, entries were overwritten.
 - It isn't an audit log. Statements below the threshold aren't recorded.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [EXPLAIN](/docs/explain)
 - [Query planning](/docs/query-planning)

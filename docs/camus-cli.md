@@ -15,7 +15,7 @@ For a browser workspace, see [Web Console](/docs/web-console). To connect from
 an application, use a driver, such as the [.NET driver](/docs/dotnet-driver) or
 the [Python driver](/docs/python-driver).
 
-## Quick start
+## Quick start {#quick-start}
 
 Install the .NET tool:
 
@@ -41,7 +41,7 @@ USE test;
 
 To update the tool, run `dotnet tool update --global CamusDB.SqlSh`.
 
-### Connect with a connection string
+### Connect with a connection string {#connect-with-a-connection-string}
 
 ```bash
 camus-cli -c "Endpoint=https://db.example.com:5095;Database=northwind"
@@ -61,7 +61,7 @@ camus-cli -c "Endpoint=http://node1:5096,http://node2:5096;Protocol=grpc"
 Server-level statements, such as `CREATE DATABASE` and `SHOW DATABASES`, don't
 need a current database. Statements on tables need one.
 
-## Interactive shell
+## Interactive shell {#interactive-shell}
 
 The prompt is `camus>`. A statement that continues on more lines shows `   ->`.
 The shell handles the following commands. It sends all other text to the
@@ -86,7 +86,7 @@ server as SQL.
 A `/` prefix works the same as `\` for `\d`, `\df`, `\l`, `\plan`, and
 `\export`.
 
-### Edit and run statements
+### Edit and run statements {#edit-and-run-statements}
 
 `Enter` sends the statement. It starts a new line in the following cases:
 
@@ -109,7 +109,7 @@ A pasted `Enter` adds a line, and it doesn't send the statement.
 The editor colors the SQL syntax. The inline functions of the current database
 are colored as functions.
 
-### Completion
+### Completion {#completion}
 
 `Tab` completes the word at the cursor, based on its context:
 
@@ -136,7 +136,7 @@ with t as (select 1) select * from <Tab>
 show ranges from index users@<Tab>
 ```
 
-### Switch databases
+### Switch databases {#switch-databases}
 
 ```camussql
 use northwind;
@@ -147,7 +147,7 @@ use `order details`;
 keyword or has spaces, with backticks or double quotes. `use` also works in
 scripts. This means that a script can change databases.
 
-### Transactions
+### Transactions {#transactions}
 
 ```camussql
 begin;
@@ -165,7 +165,7 @@ commit;
 `start transaction` is the same as `begin`. See
 [Transactions](/docs/sql-transactions).
 
-### History
+### History {#history}
 
 The shell saves the last 2,000 statements at exit and on `Ctrl+C`.
 
@@ -179,7 +179,7 @@ Only your user can read the file. A statement with a password, such as
 `CREATE USER … IDENTIFIED BY` or `ALTER USER`, isn't saved to disk. `Up` recalls
 it until the session ends. `--no-history` turns history off.
 
-## Describe objects
+## Describe objects {#describe-objects}
 
 The `\d` commands work like the psql commands of the same names:
 
@@ -219,7 +219,7 @@ Foreign-key constraints:
   that a program reads, use the `SHOW` statements in
   [Inspecting the database](/docs/sql-inspection).
 
-## Inline functions and triggers
+## Inline functions and triggers {#inline-functions-and-triggers}
 
 Type [inline C# functions and triggers](/docs/csharp-extensions#inline-functions)
 as ordinary SQL. The shell reads the dollar-quoted body as raw text:
@@ -255,7 +255,7 @@ not exist in the current context
              ^ CS0103: The name 'z' does not exist in the current context
 ```
 
-## Output
+## Output {#output}
 
 ```text
 +----+------+
@@ -281,7 +281,7 @@ message gives a position, the shell prints the line with a `^` under the
 column. Some errors add a hint. For example, `CADB0560` and `CADB0561` show the
 `SET CLUSTER SETTING` statement that raises the limit.
 
-### Vertical output
+### Vertical output {#vertical-output}
 
 End a statement with `\G` in place of `;` to print one column per line. This
 helps with wide rows and long JSON values.
@@ -294,7 +294,7 @@ name: Ada
 1 rows in set (00:00:00.0123456)
 ```
 
-### Query plans
+### Query plans {#query-plans}
 
 The shell draws `EXPLAIN` as a flow, from the source at the top to the result
 at the bottom. Each operator is a box colored by its family, with a bar for its
@@ -340,7 +340,7 @@ share of the plan cost. Arrows show the rows that flow between operators.
 diagram. `\G`, `--format json|yaml`, and `--tui` always print the raw rows. See
 [EXPLAIN](/docs/explain).
 
-### Export a result set
+### Export a result set {#export-a-result-set}
 
 `\export` writes query rows to a CSV, JSON, or YAML file:
 
@@ -360,7 +360,7 @@ diagram. `\G`, `--format json|yaml`, and `--tui` always print the raw rows. See
 - Rows are written to a temporary file. A failed query doesn't change the target
   file.
 
-## Full-screen mode
+## Full-screen mode {#full-screen-mode}
 
 `--tui` opens a full-screen mode with three panes:
 
@@ -412,9 +412,9 @@ camus-cli northwind --tui
 
 The mode needs an ANSI terminal. See [Terminal detection](#terminal-detection).
 
-## Scripts and automation
+## Scripts and automation {#scripts-and-automation}
 
-### Run SQL with -e
+### Run SQL with -e {#run-sql-with--e}
 
 ```bash
 camus-cli northwind -e "select * from users"
@@ -427,7 +427,7 @@ output starts with the version line, such as `CamusDB SQL Shell 0.19.1`. For
 output that contains only rows, use [JSON or YAML](#json-and-yaml-output). A failed
 statement makes the process exit with status `1`.
 
-### Run a .sql file with -f
+### Run a .sql file with -f {#run-a-sql-file-with--f}
 
 ```bash
 camus-cli northwind -f schema.sql
@@ -440,7 +440,7 @@ first failed statement, `-f` prints the error and the line of the statement,
 and it exits with status `1`. `-f -` reads standard input. With `-f` and `-e`
 together, the file is executed first.
 
-### Source files
+### Source files {#source-files}
 
 ```camussql
 source ./seed.sql
@@ -469,7 +469,7 @@ In a script, end a shell command such as `\plan table` with `;`. If the `;` is
 missing, the shell reads the next statement as part of the command and doesn't
 execute it.
 
-### JSON and YAML output
+### JSON and YAML output {#json-and-yaml-output}
 
 Use `--format json` or `--format yaml` with `-e` or `-f` when a program reads
 the rows:
@@ -495,7 +495,7 @@ camus-cli demo -e "select id, name from users" --format json | jq '.[].name'
 | Array | Array | Flow sequence (`[1, 2, 3]`) |
 | `JSONB` | The document, with all numeric digits. | The document in flow syntax. |
 
-## Read-only mode
+## Read-only mode {#read-only-mode}
 
 Start the shell with `--read-only` to prevent accidental writes, for example
 when you inspect a production database:
@@ -536,7 +536,7 @@ prevent mistakes. To make sure that a user can't write, give that user a
 server account with read [privileges](/docs/sql-authentication#grant-privileges)
 only.
 
-## Prepared statements
+## Prepared statements {#prepared-statements}
 
 After the driver sees the same SQL text twice, it prepares the statement on the
 server and reuses it. The result is identical to an inline run. `show prepared`
@@ -560,7 +560,7 @@ exactly and reach prepared form. Set the thresholds in the connection string:
 
 See [Prepared statements](/docs/prepared-statements).
 
-## Backups
+## Backups {#backups}
 
 The `backup` commands take and manage online backups while the server serves
 traffic:
@@ -609,7 +609,7 @@ anything.
 The shell cannot restore. See
 [Backup and restore](/docs/backup-and-restore#the-restore-runbook).
 
-## Authentication
+## Authentication {#authentication}
 
 CamusDB authentication is off by default. On a server with authentication on,
 sign in with a user:
@@ -648,7 +648,7 @@ See [Authentication and authorization](/docs/sql-authentication) and the
 [error codes](/docs/error-codes#common-user-facing-errors) `CADB0516` to
 `CADB0519`.
 
-## Command-line reference
+## Command-line reference {#command-line-reference}
 
 ```text
 camus-cli [database] [options]
@@ -681,7 +681,7 @@ camus-cli workload <init|run> <bank|northwind|factory|tpcc|tpcb> [options]
 | `CAMUS_ACCESS_TOKEN` | Default for `--token`. |
 | `CAMUS_FORCE_RICH` | `1`, `true`, or `yes` acts as `--force-rich`. |
 
-## Workloads
+## Workloads {#workloads}
 
 `camus-cli workload` creates sample data and puts load on a server, for demos
 and quick experiments. `init` creates the schema and data. `run` puts load on
@@ -707,9 +707,9 @@ camus-cli workload run bank --database demo --concurrency 8 --duration 120
 For repeatable validation and performance measurement, see the
 [Workload utility](/docs/workload-utility).
 
-## Troubleshooting
+## Troubleshooting {#troubleshooting}
 
-### Terminal detection
+### Terminal detection {#terminal-detection}
 
 The rich editor and `--tui` need an interactive ANSI terminal. Some terminals
 report an unknown `TERM` value, such as Rio (`TERM=rio`). The shell then uses a
@@ -725,11 +725,11 @@ To use the rich editor on such a terminal, do one of these:
 - Set `CAMUS_FORCE_RICH=1`.
 - Run with a known `TERM`, for example `TERM=xterm-256color camus-cli`.
 
-### The shell does not exit
+### The shell does not exit {#the-shell-does-not-exit}
 
 A transaction is open. Run `commit` or `rollback` first.
 
-### An old version starts
+### An old version starts {#an-old-version-starts}
 
 ```bash
 camus-cli -v
@@ -739,7 +739,7 @@ dotnet tool update --global CamusDB.SqlSh --no-http-cache
 NuGet caches package feed responses for up to 30 minutes. This means that an
 update can miss a version that was published recently. `--no-http-cache` reads the feed again.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Web Console](/docs/web-console)
 - [camus-dump](/docs/camus-dump)

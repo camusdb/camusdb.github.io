@@ -39,7 +39,7 @@ INSERT INTO users (id, email, name) VALUES
 
 </details>
 
-## Examples
+## Examples {#examples}
 
 ```camussql
 SHOW RANGES FROM TABLE users;
@@ -63,7 +63,7 @@ SHOW RANGE FROM TABLE users FOR ROW (1500);
 SHOW RANGE FROM INDEX users@by_email FOR ROW ('a@example.com');
 ```
 
-## How a key space maps to nodes
+## How a key space maps to nodes {#how-a-key-space-maps-to-nodes}
 
 With [key-range sharding](/docs/key-range-sharding), a key space can split into
 several spans. Each span is a range of keys that one partition serves. Each
@@ -94,7 +94,7 @@ A hash-routed key space can't split. It has one span, both bounds are `NULL`,
 and its `generation` is `0`. With hash routing, the rows and the indexes of a table are
 on the same partition.
 
-## Result columns
+## Result columns {#result-columns}
 
 | Column | Type | Meaning |
 | --- | --- | --- |
@@ -116,7 +116,7 @@ on the same partition.
 
 To compare two results, use `partition_id`. A split can change the `span` numbers.
 
-## FOR ROW
+## FOR ROW {#for-row}
 
 `SHOW RANGE ... FOR ROW` finds the span of one key.
 
@@ -138,7 +138,7 @@ CamusException (CADB0405): No row in 'users' has that primary key. A table's row
 The lookup doesn't take locks. In a serializable transaction, it isn't added to
 the read set of the transaction.
 
-## Targets
+## Targets {#targets}
 
 - `FROM TABLE t` shows the row key space of the table.
 - `FROM INDEX t@i` shows the key space of a secondary index.
@@ -147,19 +147,19 @@ the read set of the transaction.
 - A view doesn't store rows, and returns `CADB0523`. Use the tables that the view
   reads. A materialized view stores rows, and it has ranges like a table.
 
-## Node-local output
+## Node-local output {#node-local-output}
 
 The result shows the routing as this node knows it. A node that is behind can
 show an older `generation` than another node. The leader is only a hint. A query
 finds the current leader when it executes.
 
-## Permissions
+## Permissions {#permissions}
 
 `SHOW RANGES` needs `SELECT` on the table. A superuser isn't required. The
 decoded bounds can contain data values. For this reason, the statement needs the
 same privilege as a read of the table.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Key-range sharding](/docs/key-range-sharding)
 - [EXPLAIN](/docs/explain)

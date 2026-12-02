@@ -13,7 +13,7 @@ By default, CamusDB is standalone: one process on one machine. A standalone
 node is simple, but it is a single point of failure. If the machine stops, the
 database stops. If the disk fails, the data that is not in a backup is lost.
 
-## When to use cluster mode
+## When to use cluster mode {#when-to-use-cluster-mode}
 
 Use cluster mode when one of these needs applies:
 
@@ -45,7 +45,7 @@ can't join a standalone node. The SQL doesn't change when you move, but the
 data needs an export and a reimport. See [Grow a one-node cluster](/docs/growing-a-one-node-cluster)
 for the join sequence and quorum considerations.
 
-### Choose the number of nodes
+### Choose the number of nodes {#choose-the-number-of-nodes}
 
 Three nodes is the smallest cluster that survives a node failure. The number of
 nodes isn't limited by a setting. Size the cluster for your workload, and load
@@ -112,7 +112,7 @@ You can add nodes to a running cluster. A new node joins as a
 a voter. See [Grow a one-node cluster](/docs/growing-a-one-node-cluster), or
 [scale with the Kubernetes Operator](/docs/kubernetes-operator#scale-manually).
 
-## How cluster mode works
+## How cluster mode works {#how-cluster-mode-works}
 
 In cluster mode, CamusDB:
 
@@ -135,7 +135,7 @@ manages their membership for you.
 CamusDB is [in production at Bacon Games](/blog/camusdb-in-production-at-bacon-games). Cluster mode continues
 to evolve, and APIs and storage formats can change between versions.
 
-## Run a standalone node
+## Run a standalone node {#run-a-standalone-node}
 
 Standalone is the default. It needs no cluster configuration:
 
@@ -146,9 +146,9 @@ camusdb
 
 Use standalone mode for tutorials and for development on one node.
 
-## Run a local cluster
+## Run a local cluster {#run-a-local-cluster}
 
-### Start with Aspire
+### Start with Aspire {#start-with-aspire}
 
 For an easy way to try a cluster or develop an application against it, use the
 [.NET Aspire integrations](/docs/aspire#run-a-local-cluster). The AppHost starts
@@ -171,7 +171,7 @@ persistent volume. However, all nodes are on your machine. Use this setup for
 development only. For more information, see the
 [Aspire example](/docs/aspire#try-the-three-node-notes-example).
 
-### Run nodes manually
+### Run nodes manually {#run-nodes-manually}
 
 To try replication on one machine, start three nodes of the `CamusDB.Server`
 tool, each in a separate terminal. Install the tool as shown in
@@ -270,7 +270,7 @@ This layout is for local testing only. Peer HTTP traffic is plaintext, and the
 nodes do not authenticate each other. For production, see
 [Configuration](/docs/configuration).
 
-## Run a cluster node manually
+## Run a cluster node manually {#run-a-cluster-node-manually}
 
 Each node needs the following values, in a `config.yml` file or as flags:
 
@@ -339,7 +339,7 @@ Give each node a separate persistent `data_dir`.
 
 For all YAML keys and flags, see [Configuration](/docs/configuration).
 
-## How distribution works
+## How distribution works {#how-distribution-works}
 
 - CamusDB divides the data across the Raft partitions.
 - Each partition elects a leader.
@@ -363,7 +363,7 @@ turned on, an eligible scan is split into one fragment for each partition. Each
 fragment is executed on the node that owns the rows. This means that filters
 and aggregates are applied before the data crosses the network.
 
-## Multi-active availability
+## Multi-active availability {#multi-active-availability}
 
 There is no single active process that can fail. An application talks to any
 node it can reach, and CamusDB routes each write to the leader that can commit
@@ -404,7 +404,7 @@ sequenceDiagram
     Note over B,N: If node A fails later, nodes B and C elect a new leader
 ```
 
-### A partition without a majority stops committing
+### A partition without a majority stops committing {#a-partition-without-a-majority-stops-committing}
 
 A partition needs enough healthy members to reach consensus. When it can't
 reach consensus, it stops all commits. A change that could conflict with another
@@ -421,7 +421,7 @@ through Raft on a separate partition. This means that all nodes apply the
 settings in the same order, and a node that was down catches up when it
 restarts. You don't need a rolling restart.
 
-## Check storage health
+## Check storage health {#check-storage-health}
 
 Use `GET /v1/cluster/health` to keep a node with detected storage damage out of
 service. A reported store or partition storage fault makes `ready` false and
@@ -446,7 +446,7 @@ Detection and reporting cover RocksDB and Solarium; see
 [backend limits and recovery policy](/docs/configuration#storage-damage-and-lost-log-entries).
 This endpoint does not perform an integrity scan or repair damaged storage.
 
-## Graceful shutdown
+## Graceful shutdown {#graceful-shutdown}
 
 When a cluster node stops normally, for example after `Ctrl+C` or `SIGTERM`, it
 hands the leadership of its data partitions to other nodes. The peer
@@ -471,7 +471,7 @@ after it logs `Graceful shutdown started`. If it doesn't stop, use `kill -9`.
 Note that a forced stop, such as `kill -9`, skips the handoff. The partitions
 then elect new leaders, and the node uses crash recovery at the next start.
 
-## Transfer partition leadership
+## Transfer partition leadership {#transfer-partition-leadership}
 
 Operators and reliability tests can ask a data partition's current leader to
 hand leadership to another replica:

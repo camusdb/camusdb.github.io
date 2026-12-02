@@ -9,7 +9,7 @@ messages, and [`SHOW RANGES`](/docs/show-ranges) use.
 These terms help you predict what happens when a node fails, why a commit takes
 the time it does, and when your application must retry.
 
-## How a three-node cluster stores data
+## How a three-node cluster stores data {#how-a-three-node-cluster-stores-data}
 
 A three-node cluster with default settings looks like this:
 
@@ -44,7 +44,7 @@ partition. This means that each partition has three replicas. Each partition
 elects one leader, which orders its writes. Two partitions can elect the same
 node as their leader. The diagram shows data partitions only.
 
-## Cluster and replication
+## Cluster and replication {#cluster-and-replication}
 
 ### Node and cluster {#node-and-cluster}
 
@@ -152,7 +152,7 @@ can't slow down or block the commits of the other replicas. The
 [Kubernetes Operator](/docs/kubernetes-operator) shows each member as `Voter` or
 `Learner`. A leadership transfer can target a voter only.
 
-## How data is placed
+## How data is placed {#how-data-is-placed}
 
 ### Key space {#key-space}
 
@@ -203,7 +203,7 @@ cost change. The `routing` column of [`SHOW RANGES`](/docs/show-ranges) shows
 `hash` or `key_range`. For more information, see
 [Key-range sharding](/docs/key-range-sharding).
 
-## Time and versions
+## Time and versions {#time-and-versions}
 
 ### Write-ahead log {#wal}
 
@@ -261,7 +261,7 @@ Timestamps sort by `L`, then `C`, then `N`. Transaction IDs, commit timestamps,
 and MVCC revisions all use HLC timestamps. For more information, see
 [Distributed transactions and HLC](/docs/distributed-transactions#how-hlc-timestamps-fit-in).
 
-## Transactions
+## Transactions {#transactions}
 
 ### Two-phase commit {#two-phase-commit}
 
@@ -329,7 +329,7 @@ CamusDB uses three kinds:
   its lease of about five seconds expires. This is why `setval` and
   `ALTER SEQUENCE ... RESTART` can take about five seconds.
 
-## Components
+## Components {#components}
 
 ### Kahuna {#kahuna}
 
@@ -365,7 +365,7 @@ library. Its caches use both native memory and the .NET heap. Count both when
 you size the memory of the node. For configuration and migration, see
 [Solarium storage](/docs/storage#solarium-backend).
 
-## Related topics
+## Related topics {#related-topics}
 
 - [Architecture](/docs/architecture)
 - [Cluster mode](/docs/cluster)

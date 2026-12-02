@@ -14,7 +14,7 @@ below the write watermark, writes on that node fail.
 The call returns the stats of the node that receives it. To monitor a cluster,
 call each node. The call reads cached samples, and it doesn't scan the database.
 
-## Authorization
+## Authorization {#authorization}
 
 With authentication off, any client that can reach the endpoint can call it.
 With authentication on, the caller must be a superuser or have the global
@@ -35,7 +35,7 @@ application data. An account that has only `MONITOR` sees no databases in
 | A request that doesn't have a valid token | `401`, `CADB0516 AuthenticationFailed` | `UNAUTHENTICATED` |
 | A user that isn't a superuser and doesn't have `MONITOR` | `403`, `CADB0517 InsufficientPrivilege` | `PERMISSION_DENIED` |
 
-## Call the endpoint
+## Call the endpoint {#call-the-endpoint}
 
 ```bash
 curl -s \
@@ -57,12 +57,12 @@ if (data is { BelowWatermark: true })
 connection. To call a given node, use `GetNodeStatsAsync(endpoint)`. The
 endpoint must be one of the entries in `Endpoint` in the connection string.
 
-## Returned data
+## Returned data {#returned-data}
 
 The REST response uses camelCase field names. gRPC uses the matching snake_case
 protobuf fields.
 
-### Node identity
+### Node identity {#node-identity}
 
 | Field | Meaning |
 | --- | --- |
@@ -73,7 +73,7 @@ protobuf fields.
 | `uptimeSeconds` | The seconds since the process started. |
 | `sampledAtUnixMs` | The time when the response was built. |
 
-### Disk volumes
+### Disk volumes {#disk-volumes}
 
 The first entry in `disks` has the role `data`. A second entry with the role
 `wal` is added when the [write-ahead log](/docs/concepts#wal) (WAL) directory is
@@ -104,7 +104,7 @@ The write check watches only the data volume. On the `wal` entry,
 `minFreeDiskBytes` is `0` and `belowWatermark` is `false`. If the WAL is on a
 separate volume, alert on its `availableBytes`.
 
-### CPU
+### CPU {#cpu}
 
 | Field | Meaning |
 | --- | --- |
@@ -113,7 +113,7 @@ separate volume, alert on its `availableBytes`.
 | `processorCount` | The processors that .NET can use. A container CPU limit is applied. |
 | `loadAverage1m`, `loadAverage5m`, `loadAverage15m` | The load averages of the host. They are available on Linux and macOS. |
 
-### Memory
+### Memory {#memory}
 
 | Field | Meaning |
 | --- | --- |
@@ -123,7 +123,7 @@ separate volume, alert on its `availableBytes`.
 | `gcMemoryLimitBytes` | The limit of the managed heap. `0` means that no limit is set. |
 | `hostTotalBytes`, `hostAvailableBytes` | The memory of the node. A Linux cgroup limit is applied. |
 
-## Missing values and sample age
+## Missing values and sample age {#missing-values-and-sample-age}
 
 A value that the node can't read is `-1`. This means that you can tell a
 missing value from a real `0`. Each entry in the `errors` array has a `field`,
@@ -137,7 +137,7 @@ doesn't fail the response.
 | `engineBytes` and `mountPoint` | At most 60 seconds |
 | `processWorkingSetBytes`, `gcHeapBytes`, `gcCommittedBytes` | Read at the time of the call |
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Authentication and authorization](/docs/sql-authentication)
 - [gRPC API](/docs/grpc-api)

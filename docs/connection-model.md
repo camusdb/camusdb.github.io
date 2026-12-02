@@ -21,7 +21,7 @@ wire details on this page to write an application.
 
 ![CamusDB connection pool diagram](/img/connection-pool.png)
 
-## Connection models compared
+## Connection models compared {#connection-models-compared}
 
 | | PostgreSQL | MySQL | CamusDB |
 |---|---|---|---|
@@ -42,7 +42,7 @@ buffers, and the default `max_connections` is 151. Thread pool plugins separate
 connections from threads, but the session owns its state, and a connection
 is tied to one client.
 
-## How CamusDB handles a request
+## How CamusDB handles a request {#how-camusdb-handles-a-request}
 
 CamusDB uses the Kestrel web server of ASP.NET Core, which uses asynchronous
 I/O. A request uses a thread only while it does CPU work. When it waits, for
@@ -50,7 +50,7 @@ example for the disk or a lock, it releases the thread for another request. A
 small shared thread pool serves many requests, and the thread count doesn't
 grow with the number of clients.
 
-### REST
+### REST {#rest}
 
 A REST request is self-contained. It names the database, contains the SQL and
 parameters, and can contain a transaction ID. The server doesn't need anything
@@ -60,7 +60,7 @@ The client can therefore send each request on any connection of its HTTP pool.
 A connection that waits between requests costs the server one open socket. See
 [HTTP API](/docs/http-api).
 
-### gRPC
+### gRPC {#grpc}
 
 A gRPC client opens one HTTP/2 connection, which gRPC calls a channel. With
 HTTP/2 multiplexing, that connection carries many concurrent calls, each as a
@@ -74,7 +74,7 @@ transaction. See [gRPC API](/docs/grpc-api).
 In `SHOW CONNECTIONS`, one gRPC channel usually appears as one row while it
 carries many concurrent statements. See [Query activity](/docs/query-activity).
 
-## Where the state lives
+## Where the state lives {#where-the-state-lives}
 
 CamusDB doesn't have sessions. It stores each kind of state in a place that the
 client can refer to.
@@ -113,7 +113,7 @@ stream belongs to that stream. If the stream ends before a `COMMIT` or
 `ROLLBACK`, CamusDB rolls the transaction back. A client crash can't leave the
 transaction open.
 
-## Benefits for applications
+## Benefits for applications {#benefits-for-applications}
 
 - **No external pooler.** The number of open connections doesn't set the server
   cost. An application with a thousand workers can share a few HTTP/2
@@ -138,7 +138,7 @@ transaction open.
   CamusDB rolls it back after `transaction_idle_timeout_ms` (5 minutes by
   default).
 
-## Costs of this model
+## Costs of this model {#costs-of-this-model}
 
 The model has trade-offs that you should know before you design a client.
 
@@ -163,7 +163,7 @@ The model has trade-offs that you should know before you design a client.
   the load. Use admission control to limit concurrent work. See
   [Transaction priority](/docs/transaction-priority).
 
-## Serverless functions
+## Serverless functions {#serverless-functions}
 
 A serverless platform such as AWS Lambda can start hundreds of function
 instances in a few seconds. With PostgreSQL, each instance opens a connection,
@@ -174,7 +174,7 @@ CamusDB doesn't need a proxy for this. Each instance can keep a connection or
 send one HTTPS request, and an idle instance costs one socket. A burst can reach
 three other limits.
 
-### Log in once per instance
+### Log in once per instance {#log-in-once-per-instance}
 
 A login is expensive on purpose. The node checks the password with PBKDF2 at
 600,000 iterations, and it does at most 8 checks at a time. It also allows 20
@@ -197,7 +197,7 @@ address, and a burst of cold starts under one account can fail with
 See [Authentication and authorization](/docs/sql-authentication#runtime-defaults)
 for these limits.
 
-### Finish transactions in one invocation
+### Finish transactions in one invocation {#finish-transactions-in-one-invocation}
 
 A platform can freeze or stop a function during its work. If the function has
 an open REST transaction, or one from the unary gRPC call `StartTransaction`,
@@ -215,7 +215,7 @@ minutes by default. Other transactions that need those rows wait or fail.
   [`SET CLUSTER SETTING`](/docs/runtime-cluster-settings). The new value
   applies to all nodes without a restart.
 
-### Limit concurrent work
+### Limit concurrent work {#limit-concurrent-work}
 
 In PostgreSQL, `max_connections` also limits the load. CamusDB doesn't limit
 the load by default: if 1,000 functions run at once, the cluster starts all their
@@ -224,7 +224,7 @@ transactions on each node. Extra transactions then wait in a queue. Read
 [Turn the gate on](/docs/transaction-priority#turn-the-gate-on) before you set
 it.
 
-## Settings
+## Settings {#settings}
 
 | Setting | Default | Purpose |
 |---|---|---|
@@ -236,7 +236,7 @@ it.
 
 See [Configuration](/docs/configuration) for all settings.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [HTTP API](/docs/http-api)
 - [gRPC API](/docs/grpc-api)

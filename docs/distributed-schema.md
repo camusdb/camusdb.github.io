@@ -24,7 +24,7 @@ schema changes go through the replicated log that protects data writes. This giv
 5. Restarts and leader changes don't lose committed schema changes.
 6. A rename changes metadata only, and it doesn't rewrite rows.
 
-## The source of truth
+## The source of truth {#the-source-of-truth}
 
 For a database in cluster mode, the source of truth is the committed schema log
 in [Kommander](/docs/concepts#kommander). Kommander is the
@@ -38,7 +38,7 @@ faster restarts. After a restart, a node loads the checkpoint and replays the
 committed log entries after it. This means that a restart or a leader change
 doesn't lose committed schema work.
 
-## Versions and convergence
+## Versions and convergence {#versions-and-convergence}
 
 Each schema change gets a version, and versions only increase. A database has
 a schema version, and so do its tables and its stored rows. The versions answer two
@@ -63,7 +63,7 @@ lost acknowledgement can't make a DDL statement return early.
 As a result, the schema versions on the nodes are close to each other. A transaction
 and the row encoding always see a coherent schema.
 
-## How a schema change flows
+## How a schema change flows {#how-a-schema-change-flows}
 
 A DDL request that supports forwarding follows this path in a cluster:
 
@@ -100,7 +100,7 @@ sequenceDiagram
 A forwarded request has a stable operation id. This means that a retry after a
 lost response doesn't apply the change twice.
 
-### DDL that isn't forwarded
+### DDL that isn't forwarded {#ddl-that-isnt-forwarded}
 
 The following table shows where to send schema statements in a cluster.
 
@@ -126,7 +126,7 @@ returns `CADB0503 SchemaCatchingUp` for reads and DML on that database, until it
 catches up. This is a temporary error, and you can retry the statement. The
 node doesn't serve reads from a stale schema.
 
-## Schema freshness reconciliation
+## Schema freshness reconciliation {#schema-freshness-reconciliation}
 
 A node can miss a schema change, for example when the database isn't open on
 that node. To repair this, the node compares the schema version in memory with
@@ -142,7 +142,7 @@ The interval of the background check is `schema_freshness_check_interval_ms`,
 default `10000`. When the schema is current, each check costs one small
 key/value read for each open database. A value of `0` or less turns off the check.
 
-## Online schema change states
+## Online schema change states {#online-schema-change-states}
 
 A new column or index becomes visible in steps:
 
@@ -166,7 +166,7 @@ staged, in the reverse order. In autocommit mode, dropping an index is staged in
 the reverse order too. Its entries are deleted in the background after the
 statement returns.
 
-## Backfill
+## Backfill {#backfill}
 
 When a new column with a default or a new index needs the existing rows, a
 coordinator moves the element one state at a time. It waits for the cluster to
@@ -184,7 +184,7 @@ Adding a `CHECK` constraint or setting `NOT NULL` also scans existing rows.
 During validation, schema changes on other tables can proceed in either
 mode. Schema changes on the table under validation wait.
 
-## Renames change metadata only
+## Renames change metadata only {#renames-change-metadata-only}
 
 A rename of a schema object doesn't rewrite the stored rows. Rows and
 index entries use stable internal ids, and they don't contain names. This means
@@ -194,7 +194,7 @@ A new table gets a short base62 id, allocated before the DDL commits. The
 replicated change has the allocated id. This means that all the nodes use the
 same table identity. Tables with older 24-character ids remain valid.
 
-## Transactions and schema changes
+## Transactions and schema changes {#transactions-and-schema-changes}
 
 A transaction pins the schema versions that it uses. If a later DDL statement
 makes that schema incompatible, the commit of the transaction returns an error.
@@ -205,7 +205,7 @@ Distributed DDL needs more coordination than DDL on a single node, and a node
 that lags can return `CADB0503` for a while. In exchange, schema changes are
 explicit and recoverable.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Architecture](/docs/architecture) for the overall system layout.
 - [Storage](/docs/storage) for the key/value mapping.

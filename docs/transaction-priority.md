@@ -16,7 +16,7 @@ transaction is always recorded, but no transaction waits until you set
 `kahuna.max_concurrent_sessions`. Read [Turn the gate on](#turn-the-gate-on)
 before you set it.
 
-## What priority changes
+## What priority changes {#what-priority-changes}
 
 Priority decides which queued transaction starts next when the node is at its
 limit. This means that:
@@ -33,7 +33,7 @@ To reduce the resources that background work uses, use a rate limit. For more
 information, see
 [Limit background work with rate limits](#limit-background-work-with-rate-limits).
 
-## Priority levels
+## Priority levels {#priority-levels}
 
 | Priority | Use for |
 |---|---|
@@ -47,7 +47,7 @@ Don't tag regular application traffic as `Critical`. If all work is critical,
 the order has no effect. `Critical` can also use the reserved slots, and too
 much `Critical` work uses up the reserve.
 
-## Set a priority
+## Set a priority {#set-a-priority}
 
 In SQL, `SET TRANSACTION PRIORITY` must come first in the transaction, before
 any data statement:
@@ -85,7 +85,7 @@ SET CLUSTER SETTING default_transaction_priority = low;
 The order of precedence is `SET TRANSACTION PRIORITY`, then the field of the
 request, then `default_transaction_priority`.
 
-## Turn the gate on
+## Turn the gate on {#turn-the-gate-on}
 
 The gate settings are under `kahuna:` in `config.yml`. They're read at startup,
 and a change needs a restart. `SET CLUSTER SETTING` doesn't accept `kahuna.*`
@@ -99,7 +99,7 @@ kahuna:
   transaction_priority_max_queued: 4096
 ```
 
-### Set the session limit
+### Set the session limit {#set-the-session-limit}
 
 A coordinator session opens for each transaction, including the internal
 transactions of CamusDB, such as catalog writes and index backfill. This means
@@ -109,7 +109,7 @@ A limit below your regular concurrency makes a healthy node queue work, and adds
 latency for no benefit. You should set the limit at or above the concurrency
 that you observe when the node is healthy. The gate is for surplus load.
 
-### Reserve slots for internal work
+### Reserve slots for internal work {#reserve-slots-for-internal-work}
 
 Internal work uses the same limit. When you set a limit, you should set
 `transaction_priority_reserved_slots` to 1 or more. With no reserve, a flood of
@@ -119,7 +119,7 @@ A reserve of 1 or 2 is usually enough. The reserved slots aren't available to
 regular traffic, and a large reserve slows down your usual workload. If the
 reserve is equal to or greater than the limit, the node doesn't start.
 
-### Aging limits starvation
+### Aging limits starvation {#aging-limits-starvation}
 
 The effective priority of a waiting transaction goes up one level for each
 `transaction_priority_aging_threshold` milliseconds of waiting. This means that
@@ -134,7 +134,7 @@ threshold applies to all transactions. A higher value also increases the
 longest wait of a regular transaction. A value of `0` turns off aging, and a
 transaction can then wait without limit.
 
-### Admission wait budget
+### Admission wait budget {#admission-wait-budget}
 
 If a transaction isn't admitted within the admission wait budget, it returns
 the retryable error `CADB0504`. The transaction didn't start, and a retry is safe.
@@ -166,7 +166,7 @@ You should keep the budget short, in seconds. A longer budget doesn't increase
 throughput. It makes a fast retryable error into a slow one, and each waiting
 transaction uses a place in the queue (`transaction_priority_max_queued`).
 
-## Limit background work with rate limits
+## Limit background work with rate limits {#limit-background-work-with-rate-limits}
 
 Priority decides which work starts first. It doesn't reduce the resources that
 a transaction uses after it starts. For that, use these settings. They work also
@@ -183,7 +183,7 @@ data without a transaction. Only the short write that publishes the statistics
 goes through the gate. An autocommit `SELECT` at read committed doesn't open a
 session either, and it doesn't wait at the gate.
 
-## Internal priorities
+## Internal priorities {#internal-priorities}
 
 | Work | Priority | Reason |
 |---|---|---|
@@ -196,7 +196,7 @@ session either, and it doesn't wait at the gate.
 
 No internal work uses `Critical`.
 
-## Observability
+## Observability {#observability}
 
 The node shows admission gauges under `kahuna.tx_admission.*`, for each
 priority:

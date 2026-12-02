@@ -24,7 +24,7 @@ You can also limit the number of concurrent coordinator sessions on a node with
 `kahuna.max_concurrent_sessions`. This limit is off by default. For more
 information, see [Transaction priority](/docs/transaction-priority).
 
-## Open explicit transactions
+## Open explicit transactions {#open-explicit-transactions}
 
 `max_open_explicit_transactions` limits the number of open explicit
 transactions on a node (default `10000`). A begin over the limit returns
@@ -37,7 +37,7 @@ This is a [runtime cluster setting](/docs/runtime-cluster-settings). A value of
 client connections, see
 [request resource limits](/docs/settings-reference#request-resource-limits).
 
-## Idle timeout
+## Idle timeout {#idle-timeout}
 
 An explicit transaction can wait up to `transaction_idle_timeout_ms` for its
 client (5 minutes by default). The idle clock starts at `BEGIN` and resets
@@ -58,7 +58,7 @@ task. A value of `0` or less for `transaction_idle_timeout_ms` turns off the
 idle rollback. The lifetime limit continues to apply to an abandoned serializable
 read-write transaction.
 
-## Mutation limit
+## Mutation limit {#mutation-limit}
 
 Each read-write transaction can collect at most `max_mutations_per_transaction`
 key/value mutations before it commits. A statement that would go over the limit
@@ -71,7 +71,7 @@ smaller transactions.
 [Configuration](/docs/configuration)). You should set it to `0` or less only if
 you want to turn off the mutation limit for user DML.
 
-## What counts as a mutation
+## What counts as a mutation {#what-counts-as-a-mutation}
 
 Each row is stored as one row entry. Each primary key entry and each secondary
 index entry is stored separately. One mutation is a write or a delete of one of
@@ -102,7 +102,7 @@ The count only goes up in a transaction. If you update the same row twice, it
 counts twice, because both [write intents](/docs/concepts#write-intent) (the
 provisional writes that become final at commit) must be committed.
 
-## What to do about CADB0506
+## What to do about CADB0506 {#what-to-do-about-cadb0506}
 
 `CADB0506 TransactionMutationLimitExceeded` means that the transaction is too
 large. It isn't a signal to retry.
@@ -124,7 +124,7 @@ To empty a table, use [`TRUNCATE`](/docs/truncate-table) in place of `DELETE`.
 `TRUNCATE` replaces the [key space](/docs/concepts#key-space) of the table, and
 it doesn't count mutations.
 
-## Lifetime limit
+## Lifetime limit {#lifetime-limit}
 
 A serializable read-write transaction can be open for at most
 `max_serializable_transaction_lifetime_ms` (default one hour). This limit stops
@@ -139,7 +139,7 @@ read or changed, can succeed, but the `COMMIT` fails.
 `CADB0505` is retryable. Roll back the transaction, then run it again from
 `BEGIN`.
 
-## Internal work
+## Internal work {#internal-work}
 
 Schema changes and index backfill can write many rows or index entries. These
 internal transactions don't have a mutation limit. User DML is always counted.
@@ -151,7 +151,7 @@ must be at most half of `max_mutations_per_transaction`. If you lower
 `max_mutations_per_transaction` below twice a batch size, the node doesn't
 start. Lower the batch sizes too.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Transactions and isolation](/docs/serializable-transactions)
 - [Retries and conflicts](/docs/serializable-retries)

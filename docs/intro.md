@@ -20,7 +20,7 @@ engine. The SQL in this tutorial works the same on one node and on a cluster.
 This means that you can start small and add nodes later. To see what CamusDB
 adds to a single-node database, read [Why CamusDB?](/docs/why-camusdb).
 
-## Try it in your browser
+## Try it in your browser {#try-it-in-your-browser}
 
 You can execute the tutorial commands here before you install anything. The
 playground starts with a `playground` database. You can also create a database
@@ -42,7 +42,7 @@ You can also edit the SQL before you execute it.
   description="This is the real CamusDB engine compiled to WebAssembly, as a single in-memory node in this browser tab."
 />
 
-## Video walkthrough
+## Video walkthrough {#video-walkthrough}
 
 <div className="video-embed">
   <iframe
@@ -53,7 +53,7 @@ You can also edit the SQL before you execute it.
   />
 </div>
 
-## Start CamusDB
+## Start CamusDB {#start-camusdb}
 
 Each of the following tabs starts a standalone node, with HTTP on port `5095`
 and gRPC on port `5096`. For service setup and updates, see
@@ -143,7 +143,7 @@ To change the connection, such as the endpoint or the credentials, use
 </TabItem>
 </Tabs>
 
-## Create a database
+## Create a database {#create-a-database}
 
 Create the tutorial database at the prompt or in the editor of your client.
 
@@ -160,7 +160,7 @@ Then select it for the next steps.
 
 The database must exist before you select it.
 
-## Create a table
+## Create a table {#create-a-table}
 
 Create a table for robots.
 
@@ -184,7 +184,7 @@ For UUID identifiers, use the native `UUID` type. A `UUID` column stores a
 compact 128-bit value, and its index keys are smaller than those of the text
 form.
 
-## Inspect the schema
+## Inspect the schema {#inspect-the-schema}
 
 Show the tables in the current database.
 
@@ -236,7 +236,7 @@ SHOW CREATE TABLE robots;
 1 rows in set (00:00:00.0002822)
 ```
 
-## Insert rows
+## Insert rows {#insert-rows}
 
 Insert one row.
 
@@ -261,7 +261,7 @@ INSERT INTO robots (id, name, kind, year)
 VALUES (GEN_ID(), 'K-2SO', 'security', DEFAULT);
 ```
 
-## Query rows
+## Query rows {#query-rows}
 
 Select the rows in the table.
 
@@ -340,7 +340,7 @@ SELECT MIN(year) AS oldest, MAX(year) AS newest FROM robots;
 1 rows in set (00:00:00.0003960)
 ```
 
-## Create an index
+## Create an index {#create-an-index}
 
 An index lets CamusDB find the matching rows, and it doesn't need to scan the
 table.
@@ -367,7 +367,7 @@ SHOW INDEXES FROM robots;
 
 `~pk` is the unique index of the primary key.
 
-## Rename schema objects
+## Rename schema objects {#rename-schema-objects}
 
 You can rename tables and columns. A rename doesn't rewrite the rows.
 
@@ -376,7 +376,7 @@ ALTER TABLE robots RENAME COLUMN kind TO category;
 ALTER TABLE robots RENAME TO machines;
 ```
 
-## Update rows
+## Update rows {#update-rows}
 
 CamusDB requires a `WHERE` clause on `UPDATE`. PostgreSQL and MySQL don't. To
 update all the rows, write `WHERE true`.
@@ -404,7 +404,7 @@ WHERE name = 'T-800';
 1 rows in set (00:00:00.0006807)
 ```
 
-## Delete rows
+## Delete rows {#delete-rows}
 
 `DELETE` also requires a `WHERE` clause. To delete all the rows, write
 `WHERE true`.
@@ -414,7 +414,7 @@ DELETE FROM machines
 WHERE name = 'K-2SO';
 ```
 
-## Next steps
+## Next steps {#next-steps}
 
 - [SQL overview](/docs/sql)
 - [Data types](/docs/data-types)
@@ -422,7 +422,7 @@ WHERE name = 'K-2SO';
 - [SELECT](/docs/sql-queries), for filtering and grouping
 - [Joins and subqueries](/docs/joins-and-subqueries)
 
-## Connect an application
+## Connect an application {#connect-an-application}
 
 Drivers connect an application to CamusDB.
 
@@ -433,13 +433,13 @@ Drivers connect an application to CamusDB.
 The drivers bind parameters and manage transactions. They also have helpers
 for retryable conflicts.
 
-## Explore complete sample applications
+## Explore complete sample applications {#explore-complete-sample-applications}
 
 The [advanced samples](/docs/advanced-samples) are complete applications, such
 as a bank and an online store. They show patterns such as retries and
 idempotency.
 
-## Read the CamusDB book
+## Read the CamusDB book {#read-the-camusdb-book}
 
 [CamusDB: From PostgreSQL and MySQL to Distributed SQL](/docs/book) builds on
 this tutorial with examples of migration rehearsals and transaction retries.

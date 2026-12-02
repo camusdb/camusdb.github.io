@@ -41,7 +41,7 @@ The first form shows the indexes of the current database. The second form
 shows the indexes of one table. Collection is on by default. The statement
 needs a superuser, and a `MONITOR` grant isn't enough.
 
-## Read the counters
+## Read the counters {#read-the-counters}
 
 Execute one lookup by customer, then read the counters of the table:
 
@@ -86,7 +86,7 @@ A full table scan doesn't read an index, and it doesn't add to `reads`.
 reads count. Writes count when their batch is written, also if the transaction
 rolls back later.
 
-## Evaluate an unused index
+## Evaluate an unused index {#evaluate-an-unused-index}
 
 An index with zero `reads`, zero `constraint_reads`, and some `writes` over a
 representative period is a candidate for review. Before you drop it, check all
@@ -103,7 +103,7 @@ For the statements behind the workload, see
 [statement statistics](/docs/statement-stats). For index sizes and optimizer
 statistics, see [SHOW STATISTICS](/docs/show-statistics).
 
-## Configuration and limits
+## Configuration and limits {#configuration-and-limits}
 
 ```yaml
 index_usage_enabled: true

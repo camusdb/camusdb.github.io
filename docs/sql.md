@@ -50,7 +50,7 @@ ORDER BY year DESC;
 This page covers the rules that apply to all statements, and links each
 statement to its page.
 
-## Identifiers and case
+## Identifiers and case {#identifiers-and-case}
 
 Keywords aren't case-sensitive. The names of schema objects, such as tables and
 columns, are stored in the case that you use when you create or rename them.
@@ -75,7 +75,7 @@ and `robots` can't be two tables in the same database. The second table returns
 `CADB0013`. A table also can't have both a `RobotName` and a `robotname` column,
 and the second column returns `CADB0403`.
 
-### Backticks
+### Backticks {#backticks}
 
 Use backticks for an identifier that is a reserved keyword or a type name.
 
@@ -94,7 +94,7 @@ Some common column names need backticks, for example `date` and `user`.
 Keywords such as `END` and `OVER` are also reserved. A column named `end` needs
 ``SELECT `end` FROM events``.
 
-## Literals
+## Literals {#literals}
 
 String literals use single or double quotes. The two forms are the same.
 
@@ -107,7 +107,7 @@ identifier. In CamusDB, `"name"` is a string. Use backticks for identifiers.
 
 For the literal format of each type, see [Data types](/docs/data-types).
 
-## Comments
+## Comments {#comments}
 
 You can use line comments and block comments. A comment can go anywhere that a
 space can go.
@@ -139,9 +139,9 @@ SELECT 'not -- a comment' AS value;
 `SELECT 10 FROM t --5` is read as `SELECT 10 FROM t`. To subtract a negative
 number, write `10 - -5`, with a space.
 
-## Statement map
+## Statement map {#statement-map}
 
-### Schema
+### Schema {#schema}
 
 | Task | Page |
 | --- | --- |
@@ -160,7 +160,7 @@ number, write `10 - -5`, with a space.
 | A stored query | [Views](/docs/views) |
 | A stored query result and `REFRESH MATERIALIZED VIEW` | [Materialized views](/docs/materialized-views) |
 
-### Read and write
+### Read and write {#read-and-write}
 
 | Task | Page |
 | --- | --- |
@@ -185,7 +185,7 @@ number, write `10 - -5`, with a space.
 | Vectors and nearest neighbor search | [Vector search](/docs/vector-search) |
 | Row expiry | [Row-level TTL](/docs/row-level-ttl) |
 
-### Transactions, performance, and inspection
+### Transactions, performance, and inspection {#transactions-performance-and-inspection}
 
 | Task | Page |
 | --- | --- |

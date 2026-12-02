@@ -18,7 +18,7 @@ You can comment on databases, tables, columns, secondary indexes, sequences,
 views, and materialized views, with the PostgreSQL `COMMENT ON ... IS` form. A comment is metadata
 only. It doesn't change query results or query plans.
 
-## COMMENT ON
+## COMMENT ON {#comment-on}
 
 Use `COMMENT ON` to set or update a comment on an existing object:
 
@@ -44,7 +44,7 @@ Columns and indexes belong to a table. For this reason, `COMMENT ON COLUMN` and
 `COMMENT ON INDEX` need a name with the table, such as `users.email`. A name
 without the table returns `CADB0400`.
 
-## Remove a comment
+## Remove a comment {#remove-a-comment}
 
 `IS NULL` removes a comment:
 
@@ -61,7 +61,7 @@ COMMENT ON COLUMN users.email IS '';
 After `IS NULL`, `SHOW CREATE TABLE` doesn't show a comment clause. After
 `IS ''`, it shows `COMMENT ''`.
 
-## Inline comments
+## Inline comments {#inline-comments}
 
 When you create a table, you can add the comments inline:
 
@@ -85,7 +85,7 @@ The syntax is `COMMENT '<text>'`, with no `=`.
 `CREATE DATABASE` doesn't have an inline comment clause. To comment on a
 database, use `COMMENT ON DATABASE`.
 
-## Read comments
+## Read comments {#read-comments}
 
 `SHOW CREATE TABLE` shows all the comments of a table:
 
@@ -128,7 +128,7 @@ the `comment` column of [`SHOW VIEWS`](/docs/views#inspect-views) and
 Note that `SHOW COLUMNS` doesn't include comments. For column and index
 comments, use `SHOW CREATE TABLE`.
 
-## Renames
+## Renames {#renames}
 
 A comment remains on its object after a rename:
 
@@ -139,7 +139,7 @@ A comment remains on its object after a rename:
 - An index comment, after `ALTER TABLE ... RENAME INDEX ... TO ...`.
 - A sequence comment, after `ALTER SEQUENCE ... RENAME TO`.
 
-## Limits and escapes
+## Limits and escapes {#limits-and-escapes}
 
 A comment can be at most 65,535 UTF-16 code units long. If a comment exceeds
 the limit, `CADB0511 CommentTooLong` names the object and gives the length.
@@ -165,7 +165,7 @@ COMMENT ON TABLE users IS 'C:\Users\data';
 A malformed escape returns `CADB0400` `InvalidInput`. For the escape rules, see
 [String literals](/docs/data-types#string-literals).
 
-## Reserved keyword and unsupported objects
+## Reserved keyword and unsupported objects {#reserved-keyword-and-unsupported-objects}
 
 `COMMENT` is a reserved keyword. If an existing schema has an object named
 `comment`, quote the name with backticks:

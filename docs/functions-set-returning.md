@@ -36,7 +36,7 @@ SELECT i, i * 10
 FROM generate_series(1, 10000) AS i;
 ```
 
-## generate_series
+## generate_series {#generate_series}
 
 ```camussql
 generate_series(start, stop)
@@ -113,7 +113,7 @@ In a subquery, an argument can also read a column of the outer query, as in
 `EXISTS (SELECT 1 FROM generate_series(1, t.n) AS g WHERE g = 2)`. For the scope
 and join rules, see [LATERAL sources](/docs/joins-and-subqueries#lateral).
 
-## Aliases
+## Aliases {#aliases}
 
 If you don't give an alias, the relation and its column are both named
 `generate_series`. A
@@ -155,7 +155,7 @@ FROM generate_series(1, 3) AS s(value);
 
 The column alias list must have exactly one name.
 
-## Where you can use it
+## Where you can use it {#where-you-can-use-it}
 
 You can use `generate_series` in any place where a table can be:
 
@@ -194,7 +194,7 @@ the aggregate needs all the input rows. For example,
 `SELECT n FROM generate_series(1, 1000000000) AS n LIMIT 10` returns ten rows,
 but a `COUNT(*)` of that series reaches the limit.
 
-## Current limits
+## Current limits {#current-limits}
 
 - A set-returning function must be in `FROM`. In the `SELECT` list, it returns
   `CADB0533`.

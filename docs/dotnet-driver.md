@@ -16,7 +16,7 @@ statements. You use ADO.NET methods and .NET values, and the driver handles the 
 protocol and the transaction handles. This page
 describes `CamusDB.Client` 0.19.5.
 
-## Which .NET package to use
+## Which .NET package to use {#which-net-package-to-use}
 
 | Package | What it gives you | Choose it when | Targets |
 | --- | --- | --- | --- |
@@ -39,17 +39,17 @@ Use the driver directly in these cases:
 - You want a small dependency, and you don't need EF Core.
 - You want to control each transaction explicitly.
 
-## Sample application
+## Sample application {#sample-application}
 
 CamusBank uses `CamusDB.Client` directly for transfers and their retries. See the [CamusBank advanced sample](/docs/advanced-samples#camusbank).
 
-## Install
+## Install {#install}
 
 ```bash
 dotnet add package CamusDB.Client
 ```
 
-## Open a connection
+## Open a connection {#open-a-connection}
 
 ```csharp
 using CamusDB.Client;
@@ -65,7 +65,7 @@ await connection.OpenAsync();
 database must exist. If the application creates it, see
 [Database administration](#database-administration).
 
-## Run DDL
+## Run DDL {#run-ddl}
 
 Use `CreateCamusCommand(...)` for SQL statements:
 
@@ -92,11 +92,11 @@ bool created = await ddl.ExecuteDDLAsync();
 - Inline function and extension DDL, also with dollar-quoted bodies.
 - Schema changes that don't have a helper method.
 
-## Insert rows
+## Insert rows {#insert-rows}
 
 To insert rows, use the insert helper or parameterized SQL.
 
-### Insert helper
+### Insert helper {#insert-helper}
 
 ```csharp
 using CamusDB.Core.Util.ObjectIds;
@@ -113,7 +113,7 @@ insert.Parameters.Add("enabled", ColumnType.Bool, true);
 int inserted = await insert.ExecuteNonQueryAsync();
 ```
 
-### Parameterized SQL
+### Parameterized SQL {#parameterized-sql}
 
 ```csharp
 await using CamusCommand insert = connection.CreateCamusCommand("""
@@ -130,7 +130,7 @@ insert.Parameters.Add("@enabled", ColumnType.Bool, true);
 int inserted = await insert.ExecuteNonQueryAsync();
 ```
 
-### RETURNING
+### RETURNING {#returning}
 
 For a write with a `RETURNING` list, use `ExecuteReaderAsync()` or
 `ExecuteScalarAsync()`:
@@ -165,7 +165,7 @@ in one reply. On gRPC, a reply larger than the message limit returns `CADB0550`
 before the commit. For a large `INSERT ... SELECT ... RETURNING`, use
 `ExecuteStreamReaderAsync()`. Then the rows are streamed.
 
-## Query rows
+## Query rows {#query-rows}
 
 Use `ExecuteReaderAsync()` to read rows:
 
@@ -212,7 +212,7 @@ automatic retry of a statement, use the buffered reader.
 The reader has the standard typed getters, such as `GetString` or `GetInt64`.
 `GetFieldValue<T>` reads other provider-supported types, such as `DateOnly`. `IsDBNull` checks for `NULL`.
 
-### WITH queries and writes
+### WITH queries and writes {#with-queries-and-writes}
 
 Use the normal query and execute APIs for
 [WITH queries](/docs/sql-queries#with-queries), also with a write after the
@@ -222,7 +222,7 @@ returns rows. Leading comments and dollar-quoted bodies are handled, and `WITH`
 statements can be prepared. Joined writes follow the rules of
 [UPDATE FROM and DELETE USING](/docs/sql-writes#joined-writes).
 
-## Parameters
+## Parameters {#parameters}
 
 Parameters are input only. The following value mappings are supported:
 
@@ -277,7 +277,7 @@ The driver converts dates and datetimes to UTC before it sends them. `DATE`
 values are stored at midnight UTC, and `DATETIME` values are read with
 `DateTimeKind.Utc`.
 
-## Data types
+## Data types {#data-types}
 
 | SQL DDL type | Driver type | Typical read/write type |
 | --- | --- | --- |
@@ -307,7 +307,7 @@ can hold, use `ColumnType.Numeric` with a `string`. Read small values with
 `GetDecimal()` or `GetFieldValue<decimal>()`. To read any value
 exactly, use `GetString()`.
 
-### Intervals
+### Intervals {#intervals}
 
 Use `TimeSpan` parameters for fixed durations, and `CamusInterval` for calendar
 intervals. Both bind as ISO 8601 text. Cast the parameter in SQL. Then the
@@ -339,7 +339,7 @@ Intervals are [expression values](/docs/data-types#intervals), and table
 columns and array elements can't be intervals. To send an array of interval
 texts, set `ArrayElementType = ColumnType.String`.
 
-### JSON documents
+### JSON documents {#json-documents}
 
 Use JSONB parameters to store and query [JSON documents](/docs/json).
 `System.Text.Json` values, such as `JsonElement`, are `ColumnType.Jsonb`. For
@@ -368,14 +368,14 @@ A JSON `null` document reads as the string `"null"`, and SQL `NULL` reads as
 option can't tell the two apart. Arrays of JSONB documents aren't supported.
 Bind one JSON array document.
 
-### Infinity and NaN
+### Infinity and NaN {#infinity-and-nan}
 
 The driver reads and binds infinity and NaN, on REST and gRPC. Use the special `double` values, such as `double.NaN`, with `ColumnType.Float64`.
 Use the `float` values for `Float32`. The reader returns
 native .NET floats, also in float arrays. See
 [float behavior](/docs/data-types#floating-point-values).
 
-## Transactions
+## Transactions {#transactions}
 
 To start a transaction, use `BeginTransactionAsync()`:
 
@@ -453,7 +453,7 @@ In routed mode, the transaction ids, such as `TransactionId`, are zero until the
 transaction starts. To tell a deferred transaction from a started one, use
 `IsStarted`.
 
-## Errors
+## Errors {#errors}
 
 A statement that fails throws `CamusException`, which derives from
 `DbException`. Its `Code` property has the CamusDB error code, such as
@@ -468,7 +468,7 @@ catch (CamusException ex) when (ex.Code == "CADB0300")
 }
 ```
 
-## Serializable retries
+## Serializable retries {#serializable-retries}
 
 Serializable is the default isolation level. When two serializable read-write
 transactions conflict, CamusDB aborts one of them. Your application must then
@@ -570,7 +570,7 @@ with 25% random jitter. This is the same schedule as the TypeScript and Python
 helpers. Before `CamusDB.Client` 0.19.10, the helper waits 40 ms before the first
 retry.
 
-## Prepared statements
+## Prepared statements {#prepared-statements}
 
 The driver prepares repeated SQL automatically. When the same SQL has executed
 enough times, later executions use a prepared statement. Your application code
@@ -634,7 +634,7 @@ For diagnostics, use `CamusConnectionStringBuilder.PreparedStatementCount` and
 `IsPrepared(sql)`. For the handle scope and the limits of the server, see
 [Prepared statements](/docs/prepared-statements).
 
-## Vectors
+## Vectors {#vectors}
 
 CamusDB vector search uses a `BYTES` column with packed little-endian `float32`
 values. The driver has a helper for that layout:
@@ -683,7 +683,7 @@ search.Parameters.Add("@query", ColumnType.Bytes, query);
 
 See [Vector search](/docs/vector-search).
 
-## Query result cache
+## Query result cache {#query-result-cache}
 
 The query result cache uses a `{cache=...}` hint after the table reference. You
 can also build the hint with `CamusCacheHint`:
@@ -715,7 +715,7 @@ await connection.EvictAllCacheAsync();
 Cache entries belong to the current database. See
 [Query result cache](/docs/query-result-cache).
 
-## Authentication
+## Authentication {#authentication}
 
 CamusDB authentication is off by default. If the connection string doesn't have credentials,
 the driver doesn't send an `Authorization` header.
@@ -756,7 +756,7 @@ remote plaintext endpoint, unless the connection string sets
 `AllowInsecureCredentials=true`. See
 [Authentication and authorization](/docs/sql-authentication).
 
-## Connection string
+## Connection string {#connection-string}
 
 A connection string must have `Endpoint` (the base CamusDB endpoint) and
 `Database`:
@@ -818,7 +818,7 @@ string, with the credentials. For logs, use `ToRedactedString()` or
 from. If you assign a different value later, it throws
 `NotSupportedException`.
 
-## Transport
+## Transport {#transport}
 
 The driver can use the REST endpoint or the gRPC endpoint, with the same
 `CamusCommand` and `CamusTransaction` APIs:
@@ -841,7 +841,7 @@ order. Change the pool settings if a measured workload needs it. Stream frames
 are a transport optimization. They don't make operations atomic, and each
 operation gets a separate result.
 
-## Learned routing
+## Learned routing {#learned-routing}
 
 A CamusDB server can add routing metadata to a successful SQL response. With
 learned routing on, the driver uses that metadata to send later executions of
@@ -874,7 +874,7 @@ most. They reuse the same SQL text.
 eligible statements and the wire contract, see
 [SQL routing advice](/docs/sql-routing-advice).
 
-## Ping
+## Ping {#ping}
 
 To check connectivity, use a ping command:
 
@@ -883,7 +883,7 @@ await using CamusCommand ping = connection.CreatePingCommand();
 int result = await ping.ExecuteNonQueryAsync();
 ```
 
-## Node resource stats
+## Node resource stats {#node-resource-stats}
 
 The client can read operational statistics over REST or gRPC. If you don't pass an
 argument, the call asks the next endpoint of the rotation. You can also pass one
@@ -902,7 +902,7 @@ The result has the resource use and the identity of the node. With
 authentication on, the connection needs a superuser, or an account with the
 global `MONITOR` privilege. See [Node resource stats](/docs/node-stats).
 
-## Database administration
+## Database administration {#database-administration}
 
 Opening a connection doesn't create its database. Create or drop databases
 explicitly:
@@ -939,7 +939,7 @@ IReadOnlyList<CamusBranchRow> ancestors =
 
 See [Database branching](/docs/database-branching).
 
-## Backups
+## Backups {#backups}
 
 `connection.Backups` is the online backup admin API. You can take backups,
 read the backup catalog, and apply retention:
@@ -975,7 +975,7 @@ Endpoint=http://localhost:5096;Database=test;Protocol=grpc;BackupEndpoint=http:/
 
 See [Backup and restore](/docs/backup-and-restore).
 
-## OpenTelemetry
+## OpenTelemetry {#opentelemetry}
 
 `CamusDB.Client` emits traces and metrics through the .NET `ActivitySource` and
 `Meter` APIs. The driver doesn't depend on the OpenTelemetry SDK. Both sources
@@ -1014,7 +1014,7 @@ builder.Services.AddOpenTelemetry()
 The package depends only on `OpenTelemetry.Api`. The application chooses and
 configures the OpenTelemetry SDK and the exporters.
 
-### Traces
+### Traces {#traces}
 
 The driver creates an `ActivityKind.Client` span for these operations:
 
@@ -1058,7 +1058,7 @@ The driver doesn't record parameter values. A retry during a driver span adds a
 A buffered query span ends when the command returns. A streaming query span is open until the reader finishes or is closed. This means that its
 duration includes the time that the application takes to read the stream.
 
-### Metrics
+### Metrics {#metrics}
 
 The `CamusDB.Client` meter emits the following metrics:
 
@@ -1091,7 +1091,7 @@ means that the driver doesn't publish `db.client.connection.*` metrics. If the
 application also uses `OpenTelemetry.Instrumentation.EntityFrameworkCore`, an EF
 Core query produces an EF Core span and a CamusDB driver span.
 
-## ADO.NET notes
+## ADO.NET notes {#adonet-notes}
 
 - The provider can use REST/JSON or gRPC with the same ADO.NET surface. See
   [Transport](#transport).

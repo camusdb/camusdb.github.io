@@ -14,7 +14,7 @@ fixture to reduce startup time. Note that tests that share a fixture also share
 its data. When tests must be independent, reset the data or use a separate
 database for each test class.
 
-## Choose a package
+## Choose a package {#choose-a-package}
 
 The packages support .NET 8 and later. You need a Docker host that
 Testcontainers can find, on your machine or in CI.
@@ -36,7 +36,7 @@ shown in [Configure the server](#configure-the-server).
 The source and the integration tests are in
 [camusdb-testcontainers](https://github.com/camusdb/camusdb-testcontainers).
 
-## Start a test database
+## Start a test database {#start-a-test-database}
 
 ```bash
 dotnet add package CamusDB.Testcontainers
@@ -70,7 +70,7 @@ If you add your own wait strategy, it replaces the default one. Don't use
 `/health` alone as the condition. The HTTP listener answers `/health` before
 storage is ready.
 
-### HTTP helpers
+### HTTP helpers {#http-helpers}
 
 The container has helpers that send SQL over the HTTP API. They don't need a
 driver.
@@ -95,7 +95,7 @@ cancellation token.
 For typed results and parameters, use the
 [.NET driver](/docs/dotnet-driver) with the connection string of the container.
 
-## Connect with the .NET driver
+## Connect with the .NET driver {#connect-with-the-net-driver}
 
 The packages don't depend on `CamusDB.Client`. Add the driver when you need
 parameters or transactions.
@@ -135,7 +135,7 @@ The gRPC connection string also sets `BackupEndpoint` to the HTTP address. The
 backup commands of the driver use the HTTP API. [Dapper](/docs/dapper) and
 [EF Core](/docs/ef-core) use the same connection strings as the driver.
 
-## Share a container with xUnit
+## Share a container with xUnit {#share-a-container-with-xunit}
 
 The fixture package for xUnit.net v3 is `CamusDB.Testcontainers.XunitV3`, and
 the package for v2 is `CamusDB.Testcontainers.Xunit`. The examples in this
@@ -220,7 +220,7 @@ public sealed class OrderTests(InventoryFixture fixture)
 }
 ```
 
-### ADO.NET fixture
+### ADO.NET fixture {#adonet-fixture}
 
 `CamusDbAdoNetFixture` gives the tests ADO.NET connections and commands. Its
 methods, such as `OpenConnectionAsync()` and `CreateCommand(sql)`, come from
@@ -265,7 +265,7 @@ public override string ConnectionString
     => Container.GetGrpcConnectionString(DatabaseName);
 ```
 
-## Configure the server
+## Configure the server {#configure-the-server}
 
 This example pins the server image and changes three server options.
 
@@ -299,7 +299,7 @@ The command line of the image sets the HTTP port and the data directory. It
 also sets the partition count from `WithPartitions`. A `WithSetting` value for
 one of these settings has no effect.
 
-### Authentication
+### Authentication {#authentication}
 
 ```csharp
 await using CamusDbContainer database = new CamusDbBuilder()

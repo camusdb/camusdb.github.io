@@ -33,7 +33,7 @@ coordinator, the node that received the query, then combines the results.
 If a part of the distributed execution fails, CamusDB executes it locally, and
 the query doesn't fail.
 
-## Where the savings come from
+## Where the savings come from {#where-the-savings-come-from}
 
 - **Filters run at the data.** A peer applies the filter before it sends rows.
   A scan that matches one row in a thousand sends one row in a thousand over
@@ -50,7 +50,7 @@ the query doesn't fail.
   always cover the full key space, and a failed fragment continues locally. A
   stale placement or a failed peer costs only a retry.
 
-## Turn it on
+## Turn it on {#turn-it-on}
 
 | Setting | Default | Scope | Meaning |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ CamusDB assumes that all nodes use the HTTP port of the current node. This is
 true for the Docker Compose setup, but it is often false for a cluster that you
 set up by hand. See [Cluster mode](/docs/cluster).
 
-## Which queries are distributed
+## Which queries are distributed {#which-queries-are-distributed}
 
 The planner adds a `gather` above a scan when all of these conditions are true:
 
@@ -105,7 +105,7 @@ CamusDB decides for each statement, with the current placement. A distributed
 plan doesn't go into the plan cache. When a table splits into more spans, the
 next query uses them.
 
-## How a fragment is executed
+## How a fragment is executed {#how-a-fragment-is-executed}
 
 A `gather` executes its scan once for each span, in the row ID range of that span.
 Then it combines the results in span order. The spans are contiguous and in
@@ -150,7 +150,7 @@ flowchart TD
 With a `LIMIT`, the gather takes at most `limit + offset` matching rows from
 each span. A remote fragment stops sending rows when it reaches that number.
 
-### When a peer fails
+### When a peer fails {#when-a-peer-fails}
 
 A remote fragment can fail during the scan. The coordinator then continues that
 span locally, after the last row it received. No row is lost, and no row is
@@ -173,7 +173,7 @@ sequenceDiagram
 
 If the coordinator cancels the query or stops, its remote fragments stop too.
 
-## Aggregates
+## Aggregates {#aggregates}
 
 An aggregate directly above a gather can run as a partial result for each span.
 Each fragment aggregates its span and sends one row per group, and the
@@ -195,7 +195,7 @@ cases:
 - `EXPLAIN (ANALYZE)`, which shows the plan that it measured.
 - A query that can use the result cache.
 
-## Broadcast hash joins
+## Broadcast hash joins {#broadcast-hash-joins}
 
 A hash join first loads one input, the build side, into a hash table in memory.
 Then it reads the other input, the probe side, and looks up each row in the
@@ -249,7 +249,7 @@ cases.
 To turn off broadcast joins, set `broadcast_join_max_build_rows` to `0`. The
 rest of distributed execution isn't affected.
 
-## See it in EXPLAIN
+## See it in EXPLAIN {#see-it-in-explain}
 
 With distribution on, each `EXPLAIN` has a `distribution` row. It shows whether
 CamusDB split the plan into fragments, and the reason when it didn't:
@@ -309,7 +309,7 @@ from these columns and skip the detail text.
 
 See [EXPLAIN](/docs/explain) for the rest of the output format.
 
-## Counters
+## Counters {#counters}
 
 `SHOW ENGINE STATS` shows these counters under the source `camusdb`. Each
 counter covers the life of the process. The counters appear only while
@@ -358,7 +358,7 @@ nodes. See [Authentication and authorization](/docs/sql-authentication).
 The route is for nodes only. It isn't a client API, and it can change in any
 release.
 
-## Parallel scans on one node
+## Parallel scans on one node {#parallel-scans-on-one-node}
 
 `max_query_parallelism` is a separate setting. It doesn't need a cluster or
 key-range sharding.
@@ -378,7 +378,7 @@ The setting increases decode throughput on wide rows. It uses one bounded
 buffer per worker and more concurrent storage reads. The default, `1`, uses the
 sequential scan.
 
-## Limits
+## Limits {#limits}
 
 - Only full scans of the primary rows are split into fragments. Index scans,
   point lookups, and forced-index scans run locally.
@@ -392,7 +392,7 @@ sequential scan.
 - Distributed plans don't go into the plan cache, because their shape depends
   on the current placement.
 
-## Related pages
+## Related pages {#related-pages}
 
 - [Cluster mode](/docs/cluster) for how nodes find each other.
 - [Query planning](/docs/query-planning) for plan selection in general.

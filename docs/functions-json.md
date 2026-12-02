@@ -40,7 +40,7 @@ functions, and can use a GIN index. The functions on this page read a `JSONB`
 argument as its text.
 :::
 
-## JSON paths
+## JSON paths {#json-paths}
 
 A path starts with `$`, the root value. Each step after it reads one level of
 the document.
@@ -63,7 +63,7 @@ SELECT CAST(payload AS JSONB) ->> 'order-id'
 FROM orders;
 ```
 
-## Value types
+## Value types {#value-types}
 
 The type of a `json_value` result follows the type of the JSON value.
 
@@ -79,7 +79,7 @@ The type can be different in each row. A `STRING` result in arithmetic returns
 `CADB0400`. If a document can store a number as a string, cast the result, for
 example `CAST(json_value(payload, '$.count') AS INT64)`.
 
-## Examples
+## Examples {#examples}
 
 In these examples, one row of the `robots` table has the `payload`
 `{"tags":["a","b"],"meta":{"count":3,"enabled":true}}`.
@@ -109,7 +109,7 @@ SELECT json_contains(
 -- true
 ```
 
-## Containment rules
+## Containment rules {#containment-rules}
 
 `json_contains(value, candidate)` compares the structure of two JSON values.
 
