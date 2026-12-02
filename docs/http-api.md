@@ -63,11 +63,12 @@ Many errors map to HTTP 500, and some administrative endpoints, such as
 This means that a client should classify an error by its `code`, and not by
 the HTTP status. For the list of codes, see [Error codes](/docs/error-codes).
 
-The SQL endpoints return `CADB0400` for a malformed JSON body, also for an
-escaped lone surrogate half. The message gives the JSON path and the byte
-position, for example
+Every endpoint that reads a JSON body returns `CADB0400` and HTTP 400 for a
+malformed body, also for an escaped lone surrogate half. The message gives the
+JSON path and the byte position, for example
 `The request body is not valid JSON at $.parameters.@a.strValue (line 1, byte 97).`
-SQL text and parameters in valid JSON follow the
+The [cluster endpoints](/docs/cluster) under `/v1/cluster/` put this message in
+`reason`, because their response has no `code`. SQL text and parameters in valid JSON follow the
 [engine's validation rules](/docs/data-types#characters-and-valid-unicode).
 
 ## Request limits
