@@ -188,11 +188,11 @@
     "description": "The label for the doc item 'Retries and conflicts' in sidebar 'tutorialSidebar', linking to the doc serializable-retries"
   },
   "sidebar.tutorialSidebar.doc.Settings reference": {
-    "message": "Referencia de configuración",
+    "message": "Referencia de ajustes",
     "description": "The label for the doc item 'Settings reference' in sidebar 'tutorialSidebar', linking to the doc settings-reference"
   },
   "sidebar.tutorialSidebar.doc.Runtime cluster settings": {
-    "message": "Configuración del clúster en ejecución",
+    "message": "Ajustes del clúster en tiempo de ejecución",
     "description": "The label for the doc item 'Runtime cluster settings' in sidebar 'tutorialSidebar', linking to the doc runtime-cluster-settings"
   },
   "sidebar.tutorialSidebar.doc.Authentication and authorization": {

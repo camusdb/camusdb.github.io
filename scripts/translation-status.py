@@ -44,8 +44,58 @@ KEY = "translation_source"
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 HEADING = re.compile(r"^(#{2,6})\s+(.*?)\s*$")
 HEADING_ID = re.compile(r"\{#([^}]+)\}$")
-# A comment marker in a code line. The code before the marker must not change.
-COMMENT = re.compile(r"--|//|#|/\*|<!--|^\s*\*")
+# The comment markers of each code block language: a line comment marker, and
+# the start and end of a block comment. The code before a marker must not change.
+# A language that is not listed uses all the markers.
+HASH = (r"(?:^|\s)#", None)
+SLASH = (r"//", ("/*", "*/"))
+COMMENT_SYNTAX = {
+    "camussql": (r"--", ("/*", "*/")), "sql": (r"--", ("/*", "*/")),
+    "csharp": SLASH, "ts": SLASH, "js": SLASH, "javascript": SLASH, "typescript": SLASH,
+    "bash": HASH, "sh": HASH, "shell": HASH, "yaml": HASH, "yml": HASH, "python": HASH,
+    "xml": (None, ("<!--", "-->")),
+    "text": (None, None), "json": (None, None), "http": (None, None),
+}
+ANY_COMMENT = (r"--|//|#|<!--|^\s*\*", ("/*", "*/"))
+
+
+def code_line_ok(en, tr, syntax, inside):
+    """Return (ok, inside_after). A translated code line may differ from the
+    English line only in comment text. inside is True when the English line
+    starts in a block comment."""
+    line_re, block = syntax
+    start, end = block or (None, None)
+    i, keep, state = 0, None, inside
+    while True:
+        if state:
+            j = en.find(end, i)
+            if j < 0:
+                break
+            i, state = j + len(end), False
+            continue
+        found = []
+        if line_re:
+            m = re.compile(line_re).search(en, i)
+            if m:
+                found.append((m.end(), "line"))
+        if start and en.find(start, i) >= 0:
+            found.append((en.find(start, i) + len(start), "block"))
+        if not found:
+            break
+        pos, kind = min(found)
+        if keep is None:
+            keep = pos  # The comment text starts here.
+        if kind == "line":
+            break
+        i, state = pos, True
+    if en == tr:
+        return True, state
+    if inside:
+        # The code after the end of the comment must not change.
+        j = en.find(end)
+        return (j < 0 or tr.endswith(en[j:])), state
+    return (keep is not None and tr.startswith(en[:keep])), state
+
 
 # Spanish words that i18n/es/STYLE.md replaces with the English term that
 # developers use. Each one is an error.
@@ -333,13 +383,13 @@ def check(page, locale):
         if len(en_lines) != len(tr_lines):
             problems.append(f"line {line}: code block has {len(tr_lines)} lines, English has {len(en_lines)}")
             continue
+        words = en_info.split()
+        syntax = COMMENT_SYNTAX.get(words[0].lower(), ANY_COMMENT) if words else ANY_COMMENT
+        inside = False
         for offset, (en, tr) in enumerate(zip(en_lines, tr_lines), 1):
-            if en == tr:
-                continue
-            m = COMMENT.search(en)
-            if m and tr.startswith(en[: m.end()]):
-                continue  # Only the comment text changed.
-            problems.append(f"line {line + offset}: code changed: {tr.strip()!r}, English: {en.strip()!r}")
+            ok, inside = code_line_ok(en, tr, syntax, inside)
+            if not ok:
+                problems.append(f"line {line + offset}: code changed: {tr.strip()!r}, English: {en.strip()!r}")
 
     # docs/why-camusdb.md has no explicit IDs (AGENTS.md), so the English IDs
     # of its headings come from their text.

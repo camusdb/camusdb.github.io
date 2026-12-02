@@ -62,17 +62,27 @@ English changes, apply them to the Spanish page, then run `--check` and
 - Keep the voice of the English page: short sentences, the active voice, and
   plain words. Don't make the Spanish more formal or longer than it needs to be.
 - Translate the facts of the English page, and add or remove none. The English
-  page is the source. If you find an error, fix the English page first.
+  page is the source. If you find an error, fix the English page first. For
+  example, don't add a note that a video is in English.
 - Use Spanish punctuation, with opening marks (¿ ¡), and no em dashes.
 
 ## What not to translate
 
 - Code, SQL keywords, identifiers, table and column names, setting names, error
   codes, command output, and file paths.
+- Notation in `text` code blocks, such as the invariants `balance >= 0` and
+  `one seat -> one reservation` on the why-camusdb page.
 - Link targets. A link such as `/docs/cluster` gets the `/es/` prefix
   automatically.
 - The keyword of an admonition, such as `:::note`. The theme translates its
   title.
+- The labels of tools that have no Spanish interface, such as the Web Console
+  buttons **Run statement**, **Run script**, and **Configure**.
+- Language names in a list of languages, such as the table on the book page.
+  Each language keeps its own name: "English", "Español".
+
+Use the title of the Spanish edition when a page names the book:
+*CamusDB: De PostgreSQL y MySQL al SQL distribuido*.
 
 Translate the comments inside code blocks, the labels of Mermaid diagrams, and
 the `label`, `sub`, `center`, and `title` props of the `ArchDiagram` and
@@ -81,7 +91,7 @@ button of the playground, use its Spanish label from `i18n/es/code.json`.
 
 ## Terms
 
-Use one term for one concept. Use these terms:
+Use one term for one concept. The table gives the Spanish term for each concept.
 
 | Concept | English term | Spanish term |
 | --- | --- | --- |
@@ -119,15 +129,74 @@ Use one term for one concept. Use these terms:
 | C# code in the server | C# extension | extensión de C# |
 | Busy key that limits throughput | hot spot, hot row | hot spot, hot row |
 | Operations per second | throughput | throughput |
+| A configuration value | setting | ajuste (the page: "referencia de ajustes") |
+| The value used when none is given | default | valor por defecto, por defecto |
+| Give a new name | rename | cambiar el nombre |
+| A SQL command | statement | sentencia |
+| A read request in SQL | query | consulta |
+| A product capability | feature | funcionalidad |
+| A client call | request | solicitud |
+| Something that stops working | failure | fallo |
+| Can run again after a conflict | retryable | reintentable |
+| A new row that matches a query | phantom | fantasma |
+| Read of uncommitted data | dirty read | lectura sucia |
+| A write that another write overwrites | lost update | actualización perdida |
+| Locks by mode | read lock, range lock, shared lock | lock de lectura, lock de rango, lock compartido |
+| Time allowed for a wait | wait budget | presupuesto de espera |
+| Token for read-your-writes | causal token | token causal |
+| State that the database decides | authoritative state | estado autoritativo |
+| The `` ` `` quote character | backticks | acentos graves |
+| Items for sale | stock | inventario |
+| Index with extra columns | covering index | índice de cobertura |
+| Generated key column | identity column | columna de identidad |
+| Rule on rows | constraint, foreign key | restricción, clave foránea |
+| A printed summary | report | reporte |
+| A table, view, or subquery in `FROM` | source | origen (el) |
+| The unique index that `ON CONFLICT` uses | conflict target | destino del conflicto |
+| An index on an expression | expression index | índice de expresiones |
+| Recompute a materialized view | refresh | refrescar; the noun: el refresh |
+| A limit on what is supported | restriction | limitación (not "restricción", which is a constraint) |
+| Compute an aggregate | aggregate | calcular agregados (not "agregar", which means "add") |
+| The API names | HTTP API, gRPC API | API HTTP, API gRPC |
+| A process or a node stops suddenly | crash | caída |
+| Apply the log again at startup | replay | reproducir el log |
+| The steps of a request in the server | read path, write path, commit path | camino de lectura, de escritura, de commit ("ruta" is a file path) |
+| Ordered values in one value | array | array |
+| A marker for a parameter value | placeholder | placeholder |
+| Break a range in two | range split | división de rango, dividir un rango |
+| Remove old log entries or versions | compaction | compactación |
+| A hash that identifies a query or a dataset | fingerprint | huella |
+| Remove a cache entry | eviction | desalojo, desalojar |
+| Add faults on purpose | fault injection | inyección de fallos |
+| End an injected fault (Caraxes) | heal | sanar |
+| The code that calls an API | caller | quien llama |
+| Another node of the same kind | peer | par |
+| A table with much traffic | busy table | tabla muy usada |
 
 Write an English term in italics after the Spanish term at its first use on a
 page, when the reader is likely to meet the English term in tools or other
 docs: "réplica seguidora (*follower*)".
 
+## Phrases
+
+The table gives the Spanish form of phrases that the English pages use often.
+
+| English | Spanish |
+| --- | --- |
+| For more information, see X. | Para más información, consulta X. |
+| See X. | Consulta X. |
+| Note that ... | Ten en cuenta que ... |
+| This means that ... | Esto significa que ... |
+| However, ... | Sin embargo, ... |
+| you should | deberías |
+| by default | por defecto |
+| A heading with an imperative, such as "Create an index" | The imperative with "tú": "Crea un índice" |
+| A heading with a noun, such as "Isolation levels" | A noun: "Niveles de aislamiento" |
+
 ## English words that Spanish-speaking developers use
 
 Spanish-speaking developers say many technical terms in English. Use the term in
-the "Use" column, in these senses:
+the "Use" column, in the sense that the first column gives.
 
 | Spanish in the first draft | Use | Gender |
 | --- | --- | --- |
@@ -207,6 +276,7 @@ the "Use" column, in these senses:
 | copia en escritura (*copy-on-write*) | copy-on-write | (noun or adjective) |
 | operaciones en vivo (*live ops*) | live ops | las |
 | pista (*hint*) | hint | el |
+| función auxiliar (in a driver) | helper | el |
 
 Keep these Spanish terms: consulta, esquema, índice, líder, réplica, partición, clúster,
 caché, rango, espacio de claves, enrutamiento por hash, votante, rama, reintento,
@@ -224,4 +294,5 @@ protocolo de red, objeto huérfano, revisión, reloj lógico híbrido, commit en
   lock", "liberar el lock", "hacer un dump", "hacer un backup", "el cliente
   recibe un timeout". Don't make Spanish verbs from English words ("lockear",
   "commitear"). For "committed" as an adjective, write "commit confirmado" or
-  "que hizo commit".
+  "que hizo commit". For "confirm" in the sense of "check", write "comprobar":
+  "Comprueba el cambio".
