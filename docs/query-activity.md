@@ -224,6 +224,33 @@ that the transaction committed.
 | `CADB0569` | The kill is in effect, but the rollback failed. The storage node releases the locks when the session of the transaction expires. |
 | `CADB0501` | A commit or rollback of the transaction won, or the outcome of its last commit isn't known yet. |
 
+## Bind an ID {#bind-an-id}
+
+Pass a query or transaction ID as a bound string parameter over HTTP or gRPC.
+Both statements can be [prepared](/docs/prepared-statements) and executed with
+a different ID each time. They can run with an empty database name.
+
+```camussql
+CANCEL QUERY @id;
+KILL TRANSACTION @id;
+```
+
+For example, send this body to the HTTP `/execute-sql-non-query` endpoint.
+
+```json
+{
+  "databaseName": "",
+  "sql": "KILL TRANSACTION @id",
+  "parameters": {
+    "@id": {"type": 3, "strValue": "b71a90e314-t1764000000000.3"}
+  }
+}
+```
+
+An unbound parameter or a value other than a string returns `CADB0400`.
+An unknown string ID returns `CADB0551` for a query or `CADB0566` for a
+transaction.
+
 ## Find and end a blocking transaction {#find-and-end-a-blocking-transaction}
 
 Writes to a table fail with a conflict or lock error, or a schema change waits,
@@ -251,6 +278,9 @@ transaction has the locks.
 
 If you don't kill it, the idle reaper rolls the transaction back after
 `transaction_idle_timeout_ms` (5 minutes by default).
+
+You can also find and end the transaction from the
+[operator dashboard](/docs/operator-dashboard#view-activity).
 
 ## Visibility and permissions {#visibility-and-permissions}
 

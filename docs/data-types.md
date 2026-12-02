@@ -349,7 +349,9 @@ CREATE TABLE measurements (
 Array support has limits in the current release.
 
 - Nested arrays, such as `ARRAY(ARRAY(INT64))`, aren't supported.
-- An array column can't be in a primary key or a secondary index.
+- An array column used as a primary key, unique key, or secondary index key
+  returns `CADB0400`, even on an empty table. You can store it as an `INCLUDE`
+  column in a [covering index](/docs/sql-indexes#covering-indexes).
 - Inline `ARRAY[...]` literals work in expressions and in DML values.
 - Nested array literals, such as `ARRAY[ARRAY[1]]`, return `CADB0400`.
 - Array elements can be `NULL`.

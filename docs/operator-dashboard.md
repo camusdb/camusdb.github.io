@@ -2,24 +2,52 @@
 sidebar_position: 3.69
 ---
 
-import ThemedImage from '@theme/ThemedImage';
-import useBaseUrl from '@docusaurus/useBaseUrl';
-
 # Operator dashboard
 
-Each CamusDB node serves a read-only operator dashboard on its HTTP port. Open
-the port in a browser to see the health and the slow queries of the node. You
-don't need to install other tools.
+Open a CamusDB node's HTTP port in a browser to check its health and see what
+is executing. In **Activity**, you can cancel a slow read or roll back an idle
+transaction that blocks other work.
 
-The dashboard doesn't run DML or DDL, and it can't change the database.
+## View activity {#view-activity}
 
-<ThemedImage
-  alt="CamusDB operator dashboard"
-  sources={{
-    light: useBaseUrl('/img/screenshots/dashboard-light.webp'),
-    dark: useBaseUrl('/img/screenshots/dashboard-dark.webp'),
-  }}
-/>
+Open **Activity** and select **Transactions** or **Statements**. Pick a row
+to open its details. A running statement links to its open transaction when
+one is available. Idle transactions that hold writes or a schema lock are
+marked in the list.
+
+**This node** refreshes at five-second intervals. Select **Cluster** to query
+all nodes. The cluster list also updates after an action. To update it on
+demand, click **Refresh**. If a peer doesn't answer, its error appears in the list.
+Superusers see all activity. Other authenticated users see their own rows.
+
+### Cancel a query or kill a transaction {#cancel-a-query-or-kill-a-transaction}
+
+1. Select the statement or transaction in **Activity**.
+2. In the detail drawer, choose **Cancel query** to stop a cancellable read
+   or **Kill transaction** to roll back an open transaction.
+3. Check the details and confirm the action.
+
+Cancelling stops the statement and leaves an explicit transaction open.
+Killing a transaction rolls back its writes and releases its locks. If the
+rollback is pending, you may see `CADB0568`. For more information, see
+[Query activity](/docs/query-activity#kill-a-transaction).
+
+## Dashboard views {#what-it-shows}
+
+| View | What it shows | Refresh |
+| --- | --- | --- |
+| Overview | Node health and load, with summaries of activity and slow queries | Activity: 5 seconds. Slow queries: 15 seconds. |
+| Activity | Open transactions and running statements | 5 seconds for this node. On demand for the cluster. |
+| Slow queries | Recent entries in the [slow query log](/docs/slow-query-log) | 15 seconds |
+| Metrics | Request rates and engine metrics | 5 seconds |
+| Cluster | The cluster membership roster | 10 seconds |
+| Databases | Databases and branch parents, plus relations for the selected database | Databases: 30 seconds. Relations: on selection. |
+| Backups | The backups visible to this node | 60 seconds |
+| Settings | Node settings and the cluster settings overlay | When opened |
+
+The top bar and the open view poll while the browser tab is visible. The list
+views support search and column sorting. Metrics and slow-query entries are
+node-local. Use the Prometheus or OpenTelemetry export for history and alerts.
 
 ## Enable or disable it {#enable-or-disable-it}
 
@@ -30,92 +58,42 @@ dashboard_enabled: true
 dashboard_refresh_seconds: 2
 ```
 
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `dashboard_enabled` | `true` | Serve the dashboard pages and the `/v1/dashboard/*` endpoints. |
-| `dashboard_refresh_seconds` | `2` | How often the browser refreshes the load panel, from 1 to 300 seconds. A value outside the range uses the nearest limit. |
+Set `dashboard_enabled: false` and restart the node to make the dashboard
+pages and endpoints return 404. The live setting
+`dashboard_refresh_seconds` controls the top bar's refresh interval. The
+server clamps it to 1–300 seconds.
 
-With `dashboard_enabled: false`, the pages and the dashboard endpoints return
-404.
+## Authentication and permissions {#authentication}
 
-## What it shows {#what-it-shows}
+With [authentication](/docs/sql-authentication) enabled, the dashboard
+redirects you to `/SignIn` and stores the short-lived session token in a
+Secure, HttpOnly, SameSite=Strict cookie. Use HTTPS for remote sign-in.
+The cookie applies to the dashboard pages and `/v1/dashboard/*`. Signing out
+revokes the token. The SQL and row APIs use bearer tokens.
 
-| Panel | Content |
+With authentication off, connect from the node itself using `localhost` or a
+loopback address. Remote callers and requests with a different host name
+receive HTTP 403.
+
+The **Databases** view applies your database grants. A superuser can also
+open **Metrics** and **Settings**. The same privilege is required for
+**Slow queries** and **Cluster**.
+
+### Browser security headers {#browser-security-headers}
+
+Dashboard pages send `X-Frame-Options: DENY` and
+`X-Content-Type-Options: nosniff`. The content security policy requires a
+per-request nonce for inline scripts.
+
+### Action endpoints {#action-endpoints}
+
+| Endpoint | JSON body |
 | --- | --- |
-| Node | The endpoint / role / readiness / mode / version / uptime / data directory. |
-| Load | In-flight requests / open transactions / the [partitions](/docs/concepts#partition) that the node hosts. |
-| Engine | Request rates / commit duration / cache hit rates. Also counters for [Raft](/docs/concepts#raft) / the write-ahead log / storage. |
-| Cluster | The committed list of cluster members. |
-| Databases | The databases and their branch parents. It also shows if each database is loaded on this node. |
-| Relations | The tables and views of the selected database. |
-| Backups | Recent backups, with their kind and size. |
-| Slow queries | Recent entries of the [slow query log](/docs/slow-query-log). |
-| Configuration | The `SHOW VARIABLES` output of this node. |
-| Overlay | The `SHOW CLUSTER SETTINGS` entries. |
+| `POST /v1/dashboard/queries/cancel` | `{"queryId": "…"}` |
+| `POST /v1/dashboard/transactions/kill` | `{"transactionId": "…"}` |
 
-Each panel refreshes separately. If one panel fails, the other panels continue
-to work.
-
-## Authentication {#authentication}
-
-With authentication enabled, a browser at `/` is redirected to `/SignIn`. The
-sign-in form gets a short-lived token for the password, and stores it in the
-`__Host-camus_session` cookie.
-
-The cookie has three attributes: `HttpOnly`, `SameSite=Strict`, and `Secure`. The `__Host-` prefix
-requires `Path=/` and no `Domain`. This means that another host on the same
-domain can't set a cookie that the dashboard reads.
-
-Because the cookie is `Secure`, sign-in needs HTTPS or loopback. Browsers treat
-loopback as secure, and local development works. Over a plaintext remote
-connection, the browser doesn't keep the cookie, and sign-in fails.
-
-The cookie authenticates the dashboard pages and `/v1/dashboard/*` only. SQL
-and row APIs need an `Authorization: Bearer ...` header.
-
-With authentication disabled, the dashboard works from loopback only. A request
-from another address returns 403 with `CADB0517`. To use the dashboard from
-another machine, enable [authentication](/docs/sql-authentication).
-
-## Browser security headers {#browser-security-headers}
-
-Dashboard pages and the error page include a content security policy. They also
-send `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`. The content
-security policy allows inline scripts only with a nonce for each request. The
-JSON endpoints don't send the page policy.
-
-## Permissions {#permissions}
-
-All authenticated users can open the dashboard. However, four panels need a
-superuser.
-
-| Panel | Reason |
-| --- | --- |
-| Engine | It reads `SHOW ENGINE STATS`. |
-| Configuration | It reads `SHOW VARIABLES` and `SHOW CLUSTER SETTINGS`. |
-| Slow queries | The entries contain the SQL of other users. |
-| Cluster | It shows the addresses of other nodes. |
-
-For other users, these panels return 403 with `CADB0517`. The other panels use
-the grants of the user. For example, the database list shows only the databases
-that the user can reach.
-
-## Slow queries panel {#slow-queries-panel}
-
-The slow queries panel reads the [slow query log](/docs/slow-query-log). For
-each statement, it shows the duration and the text, and flags for full scans
-and spills to disk. It also shows when old entries were overwritten.
-
-`SHOW SLOW QUERIES` isn't recorded in the log. This means that the panel doesn't
-add entries to it.
-
-## Limits {#limits}
-
-- All values are node-local. To see all nodes, open the dashboard on each node.
-- Counters start at process start. Rates appear after the second refresh.
-- The dashboard doesn't store history or send alerts.
-- If `engine_metrics_enabled` is `false`, the Engine panel shows that metrics are
-  disabled. The same applies to the Slow queries panel and
-  `slow_query_log_enabled`.
-
-For alerts and history, use the Prometheus or OpenTelemetry export.
+Both endpoints require `application/json`. The `Origin` header must match the
+request host and port. If the request omits `Origin`, it must send
+`Sec-Fetch-Site: same-origin`. The node logs the action and outcome at
+Information level. The entry identifies the target and the caller. For scripts, use the
+[SQL commands and bound IDs](/docs/query-activity#bind-an-id).

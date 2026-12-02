@@ -6,7 +6,7 @@ sidebar_position: 3.72
 
 When a node is slow, you need to find the statements that cause it. The slow
 query log records the statements that take longer than a threshold, and you can
-read them with SQL:
+read them with SQL.
 
 ```camussql
 SHOW SLOW QUERIES;
@@ -18,7 +18,7 @@ diagnose a slow node.
 
 ## Enable it {#enable-it}
 
-Configure the node:
+Configure the node.
 
 ```yaml
 slow_query_log_enabled: true
@@ -48,7 +48,7 @@ separately.
 
 ## What it records {#what-it-records}
 
-Each entry has the facts that usually explain a slow statement:
+Each entry has the facts that usually explain a slow statement.
 
 - `full_scan`: the plan read a full table, and it didn't use an index.
 - `spilled`: an operator, such as a sort or a hash join, wrote to disk.
@@ -103,7 +103,7 @@ INSERT INTO orders (id, customer_id, status, total) VALUES
 </details>
 
 To see entries on a small table, record all statements with a threshold of `0`.
-Then execute two lookups:
+Then execute two lookups.
 
 ```camussql
 SET CLUSTER SETTING slow_query_log_enabled = true;
@@ -113,7 +113,7 @@ SELECT id, total FROM orders WHERE customer_id = 7;
 ```
 
 The result is wide. In camus-cli, end the statement with
-[`\G`](/docs/camus-cli#vertical-output) to print one column on each line:
+[`\G`](/docs/camus-cli#vertical-output) to print one column on each line.
 
 ```camussql
 SHOW SLOW QUERIES LIKE '%orders%'\G
@@ -174,17 +174,15 @@ password that you bind as a parameter isn't in the statement text.
 
 ## Dashboard {#dashboard}
 
-The [operator dashboard](/docs/operator-dashboard) has a **Slow queries** panel
-with the same data. It shows the newest entries, highlights full scans and
-spills, and refreshes separately from the rest of the page.
+The **Slow queries** view in the [operator dashboard](/docs/operator-dashboard)
+shows recent entries and highlights full scans and spills. It refreshes every
+15 seconds while open. Select an entry to read its SQL in the detail drawer.
 
 ## Permissions and limits {#permissions-and-limits}
 
 With authentication on, `SHOW SLOW QUERIES` needs a superuser. The rows have the
 SQL text of other users, with literals. This means that table grants can't
 safely filter the output.
-
-The log has the following limits:
 
 - The entries are in memory, and a restart clears them.
 - The result is local to the node. In a cluster, inspect each node.

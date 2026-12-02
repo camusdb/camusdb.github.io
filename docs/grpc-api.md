@@ -23,7 +23,7 @@ default. It reaches the same SQL engine as the [HTTP API](/docs/http-api).
 ## Enable and configure the endpoint {#enable-and-configure-the-endpoint}
 
 The endpoint is on by default. To configure it or turn it off, edit
-`config.yml`:
+`config.yml`.
 
 ```yaml
 grpc_enabled: true
@@ -38,7 +38,7 @@ is for local development and private test networks.
 
 A driver takes credentials in its connection settings. A custom client uses the
 `CamusAuth` service to exchange a user name and password for a bearer token.
-Then it sends the token in the request metadata:
+Then it sends the token in the request metadata.
 
 ```text
 authorization: Bearer camus_<id>.<secret>
@@ -105,7 +105,7 @@ request. The default, `0`, gives responses that don't have routing metadata. See
 [SQL routing advice](/docs/sql-routing-advice).
 
 A write with a `RETURNING` list works through `ExecuteQuery` and
-`ExecuteNonQuery`:
+`ExecuteNonQuery`.
 
 - Through `ExecuteQuery`, the rows arrive as a normal query stream. The schema
   is sent after the autocommit write commits.
@@ -181,7 +181,7 @@ column types.
 | `NUMERIC` | `numeric_value` | Canonical decimal text with at most 9 fractional digits, such as `"-12.5"`. |
 | `JSONB` | `json_value` | The document text in the PostgreSQL form, such as `{"a": [1, 2.50]}`. Numbers are exact. A client built before this field existed reads a `JSONB` cell as NULL. See [JSON documents](/docs/json#client-apis). |
 
-If you write a client:
+If you write a client.
 
 - Send an ObjectId in `id_value`, and not in `string_value`.
 - Send a UUID as 16 bytes, and not as a string.
@@ -192,7 +192,7 @@ If you write a client:
 - Include the element type of an array, also when the array is empty.
 - When you decode, treat an unset `Value` and an explicit `null_value` as NULL.
 
-To convert Unix milliseconds to ticks:
+To convert Unix milliseconds to ticks.
 
 ```text
 ticks = 621355968000000000 + unix_millis * 10000
@@ -201,7 +201,7 @@ ticks = 621355968000000000 + unix_millis * 10000
 ## Query streams {#query-streams}
 
 The query RPCs of both services are server streams. They send the schema
-first:
+first.
 
 ```text
 QueryStreamMessage(schema)
@@ -228,7 +228,7 @@ Each SQL and row operation executes in autocommit mode or in an explicit
 transaction. An autocommit request omits `txn_handle`. The server executes
 the operation in a short transaction, and commits it.
 
-Explicit transactions use `CamusSql.StartTransaction`:
+Explicit transactions use `CamusSql.StartTransaction`.
 
 ```text
 StartTransaction -> TxnHandle
@@ -236,7 +236,7 @@ ExecuteQuery / ExecuteNonQuery / ExecuteDdl with txn_handle
 CommitTransaction(txn_handle)
 ```
 
-`StartTxnRequest` and an autocommit `SqlRequest` can set the following fields:
+`StartTxnRequest` and an autocommit `SqlRequest` can override transaction defaults.
 
 | Field | Values |
 | --- | --- |
@@ -301,7 +301,7 @@ commit.
 
 `CamusSql.BatchExecute` lets a client send many operations on one bidirectional
 stream. It helps drivers and ORMs that would otherwise wait for one round trip
-for each statement. Each request has the following fields:
+for each statement. Group requests and match replies by request ID.
 
 | Field | Meaning |
 | --- | --- |
@@ -328,7 +328,7 @@ sequenceDiagram
     Note over C: Match each response to its operation by request_id
 ```
 
-A batched query sends the following messages:
+A batched query sends its schema first and ends with `query_complete`.
 
 ```text
 schema
@@ -366,7 +366,7 @@ A request frame uses `kind = FRAME`, with the operations in `items`. The
 server handles it as a separate message. A failed item doesn't
 affect the other items.
 
-Frames are negotiated for each stream:
+Frames are negotiated for each stream.
 
 - The server sends the response header `camusdb-batch-frames: 2` when the
   stream can read request frames. Version 1 means ordinary frames. Version 2
@@ -443,7 +443,7 @@ QUERY | NON_QUERY (statement_id, positional_parameters[])
 CLOSE (statement_id)     -> CloseReply
 ```
 
-`PrepareReply` returns:
+`PrepareReply` returns.
 
 - `statement_id`: an `int32` handle for that batch stream.
 - `parameter_names`: the distinct placeholder names in binding order, in the
@@ -484,7 +484,7 @@ For the statements that you can prepare and the limits, see
 ## Errors and retries {#errors-and-retries}
 
 Unary and server-streaming RPCs return domain errors as gRPC status errors,
-with the details in trailer metadata:
+with the details in trailer metadata.
 
 | Trailer | Meaning |
 | --- | --- |
@@ -495,7 +495,7 @@ Batch operations use a `BatchError` message in the stream. A trailer belongs
 to a full call, and one stream carries many operations.
 
 The drivers expose these errors and provide retry helpers. A custom client
-bases its retries on `camus-error-code`:
+bases its retries on `camus-error-code`.
 
 | Code | Retry rule |
 | --- | --- |
@@ -505,7 +505,7 @@ bases its retries on `camus-error-code`:
 | `CADB0509` `TransactionFinalizeUnresolved` | Send the same `COMMIT` or `ROLLBACK` again, with the same transaction handle. |
 | `CADB0520` `UnknownPreparedStatement` | Prepare again on the current node or stream, then execute the operation again once. |
 
-The gRPC status depends on the error code:
+The gRPC status depends on the error code.
 
 | Error | gRPC status |
 | --- | --- |
@@ -518,6 +518,7 @@ The gRPC status depends on the error code:
 | A duplicate key | `ALREADY_EXISTS` |
 | A foreign-key violation | `FAILED_PRECONDITION` |
 | A write or DDL in a read-only transaction, `CADB0849` `ReadOnlyTransaction` | `FAILED_PRECONDITION` |
+| A snapshot before the branch's fork, `CADB0850` `SnapshotPrecedesBranchFork` | `FAILED_PRECONDITION` |
 | An error that isn't mapped to a specific status | `INTERNAL` |
 
 For a streaming query, retry automatically only while the caller hasn't seen

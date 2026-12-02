@@ -30,8 +30,7 @@ range of the table's keys, and the placement of the table says which partition
 serves each span. A fragment for data on another node is executed on that node. The
 coordinator, the node that received the query, then combines the results.
 
-If a part of the distributed execution fails, CamusDB executes it locally, and
-the query doesn't fail.
+If a fragment fails on a peer, the coordinator can finish that span locally.
 
 ## Where the savings come from {#where-the-savings-come-from}
 
@@ -40,9 +39,8 @@ the query doesn't fail.
   the network.
 - **Spans run at the same time.** A table with four spans is scanned on four
   leaders at once. The time of a full scan depends on the largest span.
-- **Aggregates are combined before they travel.** CamusDB computes `COUNT`,
-  `SUM`, `MIN`, `MAX`, and `AVG` for each span and merges them on the
-  coordinator. A rollup over one hundred million rows sends one row per group
+- **Aggregates are combined before they travel.** Each span computes partial results for aggregates such as `COUNT` and
+  `SUM`. The coordinator merges them. A rollup over one hundred million rows sends one row per group
   per span.
 - **The coordinator uses less memory.** It merges the result streams. It doesn't
   decode each row of the table.
@@ -66,7 +64,7 @@ node.
 `max_query_parallelism` and `broadcast_join_max_build_rows` are `runtime`
 settings with `node` scope. You can change them while a node is up.
 `SET CLUSTER SETTING` applies the new value on all nodes and overrides each
-node's `config.yml`:
+node's `config.yml`.
 
 ```camussql
 SET CLUSTER SETTING max_query_parallelism = 4;
@@ -86,16 +84,18 @@ set up by hand. See [Cluster mode](/docs/cluster).
 
 ## Which queries are distributed {#which-queries-are-distributed}
 
-The planner adds a `gather` above a scan when all of these conditions are true:
+A `gather` splits an eligible scan into spans.
 
-- The statement is a full scan of the primary rows. Index lookups, index range
-  scans, and forced-index scans aren't distributed.
+- The statement is a full scan of the primary rows. Index scans and lookups
+  stay on the coordinator.
 - The node is in cluster mode, with key-range sharding on.
 - The current placement of the table has more than one span.
 - The transaction doesn't validate its reads at commit. Two kinds of
   transaction do: optimistic transactions, and pessimistic transactions with the
   read validation `track_and_validate` (see `default_read_validation`). CamusDB
   must build the read set of such a transaction from one session stream.
+- The transaction has yet to write. After a write to any table, reads of all
+  spans use the transaction's session and reflect its pending changes.
 - The statement isn't the read part of an `UPDATE` or `DELETE`, which takes
   exclusive predicate locks.
 
@@ -107,28 +107,31 @@ next query uses them.
 
 ## How a fragment is executed {#how-a-fragment-is-executed}
 
+Local and remote spans use the same read timestamp. At Read Committed, a
+commit that lands after the statement's snapshot is invisible across its
+spans. The next statement can see that commit.
+
 A `gather` executes its scan once for each span, in the row ID range of that span.
 Then it combines the results in span order. The spans are contiguous and in
 ascending order, and together they cover the full key space. The combined
-stream is the same as the rows of a regular full scan. `ORDER BY`, `LIMIT`, and
-the other operators above the gather work as usual.
+stream is the same as the rows of a regular full scan. Operators such as `ORDER BY` and `LIMIT` work as usual above the gather.
 
 CamusDB sends a span to a peer when two conditions are true: another node leads
 the span, and the peer can evaluate the filter of the query.
 
 A filter can go to a peer only if it depends on the row alone. These filters
-stay on the coordinator:
+stay on the coordinator.
 
 | Filter | Reason |
 | --- | --- |
 | Subqueries and `EXISTS` | The peer would need the coordinator's executor. |
 | Parameter placeholders | The values are on the coordinator. |
-| Volatile functions such as `NOW()` | CamusDB evaluates them once, in one place, and two nodes could disagree. |
+| Volatile functions such as `NOW()` | Evaluation on different nodes could produce different values. |
 
-These queries also stay on the local node:
+These queries also stay on the local node.
 
-- A query with no filter. A peer has no filter to apply, and the local scan
-  already streams the pages of a remote span.
+- An unfiltered scan already streams the pages of a remote span through the
+  coordinator.
 - A query that can use the [result cache](/docs/query-result-cache). The cache
   needs to record each row that the query scanned.
 
@@ -179,15 +182,15 @@ An aggregate directly above a gather can run as a partial result for each span.
 Each fragment aggregates its span and sends one row per group, and the
 coordinator merges those rows into the final result.
 
-`COUNT` merges by addition. `SUM`, `MIN`, and `MAX` merge with the same
-function. `AVG` is sent as a sum and a count, and CamusDB divides after the
+`COUNT` merges by addition, as does `SUM`. The coordinator takes the
+smallest partial value for `MIN` and the largest for `MAX`. `AVG` is sent as a sum and a count, and CamusDB divides after the
 merge. An average of an integer column is therefore correct, and it isn't an
 integer division. `NULL` values and empty inputs give the same results as
 without distribution.
 
 The split applies to a simple aggregate with an alias, where the group keys are
-column names in the select list. CamusDB aggregates the gathered rows in these
-cases:
+column names in the select list. The coordinator aggregates the gathered rows
+for these query forms.
 
 - A `HAVING` clause.
 - An expression as a group key.
@@ -198,8 +201,7 @@ cases:
 ## Broadcast hash joins {#broadcast-hash-joins}
 
 A hash join first loads one input, the build side, into a hash table in memory.
-Then it reads the other input, the probe side, and looks up each row in the
-hash table. When the build side is small, it's cheaper to send it to the data
+Next it reads the probe side and looks up each row in the hash table. When the build side is small, it's cheaper to send it to the data
 than to send the probe side to the coordinator.
 
 After the build phase, CamusDB sends a build side of at most
@@ -228,7 +230,8 @@ CamusDB decides at execution time, after the build hash table exists. The
 decision uses the real build row count. A join that the optimizer expected to
 be small, but that is large, uses the local probe.
 
-CamusDB uses a broadcast when all of these conditions are true:
+A broadcast requires both an eligible probe and a build side small enough
+to send to peers.
 
 1. Distributed execution is on, and `broadcast_join_max_build_rows` is above
    `0`.
@@ -236,9 +239,9 @@ CamusDB uses a broadcast when all of these conditions are true:
    `broadcast_join_max_build_rows` rows.
 3. The probe side is a base table read by its primary rows. Its placement has
    several spans, and at least one span leader is on another node.
-4. The transaction allows fragments. For example, CamusDB doesn't broadcast
-   while a query collects result cache dependencies, reads through one session
-   stream, or takes exclusive predicate locks.
+4. The transaction meets the conditions in
+   [Which queries are distributed](#which-queries-are-distributed). Queries
+   that collect result-cache dependencies also stay on the coordinator.
 5. The `ON` condition can go to a peer, by the rules above.
 6. The probe filter can go to a peer too.
 
@@ -252,7 +255,7 @@ rest of distributed execution isn't affected.
 ## See it in EXPLAIN {#see-it-in-explain}
 
 With distribution on, each `EXPLAIN` has a `distribution` row. It shows whether
-CamusDB split the plan into fragments, and the reason when it didn't:
+CamusDB split the plan into fragments, and the reason when it didn't.
 
 ```camussql
 EXPLAIN SELECT * FROM orders WHERE status = 'open';
@@ -264,20 +267,21 @@ physical  gather        gather(spans: 4, remote_leader_fraction: 0.75)
 physical  table-scan    table=orders
 ```
 
-A plan that stayed local names the condition that wasn't met:
+A plan that stayed local names the condition that wasn't met.
 
 ```text
 physical  distribution  distributed=no (placement has a single span)
 ```
 
 The reasons match the conditions in
-[Which queries are distributed](#which-queries-are-distributed):
+[Which queries are distributed](#which-queries-are-distributed).
 
 - `key-range sharding is off`
 - `not a primary-row full scan`
 - `standalone node`
 - `placement has a single span`
 - `transaction folds reads (optimistic read-set needs one session stream)`
+- `transaction has uncommitted writes (a peer reads committed rows only)`
 - `exclusive predicate locks (DML write path)`
 
 A join shows `distributed=no (not eligible)`. A
@@ -285,7 +289,7 @@ A join shows `distributed=no (not eligible)`. A
 `EXPLAIN (ANALYZE)` shows it, as `ran=broadcast` on the `hash-join` row.
 
 `EXPLAIN (ANALYZE)` adds one `gather-span` row for each span. The row shows the
-partition and node that produced the rows:
+partition and node that produced the rows.
 
 ```text
 analyze  gather-span  partition 1: mode=local, rows_delivered=25000
@@ -293,7 +297,7 @@ analyze  gather-span  partition 2: mode=remote, node=10.0.0.2:7070, rows_deliver
 analyze  gather-span  partition 3: mode=remote-fallback, node=10.0.0.3:7070, rows_delivered=24903, rows_shipped=12
 ```
 
-Read `mode` first:
+The `mode` field tells you where the scan ran.
 
 - A `local` span returns each row that it scanned. Its filter is applied above
   the gather, on the coordinator.
@@ -341,7 +345,7 @@ distribution is off.
 
 A fragment travels over an internal HTTP route,
 `POST /internal/query-fragment`. The peer streams the matching rows back as
-they pass its filter, in one of two formats:
+they pass its filter, in one of two formats.
 
 - NDJSON, one JSON object per line, with the row bytes in base64.
 - Binary fragment frames, with the row bytes as they are.
@@ -365,7 +369,7 @@ key-range sharding.
 
 Above `1`, a full scan of the primary rows reads the rows once, and it decodes
 them in fixed-size chunks on the thread pool. The consumer takes the chunks in
-the order they were dispatched:
+the order they were dispatched.
 
 ```camussql
 SET CLUSTER SETTING max_query_parallelism = 4;
@@ -380,17 +384,13 @@ sequential scan.
 
 ## Limits {#limits}
 
-- Only full scans of the primary rows are split into fragments. Index scans,
-  point lookups, and forced-index scans run locally.
+- Fragments require a full scan of the primary rows.
 - Writes aren't split into fragments. `UPDATE` and `DELETE` read with exclusive
   predicate locks, and these reads stay on the coordinator.
-- Optimistic transactions aren't split into fragments. CamusDB must build their
-  read set from one session stream.
 - Queries that can use the result cache stay local.
 - `EXPLAIN (ANALYZE)` turns off partial aggregation. The plan it shows is the
   plan it measured.
-- Distributed plans don't go into the plan cache, because their shape depends
-  on the current placement.
+- Distributed plans depend on the current placement and bypass the plan cache.
 
 ## Related pages {#related-pages}
 

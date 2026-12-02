@@ -153,6 +153,14 @@ flowchart TD
     S -.->|"read in place,<br/>as of T"| B
 ```
 
+### Read a branch at an earlier time {#read-a-branch-at-an-earlier-time}
+
+A [time-travel read](/docs/time-travel-reads#branch-databases) in a branch can
+request the fork time or a later snapshot. For an earlier snapshot, run the
+query in the source database. The first row of
+`SHOW ANCESTORS FROM <branch>` identifies that source and shows the fork
+timestamp.
+
 ## Schema isolation {#schema-isolation}
 
 A new branch gets a copy of the schema metadata of the source at the fork.
@@ -424,6 +432,7 @@ These operations are unavailable on branches.
 | `CADB0400` | `InvalidInput` | The source has a schema change in progress, the snapshot hold can't be taken, or another precondition fails. |
 | `CADB0508` | `DatabaseHasLiveDescendants` | A `DROP DATABASE` of a database that has a live branch. |
 | `CADB0539` | `BranchSnapshotProtectionLost` | The snapshot hold of the branch was removed. Reads of the ancestors return this error, and not a result that can be incomplete. |
+| `CADB0850` | `SnapshotPrecedesBranchFork` | The requested snapshot predates the branch's fork. |
 
 ## Related pages {#related-pages}
 

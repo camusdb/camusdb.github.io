@@ -139,6 +139,11 @@ read or changed, can succeed, but the `COMMIT` fails.
 `CADB0505` is retryable. Roll back the transaction, then run it again from
 `BEGIN`.
 
+An autocommit schema statement whose work commits separately, such as
+`CREATE INDEX` or `DROP TABLE`, can complete after this deadline. The limit
+still applies to the transaction that loads rows for
+[`CREATE TABLE ... AS SELECT`](/docs/insert-select-and-ctas#table-creation-and-row-loading-commit-separately).
+
 ## Internal work {#internal-work}
 
 Schema changes and index backfill can write many rows or index entries. These

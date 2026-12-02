@@ -393,7 +393,8 @@
 }
 
 .type,
-.identifier {
+.identifier,
+.variable {
   color: #0f8a74;
   font-weight: 650;
 }
@@ -610,7 +611,8 @@
 }
 
 [data-theme='dark'] .type,
-[data-theme='dark'] .identifier {
+[data-theme='dark'] .identifier,
+[data-theme='dark'] .variable {
   color: #66d9c3;
 }
 
@@ -750,6 +752,7 @@
 /* Explicit light editor surfaces keep readable tokens under either site theme. */
 .highlightLayer.lightHighlight .keyword { color: #1459db; }
 .highlightLayer.lightHighlight .type, .highlightLayer.lightHighlight .identifier { color: #0f8a74; }
+.highlightLayer.lightHighlight .variable { color: #0f8a74; }
 .highlightLayer.lightHighlight .function { color: #7c3aed; }
 .highlightLayer.lightHighlight .string { color: #b45309; }
 .highlightLayer.lightHighlight .number { color: #008aa8; }

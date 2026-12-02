@@ -195,3 +195,22 @@ test('transaction activity commands highlight their contextual keywords', () => 
     expectToken(stream, 'comment', '-- KILL TRANSACTION');
   }
 });
+
+test('activity commands highlight bound IDs as parameters', () => {
+  const sql = "CANCEL QUERY @id; KILL TRANSACTION @select; SELECT n<@limit, doc <@ '{}'; -- @ignored";
+  for (const stream of tokens(sql)) {
+    expect(stream.map((token) => token.value).join('')).toBe(sql);
+    expectToken(stream, 'keyword', 'CANCEL');
+    expectToken(stream, 'keyword', 'KILL');
+    for (const parameter of ['@id', '@select', '@limit']) {
+      expectToken(stream, 'variable', parameter);
+    }
+    expectToken(stream, 'operator', '<');
+    expectToken(stream, 'operator', '<@');
+    expectToken(stream, 'string', "'{}'");
+    expectToken(stream, 'comment', '-- @ignored');
+  }
+  for (const stream of tokens("SHOW RANGES FROM INDEX orders@by_total; SELECT '@id';")) {
+    expect(stream.some((token) => token.kind === 'variable')).toBe(false);
+  }
+});

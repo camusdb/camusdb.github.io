@@ -397,6 +397,13 @@ function tokenizeSql(sql) {
       continue;
     }
 
+    const parameter = /^@[A-Za-z0-9_]+/.exec(rest);
+    if (parameter && !/[A-Za-z0-9_]/.test(sql[index - 1] ?? '')) {
+      tokens.push({kind: 'variable', value: parameter[0]});
+      index += parameter[0].length;
+      continue;
+    }
+
     const number = /^(?:0x[0-9a-f]+|\d[\d_]*(?:\.\d[\d_]*)?(?:e[+-]?\d[\d_]*)?)/i.exec(rest);
     if (number) {
       tokens.push({kind: 'number', value: number[0]});
@@ -426,7 +433,7 @@ function tokenizeSql(sql) {
       continue;
     }
 
-    const operator = /^(?:->>|->|#>>|#>|#-|@>|<@|\?[|&]?|\|\||!~\*|~\*|!~|~|::|<>|!=|<=|>=|<<|>>|[-+*/%=<>#&|^~()[\],.;])/.exec(rest);
+    const operator = /^(?:->>|->|#>>|#>|#-|@>|<@(?![A-Za-z0-9_])|\?[|&]?|\|\||!~\*|~\*|!~|~|::|<>|!=|<=|>=|<<|>>|[-+*/%=<>#&|^~()[\],.;])/.exec(rest);
     if (operator) {
       tokens.push({kind: 'operator', value: operator[0]});
       index += operator[0].length;

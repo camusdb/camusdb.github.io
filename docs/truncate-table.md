@@ -34,16 +34,13 @@ SHOW ORPHAN TABLES;
 ```
 
 ```text
-┌────┬──────────────────┬─────────────┬──────────────────────────┬──────────────────────────┐
-│ id │ kind             │ former_name │ dropped_at               │ expires_at               │
-├────┼──────────────────┼─────────────┼──────────────────────────┼──────────────────────────┤
-│ 1  │ retired contents │ orders      │ 2026-11-19T00:19:38.830Z │ 2026-11-26T00:19:38.830Z │
-└────┴──────────────────┴─────────────┴──────────────────────────┴──────────────────────────┘
+id        | kind             | former_name | dropped_at               | expires_at
+1~retired | retired contents | orders      | 2026-11-19T00:19:38.830Z | 2026-11-26T00:19:38.830Z
 ```
 
 ```camussql
 -- Recover the old contents as a new table.
-CREATE TABLE orders_before_truncate RELINK TO '1';
+CREATE TABLE orders_before_truncate RELINK TO '1~retired';
 ```
 
 ## Syntax {#syntax}
@@ -58,7 +55,7 @@ another table references, even when that other table is empty. Drop the child
 table or the foreign key first. A foreign key from a table to itself doesn't
 block `TRUNCATE`.
 
-`TRUNCATE` returns an error for these targets:
+`TRUNCATE` applies to base tables.
 
 | Target | Error | Use instead |
 | --- | --- | --- |
@@ -67,41 +64,10 @@ block `TRUNCATE`.
 | A view | `CADB0525` `ViewNotUpdatable` | Truncate the base table of the view. |
 | A table that doesn't exist | `CADB0011` `TableDoesntExist` | Check the table name. |
 
-## Performance {#performance}
-
-The cost of the statement doesn't depend on the number of rows or index
-entries. A table with a billion rows needs the same work as a table with one
-row.
-
-The statement can take some time. It waits for these steps:
-
-1. An exclusive lock on the rows of the table. The lock waits for conflicting
-   writers.
-2. The schema change, which must commit and replicate to all nodes.
-3. A metadata checkpoint. Its cost grows with the number of indexes and stored
-   column layouts.
-
-After the retention period, CamusDB reclaims the old rows in the background.
-That work is proportional to the number of rows.
-
-## Privileges {#privileges}
-
-`TRUNCATE` needs both the `DELETE` and the `DROP` privilege on the table. The
-two privileges can come from separate grants:
-
-```camussql
-GRANT DELETE ON shop.orders TO alice;
-GRANT DROP   ON shop.orders TO alice;
-```
-
-A superuser, a database-wide grant such as `shop.*`, or a global grant also
-works. A caller without both privileges gets `CADB0517` `InsufficientPrivilege`.
-See [Authentication and authorization](/docs/sql-authentication).
-
 ## Transactions {#transactions}
 
 `TRUNCATE` commits a schema change that a `ROLLBACK` can't undo. In an explicit
-transaction, the server returns `CADB0538` `StatementNotAllowedInTransaction`:
+transaction, the server returns `CADB0538` `StatementNotAllowedInTransaction`.
 
 ```camussql
 BEGIN;
@@ -145,7 +111,7 @@ to finish the reset.
 
 Before it changes anything, `TRUNCATE` takes an exclusive lock on the rows of
 the table. The lock makes the switch to the empty contents atomic for
-transactions that use the table:
+transactions that use the table.
 
 - A writer that wrote a row to the old contents before the lock is aborted at
   commit. It doesn't get a success for a row that no one can read. This applies
@@ -167,7 +133,7 @@ after a conflict.
 ## Recover the previous contents {#recovery-of-the-previous-contents}
 
 A truncate doesn't delete the old rows. CamusDB retains them as retired contents
-until the retention period ends:
+until the retention period ends.
 
 ```mermaid
 stateDiagram-v2
@@ -192,14 +158,21 @@ SHOW ORPHAN TABLES;
 | --- | --- |
 | `id` | The ID of the retired contents. `RELINK TO` takes this value. |
 | `kind` | `retired contents` for a truncate, and `dropped table` for a drop. |
-| `former_name` | The table that had the contents. For retired contents, that table exists. |
+| `former_name` | The name of the table when its contents were retired. |
 | `dropped_at` | When the contents were retired. |
 | `expires_at` | When the background collector can reclaim them. |
 
-To recover the rows, create a new table from the retired contents:
+Use the ID exactly as listed. New truncate records have a `~retired` suffix.
+Records written by an earlier version may have a bare ID.
+
+If you later drop the table, a regular `DROP TABLE` adds a separate record for
+the contents present at the drop. You can recover each set of rows by its
+listed ID while it remains in retention.
+
+Use `RELINK TO` to recover the rows as a new table.
 
 ```camussql
-CREATE TABLE orders_before_truncate RELINK TO '1';
+CREATE TABLE orders_before_truncate RELINK TO '1~retired';
 ```
 
 The new table gets a new ID and the old rows. The original table doesn't
@@ -212,7 +185,7 @@ them.
 ## Time travel {#time-travel}
 
 A [time-travel read](/docs/time-travel-reads) of a truncated table, at a
-snapshot before the truncate, returns an error:
+snapshot before the truncate, returns an error.
 
 ```camussql
 TRUNCATE TABLE orders;
@@ -258,7 +231,7 @@ A view stores no rows, and it reads the empty table immediately.
 
 A materialized view has the rows from its last refresh. After a truncate it is
 stale, as after an `INSERT`, `UPDATE`, or `DELETE` on its base table. Refresh it
-when you want it to match:
+when you want it to match.
 
 ```camussql
 TRUNCATE TABLE orders;
@@ -266,6 +239,23 @@ REFRESH MATERIALIZED VIEW orders_by_day;
 ```
 
 See [Materialized views](/docs/materialized-views).
+
+## Performance {#performance}
+
+The cost of the statement doesn't depend on the number of rows or index
+entries. A table with a billion rows needs the same work as a table with one
+row.
+
+The statement waits for writers and for the schema change to take effect.
+
+1. An exclusive lock on the rows of the table. The lock waits for conflicting
+   writers.
+2. The schema change, which must commit and replicate to all nodes.
+3. A metadata checkpoint. Its cost grows with the number of indexes and stored
+   column layouts.
+
+After the retention period, CamusDB reclaims the old rows in the background.
+That work is proportional to the number of rows.
 
 ## Statistics {#statistics}
 
@@ -279,6 +269,20 @@ A [row-level TTL](/docs/row-level-ttl) (time to live) job that started before a
 truncate stops when the truncate commits. It doesn't delete rows from the
 retired contents, which you can recover, or from the new contents. CamusDB
 cleans up the records of the stopped job in the background.
+
+## Privileges {#privileges}
+
+`TRUNCATE` needs both the `DELETE` and the `DROP` privilege on the table. The
+two privileges can come from separate grants.
+
+```camussql
+GRANT DELETE ON shop.orders TO alice;
+GRANT DROP   ON shop.orders TO alice;
+```
+
+A superuser, a database-wide grant such as `shop.*`, or a global grant also
+works. A caller without both privileges gets `CADB0517` `InsufficientPrivilege`.
+See [Authentication and authorization](/docs/sql-authentication).
 
 ## Error codes {#error-codes}
 

@@ -29,7 +29,7 @@ The first query reads `leaderboard` as it was ten seconds ago. The second reads
 
 ### Read a row as it was before an update {#read-a-row-as-it-was-before-an-update}
 
-Create an account and record the current time:
+Create an account and record the current time.
 
 ```camussql
 CREATE TABLE accounts (
@@ -52,7 +52,7 @@ SELECT now() AS before_update;
 1 rows in set (00:00:00.0034120)
 ```
 
-Change the balance. A normal read returns the new value:
+Change the balance. A normal read returns the new value.
 
 ```camussql
 UPDATE accounts SET balance = 0 WHERE id = 9910;
@@ -70,7 +70,7 @@ SELECT * FROM accounts WHERE id = 9910;
 ```
 
 Read the row at the recorded time. Use the value that your `SELECT now()`
-returned:
+returned.
 
 ```camussql
 SELECT *
@@ -91,7 +91,7 @@ The historical read returns the balance that the update overwrote.
 
 ## Syntax {#syntax}
 
-Write `AS OF SYSTEM TIME` after the `FROM` clause and before the other clauses:
+Write `AS OF SYSTEM TIME` after the `FROM` clause and before the other clauses.
 
 ```camussql
 SELECT score
@@ -101,7 +101,7 @@ ORDER BY score DESC
 LIMIT 10;
 ```
 
-In a query with a join, write the clause after the last joined table:
+In a query with a join, write the clause after the last joined table.
 
 ```camussql
 SELECT c.name, o.total
@@ -130,7 +130,7 @@ FROM (
 
 ## Timestamp values {#timestamp-values}
 
-The clause takes one of the following values:
+You can specify a fixed time or a time relative to the statement.
 
 | Form | Example | Meaning |
 | --- | --- | --- |
@@ -204,7 +204,7 @@ To restore a dropped table or database, use
 
 Old revisions are removed in the background. A historical read can use only the
 revisions that are left. Two `config.yml` keys under `kahuna:` control how long
-revisions are kept:
+revisions are kept.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
@@ -231,6 +231,15 @@ returns `CADB0537` `SnapshotPrecedesContentsGeneration`. To read the old rows,
 recover them with `RELINK` and read the recovered table. For more information,
 see [TRUNCATE TABLE](/docs/truncate-table#time-travel).
 
+## Branch databases {#branch-databases}
+
+A snapshot at or after the branch's fork can be read from that branch. An
+earlier snapshot returns `CADB0850 SnapshotPrecedesBranchFork`. The same rule
+applies to the source of `INSERT ... SELECT` and
+`CREATE TABLE ... AS SELECT`. To read the earlier state, query the source
+database listed by `SHOW ANCESTORS FROM <branch>`. For more information, see
+[Database branching](/docs/database-branching#read-a-branch-at-an-earlier-time).
+
 ## Errors {#errors}
 
 | Error | Cause | What to do |
@@ -238,5 +247,6 @@ see [TRUNCATE TABLE](/docs/truncate-table#time-travel).
 | `CADB0409 InvalidAsOfSystemTime` | A malformed value such as `'-10x'`, a positive offset such as `'+10s'`, a future time, a time at or before the epoch, an unbound parameter, or a clause in an explicit transaction. | Fix the value, or run the read in autocommit mode. |
 | `CADB0847 SnapshotTooOld` | The revisions for that time were removed. | Read at a newer time, or increase the retention for future reads. |
 | `CADB0537 SnapshotPrecedesContentsGeneration` | The table was truncated after that time. | Recover the old rows with `RELINK`. |
+| `CADB0850 SnapshotPrecedesBranchFork` | The snapshot predates the branch's fork. | Run the query in the source database. |
 
 For more information, see [Error codes](/docs/error-codes).

@@ -8,8 +8,8 @@ The configuration of a node controls how it starts and works, for example its po
 [settings reference](/docs/settings-reference) lists all the keys.
 
 You don't need a configuration file to start a local node. The built-in
-defaults work for development and for the tutorial. Edit the configuration in
-these cases:
+defaults work for development and for the tutorial. Edit the configuration
+when you need to change how a node starts.
 
 - You prepare a node for production, for example with TLS
   and authentication.
@@ -26,7 +26,7 @@ that a running node uses, run [`SHOW VARIABLES`](/docs/show-variables).
 ## The configuration file {#the-configuration-file}
 
 At startup, CamusDB reads the first configuration file that it finds. For an
-installed node, run `camusdb init` to write a starter file that you own:
+installed node, run `camusdb init` to write a starter file that you own.
 
 ```bash
 camusdb init
@@ -44,7 +44,7 @@ into one resolved configuration.
 
 ## Configuration discovery {#configuration-discovery}
 
-CamusDB looks for a file in this order:
+CamusDB uses the first configuration file it finds.
 
 1. `--config <path>`
 2. `CAMUS_CONFIG_PATH`
@@ -62,7 +62,7 @@ To see what a node resolved, run [`SHOW VARIABLES`](/docs/show-variables). The
 
 ## Precedence {#precedence}
 
-The highest layer wins:
+The highest layer wins.
 
 1. A CLI flag. Only the flags that you pass override YAML.
 2. An environment variable. For example, `CAMUS_KEY_RANGE_SHARDING` overrides
@@ -77,8 +77,6 @@ standalone mode. If you don't pass the flag,
 the node starts in cluster mode.
 
 ## CLI flags and YAML fields {#cli-flags-and-yaml-fields}
-
-The following keys also have a CLI flag or an environment variable:
 
 | YAML field | CLI flag | Default |
 |------------|----------|---------|
@@ -120,7 +118,7 @@ lists them.
 
 Inline definitions let database users create C# functions and row triggers, and
 you don't deploy DLLs. Both features are off by default, and you turn them on
-separately:
+separately.
 
 ```yaml
 inline_functions_enabled: true
@@ -141,7 +139,7 @@ process heap is the last protection for memory. See
 ## HTTP/3 on the HTTPS port {#http3-on-the-https-port}
 
 The REST API can also serve HTTP/3 over QUIC. HTTP/3 is off by default. To turn
-it on, set `http3_enabled: true`. The node also needs an HTTPS certificate:
+it on, set `http3_enabled: true`. The node also needs an HTTPS certificate.
 
 ```yaml
 https_port: 7141
@@ -149,7 +147,7 @@ https_certificate: /etc/camusdb/api.pfx
 http3_enabled: true
 ```
 
-The HTTPS port then serves HTTP/3 too. A change needs a restart. HTTP/3 has the following requirements:
+The HTTPS port serves HTTP/3 after the node restarts.
 
 - **TLS.** HTTP/3 always uses TLS. This means that it applies to the HTTPS port
   only. If `https_certificate` isn't set, the node doesn't have an HTTPS port, and
@@ -174,7 +172,7 @@ protocol `HTTP/3`.
 
 ## gRPC listener {#grpc-listener}
 
-The client gRPC API is on by default:
+The client gRPC API is on by default.
 
 ```yaml
 grpc_enabled: true
@@ -210,7 +208,7 @@ can execute at the same time before the server applies backpressure. See
 
 In cluster mode, CamusDB uses the HTTP endpoints of the other nodes for
 internal requests, for example forwarded schema changes. If those endpoints
-serve HTTPS, set `peer_tls_enabled: true`:
+serve HTTPS, set `peer_tls_enabled: true`.
 
 ```yaml
 peer_tls_enabled: true
@@ -223,7 +221,7 @@ configurations with plaintext traffic between nodes or to clients.
 
 ## Dashboard {#dashboard}
 
-The read-only operator dashboard is on by default, on the HTTP port:
+The operator dashboard is enabled by default on the HTTP port.
 
 ```yaml
 dashboard_enabled: true
@@ -231,13 +229,14 @@ dashboard_refresh_seconds: 2
 ```
 
 With `dashboard_enabled: false`, the dashboard pages and endpoints return 404.
-With authentication off, the dashboard is available from the same machine only.
-With authentication on, it uses a session cookie, and each panel applies the
-privileges of the user. See [Operator dashboard](/docs/operator-dashboard).
+With authentication off, open it from the node using `localhost` or a loopback
+address. With authentication enabled, the dashboard uses a session cookie and
+applies the user's privileges. For more information, see
+[Operator dashboard](/docs/operator-dashboard).
 
 ## Slow query log {#slow-query-log}
 
-The slow query log is off by default:
+The slow query log is off by default.
 
 ```yaml
 slow_query_log_enabled: false
@@ -254,7 +253,7 @@ clears it. You can turn it on at runtime. See
 ## Statement statistics and index usage {#statement-statistics-and-index-usage}
 
 Use [statement statistics](/docs/statement-stats) to find expensive query
-shapes, and [index usage](/docs/index-usage) to find indexes that aren't used:
+shapes, and [index usage](/docs/index-usage) to find indexes that aren't used.
 
 ```yaml
 statement_stats_enabled: false
@@ -270,7 +269,7 @@ them.
 
 `key_range_sharding` is off by default for new clusters. A cluster records its
 routing mode when it is created, and a restart can't change it for existing
-data:
+data.
 
 ```yaml
 key_range_sharding: false
@@ -279,7 +278,7 @@ key_range_sharding: false
 When it is on, table and index key spaces can split by key range. Splits are off
 until you set a threshold. Count-based splits use `range_split_threshold`.
 Load-based splits use `range_split_load_threshold`, with a queue-depth gate and
-an optional commit-wait gate:
+an optional commit-wait gate.
 
 ```yaml
 kahuna:
@@ -298,7 +297,7 @@ Kahuna can keep the final outcome of a transaction after it finishes. CamusDB
 uses these records to continue a finalize, or to diagnose an uncertain commit.
 By default, a record is retained for 300000 ms (5 minutes), with at most 10000
 records. For an investigation or a long fault-injection run, raise
-both together:
+both together.
 
 ```yaml
 kahuna:
@@ -334,7 +333,7 @@ a [logical dump and reimport](/docs/logical-dump-and-reimport).
 
 Kahuna serves keys and locks through a fixed set of in-memory workers called
 actors (`key_value_workers` and `locks_workers`). Each key-value actor caches
-the entries that it serves, and it evicts them in two ways:
+the entries that it serves, and it evicts them in two ways.
 
 - A size limit: `max_entries_per_actor` and `max_bytes_per_actor`.
 - A timed sweep: at each `collection_interval_ms`, a pass evicts up to
@@ -367,7 +366,7 @@ didn't find "no rows". Don't retry this error as a transient conflict. See
 [storage health](/docs/cluster#check-storage-health).
 
 After a restart, `kahuna.raft_lost_acknowledged_entries_policy` controls a
-replica that finds that it lost log entries that it had acknowledged:
+replica that finds that it lost log entries that it had acknowledged.
 
 | Value | Behavior |
 | --- | --- |
@@ -385,7 +384,7 @@ is. Note that a healthy endpoint doesn't verify each stored byte.
 ### Solarium storage engine {#solarium-storage-engine}
 
 [Solarium](https://solariumdb.github.io/) is a managed key/value engine. It can store
-the KV state and the Raft WAL. It doesn't need a native library. CamusDB includes its providers, and you don't need an extension DLL:
+the KV state and the Raft WAL. It doesn't need a native library. CamusDB includes its providers, and you don't need an extension DLL.
 
 ```yaml
 kahuna:
@@ -453,7 +452,7 @@ validation fence remembers transactionally written keys. You should set it above
 the longest transaction lifetime that you allow. Otherwise, a long transaction can return an error. Its validation base can be
 older than the window.
 
-Treat the setting as a switch for the full cluster:
+Treat the setting as a switch for the full cluster.
 
 - Give all nodes the same values for both keys.
 - During a rolling upgrade across Kahuna versions, set
@@ -586,7 +585,7 @@ thread pool. It is an environment variable, read when the process starts.
 
 With `memory_profile: prod`, most unset keys keep the Kahuna default. The four
 cache sizes are different. If you don't set them, CamusDB computes them at
-startup from the memory of the node. Two memory sizes are used:
+startup from the memory of the node. Two memory sizes are used.
 
 - Machine memory sizes the block cache and the memtable budget. It is the container cgroup limit if one is set.
   Otherwise, it is the physical RAM.
@@ -639,7 +638,7 @@ RocksDB budgets explicitly, or reduce the WAL shard sizes.
 
 ## Validation errors {#validation-errors}
 
-The following conditions stop the node at startup with `InvalidConfig`:
+An invalid configuration stops the node at startup with `InvalidConfig`.
 
 | Condition |
 |-----------|

@@ -5,7 +5,7 @@ sidebar_position: 2.35
 # Copying query results
 
 Two statements write the result of a query into a table in one step. The rows
-stay on the server, and the client doesn't fetch and resend them:
+stay on the server, and the client doesn't fetch and resend them.
 
 - `INSERT INTO ... SELECT` copies query results into an existing table.
 - `CREATE TABLE ... AS SELECT` (CTAS) creates a new table from query results.
@@ -108,7 +108,7 @@ joins and parameters. The source can also be a [view](/docs/views). Reading a vi
 ## INSERT INTO ... SELECT {#insert-into--select}
 
 Columns match by position. The first output column of the source goes into the
-first target column, whatever their names are:
+first target column, whatever their names are.
 
 ```camussql
 -- copies b into a, and a into b
@@ -147,7 +147,7 @@ rows are stored.
 
 Put `ON CONFLICT` after the source query to skip or update rows that already
 exist. For example, import a stock snapshot and leave the other columns as they
-are:
+are.
 
 ```camussql
 INSERT INTO inventory (sku, quantity)
@@ -180,6 +180,31 @@ primary key. For duplicate input rows, privileges, and triggers, see
 first row. This means that the statement doesn't read the rows it inserts, and
 it always ends.
 
+### RETURNING {#returning}
+
+An `INSERT ... SELECT` can end with a `RETURNING` list that returns values from
+the copied rows.
+
+```camussql
+INSERT INTO archived_orders (id, customer, total)
+SELECT id, customer, total
+FROM orders
+WHERE total > 100
+RETURNING id, customer;
+```
+
+```text
+┌──────────────────────────┬──────────┐
+│ id                       │ customer │
+├──────────────────────────┼──────────┤
+│ 6afe1def3bd8878b74cfc3f4 │ initech  │
+│ 6afe1def3bd8878b74cfc3f5 │ acme     │
+└──────────────────────────┴──────────┘
+Query OK, 2 rows affected (00:00:00.0058727)
+```
+
+See [RETURNING](/docs/sql-writes#returning).
+
 ### Size limit and locks {#size-limit-and-locks}
 
 A transaction can insert at most `max_mutations_per_transaction` rows (default
@@ -196,8 +221,7 @@ locks.
 ## CREATE TABLE ... AS SELECT {#create-table--as-select}
 
 The new table gets the output columns of the source query, with the types that
-the query returns to a client. For the `order_totals` table from the quick
-example:
+the query returns to a client. Use `SHOW COLUMNS` to inspect the result.
 
 ```camussql
 SHOW COLUMNS FROM order_totals;
@@ -240,7 +264,7 @@ fill it with `INSERT INTO ... SELECT`.
 ### Column names and types {#column-names-and-types}
 
 Each output column must have a name and a type. These projections return error
-`CADB0400`:
+`CADB0400`.
 
 | Projection | Problem | Fix |
 | --- | --- | --- |
@@ -249,7 +273,7 @@ Each output column must have a name and a type. These projections return error
 | `SELECT * FROM orders o JOIN archived_orders a ON o.id = a.id` | Two output columns are named `id`. | List the columns, with an alias for each duplicate name. |
 
 A scalar subquery has its declared type, even when it returns no value. This
-statement creates a NUMERIC column when `payments` is empty:
+statement creates a NUMERIC column when `payments` is empty.
 
 ```camussql
 CREATE TABLE payment_summary AS
@@ -259,22 +283,29 @@ SELECT (SELECT MAX(amount) FROM payments) AS largest_payment;
 A scalar subquery column can take the name of its inner column. An aggregate
 such as `MAX` needs an alias.
 
-### Table creation and row loading commit separately {#table-creation-and-row-loading-commit-separately}
+### When the table and rows become visible {#table-creation-and-row-loading-commit-separately}
 
-CTAS creates the table in a separate commit. In cluster mode, CamusDB
-replicates that commit to the other nodes through [Raft](/docs/concepts#raft),
-the protocol the nodes use to agree on each change. The rows load afterward, in
-your transaction. The two steps aren't atomic:
+With [transactional schema changes](/docs/sql-transactions#transactional-schema-changes)
+enabled, an explicit transaction publishes the table and its rows together.
+Rolling back that transaction discards both.
 
-- Other sessions can see the empty table before the rows commit.
-- If the load fails, CamusDB drops the table. If that drop also fails, or the
-  process stops between the two commits, an empty table remains. The error
-  message says so when it can.
+In autocommit mode, the table is published before the rows load. Other sessions
+can see an empty table until the rows commit. If the load fails or the server
+determines that the autocommit transaction did not commit, it tries to drop
+the new table. A crash or a cleanup failure can leave an empty table. Check
+the server log for cleanup failures before retrying.
+
+If the commit outcome is unknown, the server leaves the table in place.
+Check whether the expected rows committed before replaying the copy.
+
+If you turn transactional schema changes off, an explicit transaction also
+publishes the table separately. A rollback after a successful load discards
+the uncommitted rows and leaves the table.
 
 ## Time travel: recover historical data {#time-travel-recover-historical-data}
 
 Both statements accept `AS OF SYSTEM TIME` on the source. The source reads the
-data as it was at a past moment, and the statement writes into the present:
+data as it was at a past moment, and the statement writes into the present.
 
 ```camussql
 -- Save a table as it was before a bad UPDATE
@@ -302,8 +333,7 @@ snapshot, and the writes are part of your transaction.
 
 ### What time travel can and cannot recover {#what-time-travel-can-and-cannot-recover}
 
-Time travel reads the table as it was at the snapshot. Before you rely on it
-during an incident, note what it can do:
+Time travel reads historical rows through the current schema.
 
 - **Updated rows:** copy the values from before the update.
 - **Deleted rows:** a snapshot from before the delete returns the deleted rows.
@@ -311,6 +341,8 @@ during an incident, note what it can do:
   the current schema.
 - **A table that you dropped and created again:** the new table has a different
   internal ID, and its history doesn't include the old rows.
+- **Snapshots before a branch's fork:** the copy returns `CADB0850`. See
+  [Time travel in a branch](/docs/time-travel-reads#branch-databases).
 - **Old snapshots:** time travel reaches only the row versions that storage
   hasn't reclaimed. A snapshot that needs reclaimed versions returns
   `CADB0847 SnapshotTooOld`. For more information, see
@@ -325,8 +357,7 @@ that were reclaimed earlier.
 
 Both statements return the number of rows written. A time travel copy that
 writes no rows also returns a warning, to the client and in the server log.
-This means that an empty recovery doesn't look like a successful one. The
-warning text starts like this:
+The warning identifies the destination table.
 
 ```text
 AS OF SYSTEM TIME copy into 'recovered' inserted no rows. The source may have
@@ -345,28 +376,3 @@ table, including tables that the query reads through a join or a subquery.
 
 `CREATE TABLE ... AS SELECT` needs `CreateTable` on the database and `Select`
 on each source table.
-
-## RETURNING {#returning}
-
-An `INSERT ... SELECT` can end with a `RETURNING` list that returns values from
-the copied rows:
-
-```camussql
-INSERT INTO archived_orders (id, customer, total)
-SELECT id, customer, total
-FROM orders
-WHERE total > 100
-RETURNING id, customer;
-```
-
-```text
-┌──────────────────────────┬──────────┐
-│ id                       │ customer │
-├──────────────────────────┼──────────┤
-│ 6afe1def3bd8878b74cfc3f4 │ initech  │
-│ 6afe1def3bd8878b74cfc3f5 │ acme     │
-└──────────────────────────┴──────────┘
-Query OK, 2 rows affected (00:00:00.0058727)
-```
-
-See [RETURNING](/docs/sql-writes#returning).

@@ -11,7 +11,7 @@ SQL. Validation in application code protects only the writes that go
 through that application.
 
 A check constraint is a boolean expression, with the same `CHECK` syntax as in
-PostgreSQL. It's evaluated each time a row is inserted or updated:
+PostgreSQL. It's evaluated each time a row is inserted or updated.
 
 ```camussql
 CREATE TABLE products (
@@ -22,7 +22,7 @@ CREATE TABLE products (
 ```
 
 If an `INSERT` or an `UPDATE` makes the expression `false`, the statement
-returns `CADB0303 CheckConstraintViolation`:
+returns `CADB0303 CheckConstraintViolation`.
 
 ```text
 new row violates check constraint "products_price_check"
@@ -31,7 +31,7 @@ new row violates check constraint "products_price_check"
 ## Table-level checks {#table-level-checks}
 
 Use a table-level constraint when the rule compares several columns, or when you
-want to choose the constraint name:
+want to choose the constraint name.
 
 ```camussql
 CREATE TABLE products (
@@ -42,7 +42,7 @@ CREATE TABLE products (
 );
 ```
 
-A table-level check is also useful for a set of allowed values:
+A table-level check is also useful for a set of allowed values.
 
 ```camussql
 CREATE TABLE customers (
@@ -55,7 +55,7 @@ CREATE TABLE customers (
 );
 ```
 
-A column-level check can also refer to another column of the same row:
+A column-level check can also refer to another column of the same row.
 
 ```camussql
 CREATE TABLE products (
@@ -67,7 +67,7 @@ CREATE TABLE products (
 
 ## Add or drop a check {#add-or-drop-a-check}
 
-To add a check constraint to a table, use `ALTER TABLE ... ADD CONSTRAINT`:
+To add a check constraint to a table, use `ALTER TABLE ... ADD CONSTRAINT`.
 
 ```camussql
 ALTER TABLE products
@@ -82,11 +82,25 @@ The new check applies to writes before the scan starts. This means that an
 `INSERT` or an `UPDATE` that commits during the scan must also satisfy the new
 rule. A violating row can't get in behind the scan.
 
-To drop a check, use its name:
+To drop a check, use its name.
 
 ```camussql
 ALTER TABLE products DROP CONSTRAINT positive_price;
 ```
+
+### Rename or drop a checked column {#rename-or-drop-a-checked-column}
+
+Renaming a column updates the checks that reference it. The constraints keep
+their names and use the new column name in `SHOW CREATE TABLE`.
+
+```camussql
+ALTER TABLE products RENAME COLUMN price TO unit_price;
+SHOW CREATE TABLE products;
+```
+
+To drop a column that a check references, drop the constraint first.
+`DROP COLUMN` returns `CADB0530` and names the constraint. PostgreSQL drops
+the dependent check as part of `DROP COLUMN`.
 
 ## Constraint names {#constraint-names}
 
@@ -99,7 +113,7 @@ returns `CADB0400`.
 | `CONSTRAINT valid_discount CHECK (...)` | `valid_discount` |
 | `CHECK (price > 0)` | `products_checkN`, for example `products_check1` |
 
-To see the stored names, use `SHOW CREATE TABLE`:
+To see the stored names, use `SHOW CREATE TABLE`.
 
 ```camussql
 SHOW CREATE TABLE products;
@@ -121,7 +135,7 @@ you need a stable name, use a named table-level check.
 ## NULL values {#null-values}
 
 A check uses the three-valued logic of SQL. A row violates a check only if the
-expression is `false`:
+expression is `false`.
 
 | Check result | Write result |
 | --- | --- |
@@ -130,7 +144,9 @@ expression is `false`:
 | unknown (`NULL`) | The row is accepted. |
 
 For example, a row where `price` is `NULL` is allowed in the following table.
-The check `price > 0` is then unknown:
+The check `price > 0` is then unknown. If an insert omits a nullable column
+and the column has no default, its value is `NULL` in the check, including
+when used in an expression such as `ABS(price) < 1000`.
 
 ```camussql
 CREATE TABLE products (
@@ -140,7 +156,7 @@ CREATE TABLE products (
 ```
 
 To require a value and also check its range, use `NOT NULL` and `CHECK`
-together:
+together.
 
 ```camussql
 CREATE TABLE products (
@@ -151,8 +167,7 @@ CREATE TABLE products (
 
 ## Supported expressions {#supported-expressions}
 
-A check expression must be a deterministic condition on one row. It can use the
-following:
+A check expression must be a deterministic condition on one row.
 
 - Comparisons, such as `=` and `<=`.
 - `AND`, `OR`, and `NOT`.
@@ -167,8 +182,7 @@ following:
 - Array subscripts, such as `tags[1]`.
 
 `CREATE TABLE` and `ADD CONSTRAINT` check the definition before they scan any
-rows. An invalid definition returns `CADB0400`. For example, these definitions
-are invalid:
+rows. An invalid definition returns `CADB0400`.
 
 - A subquery or an aggregate function.
 - A volatile function, such as `now()` or `gen_id()`.
@@ -189,7 +203,7 @@ a `UUID` column doesn't reject any row.
 
 ### Regular expressions {#regular-expressions}
 
-Regular expressions are useful for format checks:
+Regular expressions are useful for format checks.
 
 ```camussql
 CREATE TABLE users (
@@ -216,7 +230,7 @@ A regular expression error during a write, such as a match timeout, returns
 
 ### CASE expressions {#case-expressions}
 
-Use `CASE ... END` when the rule depends on another column:
+Use `CASE ... END` when the rule depends on another column.
 
 ```camussql
 CREATE TABLE entries (
@@ -235,7 +249,7 @@ CREATE TABLE entries (
 ### Array columns {#array-columns}
 
 A check can test a full `ARRAY(T)` column with `cardinality` and
-`array_contains`, or one position with a subscript:
+`array_contains`, or one position with a subscript.
 
 ```camussql
 CREATE TABLE posts (
@@ -259,7 +273,7 @@ and no match, the result is unknown. In that case, a check on
 
 ## Named NOT NULL constraints {#named-not-null-constraints}
 
-A `NOT NULL` constraint can also have a name. You can then drop it by name:
+A `NOT NULL` constraint can also have a name. You can then drop it by name.
 
 ```camussql
 CREATE TABLE employees (
@@ -270,7 +284,7 @@ CREATE TABLE employees (
 ALTER TABLE employees DROP CONSTRAINT employees_name_not_null;
 ```
 
-You can also add or remove `NOT NULL` on a column:
+You can also add or remove `NOT NULL` on a column.
 
 ```camussql
 ALTER TABLE employees ALTER COLUMN name SET NOT NULL;
@@ -294,6 +308,7 @@ column returns `CADB0400`.
 | `CADB0301` | `NotNullViolation` | A write puts `NULL` in a `NOT NULL` column, or `SET NOT NULL` finds a `NULL` value. |
 | `CADB0303` | `CheckConstraintViolation` | A row violates a `CHECK` constraint, or `ADD CONSTRAINT ... CHECK` finds a violating row. |
 | `CADB0400` | `InvalidInput` | The check definition is invalid, or the constraint name exists. |
+| `CADB0530` | `DependentObjectsExist` | A check references the column being dropped. |
 
 ## Related pages {#related-pages}
 

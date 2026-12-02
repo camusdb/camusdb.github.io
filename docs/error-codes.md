@@ -17,7 +17,7 @@ it can change. For example, replay a transaction with a
 <details>
 <summary>Error envelopes for protocol clients</summary>
 
-A failed HTTP response looks like this:
+A failed HTTP response includes a CamusDB error code.
 
 ```json
 {
@@ -26,6 +26,11 @@ A failed HTTP response looks like this:
   "message": "error message"
 }
 ```
+
+On the SQL endpoints, a client error returns a 4xx status. The retry codes
+`CADB0502`, `CADB0504` and `CADB0505` return 409, and an internal error returns
+500. Several codes share one status, so base your logic on the code. See
+[HTTP API](/docs/http-api#status-and-errors).
 
 Unary and streaming gRPC calls carry the same domain code in the
 `camus-error-code` trailer. A gRPC batch operation carries the code in its `BatchError` message.
@@ -42,7 +47,7 @@ Unary and streaming gRPC calls carry the same domain code in the
 | `CADB05xx` | Transactions, schema, and statement limits. `CADB051x` is authentication and grants. |
 | `CADB06xx` | Configuration. |
 | `CADB07xx` | Backup and point-in-time recovery. |
-| `CADB08xx` | C# extensions, and detected storage damage (`CADB0837`). The transaction errors `CADB0847` and `CADB0849` are also in this range. |
+| `CADB08xx` | C# extensions, and detected storage damage (`CADB0837`). This range also includes snapshot and read-only transaction errors. |
 
 Most codes are errors that users see. Some codes report corruption or an
 unexpected internal state. See
@@ -157,9 +162,10 @@ unexpected internal state. See
 | `CADB0567` | `TransactionOwnerUnreachable` | The node that can own the transaction id didn't answer before the timeout. The transaction can be open. Send the kill again. HTTP 503. |
 | `CADB0568` | `TransactionKillPending` | `KILL TRANSACTION` ended the transaction, but its rollback didn't end yet. One of its statements executes now, or the rollback is in progress. The rollback releases the locks when it ends. Send the kill again to confirm. HTTP 409 / gRPC DEADLINE_EXCEEDED. |
 | `CADB0569` | `TransactionKillRollbackFailed` | `KILL TRANSACTION` ended the transaction, but its rollback failed. The transaction can't run more statements or commit. The storage node releases its locks when the session of the transaction expires. The same kill returns this code again. HTTP 500 / gRPC INTERNAL. |
-| `CADB0600` | `InvalidConfig` | The configuration is invalid, for example an unknown key or an invalid value. At runtime, a [`SET CLUSTER SETTING`](/docs/runtime-cluster-settings) value that breaks a rule between two settings also returns it. The setting isn't changed. |
+| `CADB0600` | `InvalidConfig` | The configuration is invalid, for example an unknown key or an invalid value. At runtime, a [`SET CLUSTER SETTING`](/docs/runtime-cluster-settings) value that breaks a rule between two settings also returns it. The setting isn't changed. HTTP 400; gRPC `FAILED_PRECONDITION`. |
 | `CADB0847` | `SnapshotTooOld` | Retention removed history that a snapshot read needs. HTTP 409. Use a newer timestamp or a new transaction. |
 | `CADB0849` | `ReadOnlyTransaction` | A write, or `nextval()` or `setval()`, in a read-only transaction. The statement doesn't change anything, and it aborts the transaction. HTTP 400; gRPC `FAILED_PRECONDITION`. See [Read-only transactions](/docs/sql-transactions#read-only-transactions). |
+| `CADB0850` | `SnapshotPrecedesBranchFork` | An `AS OF SYSTEM TIME` snapshot predates the [branch's fork](/docs/time-travel-reads#branch-databases). Query the source database. HTTP 400, gRPC `FAILED_PRECONDITION`. |
 
 ## Backup and restore errors {#backup-and-restore-errors}
 
@@ -264,14 +270,14 @@ mistake.
 | `CADB0096` | `InvalidInformationSchema` | Reserved for invalid information-schema state. Defined, but not commonly thrown in the current public execution path. |
 | `CADB0097` | `InvalidPageLength` | Reserved for invalid low-level page lengths in storage structures. |
 | `CADB0098` | `InvalidPageChecksum` | Reserved for low-level page checksum mismatches. |
-| `CADB0099` | `InvalidInternalOperation` | CamusDB reached an internal state that shouldn't occur in normal use, for example an impossible planner state. |
+| `CADB0099` | `InvalidInternalOperation` | CamusDB reached an internal state that shouldn't occur in normal use, for example an impossible planner state. A node whose `key_range_sharding` setting doesn't match the routing of a table also returns it when a statement opens that table. |
 | `CADB0540` | `LargeValueCorrupt` | A compressed or out-of-line value failed to decompress or did not match the checksum recorded in the row. |
 | `CADB0541` | `LargeValueNotResolved` | An internal read path attempted to decode an out-of-line value that was not fetched first. Report it. |
 | `CADB0837` | `StorageCorrupted` | The storage engine found damage. HTTP 500; gRPC `DATA_LOSS`. Don't retry, and don't treat it as an empty result. See [storage health](/docs/cluster#check-storage-health). |
 
 ## Retry guidance {#retry-guidance}
 
-You can usually retry after these codes:
+You can usually retry after these codes.
 
 - `CADB0502` `TransactionConflict`
 - `CADB0503` `SchemaCatchingUp`
@@ -291,7 +297,7 @@ You can usually retry after these codes:
 `CADB0509` `TransactionFinalizeUnresolved` needs a different kind of retry:
 send the same `COMMIT` or `ROLLBACK` again for the same transaction id. Don't start a new transaction or replay the statements. The original commit can already be applied on the server.
 
-These codes usually mean you must change the request before you retry:
+These codes usually mean you must change the request before you retry.
 
 - `CADB0010` `DatabaseDoesntExist`
 - `CADB0012` `DatabaseAlreadyExists`
@@ -343,8 +349,9 @@ These codes usually mean you must change the request before you retry:
 - `CADB070C` `RemoteRestoreDisabled`
 - `CADB070E` `BackupNotCoordinator`
 - `CADB0849` `ReadOnlyTransaction`
+- `CADB0850` `SnapshotPrecedesBranchFork`
 
-These codes usually need an operator to investigate. A retry before the investigation rarely helps:
+These codes usually need an operator to investigate. A retry before the investigation rarely helps.
 
 - `CADB0014` `SystemSpaceCorrupt`
 - `CADB0099` `InvalidInternalOperation`

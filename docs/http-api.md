@@ -52,16 +52,21 @@ The HTTP status depends on the error code. For example:
 | Error | HTTP status |
 | --- | --- |
 | `CADB0400` invalid input, such as a malformed JSON body | 400 |
-| `CADB0010` the database doesn't exist | 404 |
-| `CADB0304` a foreign-key violation | 409 |
+| `CADB0406` a syntax error, or `CADB0301` a `NULL` in a `NOT NULL` column | 400 |
+| `CADB0010` the database doesn't exist, or `CADB0011` the table doesn't exist | 404 |
+| `CADB0300` a duplicate key, or `CADB0304` a foreign-key violation | 409 |
+| `CADB0502`, `CADB0504` or `CADB0505`: a transaction conflict. Run the transaction again from `BEGIN`. | 409 |
 | `CADB0557` a statement over `max_statement_bytes` | 413 |
-| `CADB0011` a missing table, or `CADB0406` a syntax error | 500 |
-| `CADB0502` a transaction conflict | 500 |
+| `CADB0509` the outcome of a commit isn't known yet. Send the same `COMMIT` again. | 500 |
+| `CADB0837` storage damage, or another internal error | 500 |
 
-Many errors map to HTTP 500, and some administrative endpoints, such as
-`/create-db`, use 500 for errors that a SQL endpoint maps to another status.
-This means that a client should classify an error by its `code`, and not by
-the HTTP status. For the list of codes, see [Error codes](/docs/error-codes).
+A client error returns a 4xx status. A retryable transaction conflict returns
+409, so a load balancer doesn't mark a node as failed during contention. An
+internal error returns a 5xx status.
+
+Several codes share one status. This means that a client should classify an
+error by its `code`, and not by the HTTP status. For the list of codes, see
+[Error codes](/docs/error-codes).
 
 Every endpoint that reads a JSON body returns `CADB0400` and HTTP 400 for a
 malformed body, also for an escaped lone surrogate half. The message gives the

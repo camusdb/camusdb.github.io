@@ -385,10 +385,19 @@ A grant has one of three scopes, from the broadest to the narrowest:
 
 Grants add together. A grant of a privilege that the user already has has no
 effect. `REVOKE` removes a privilege from the matching scope only. A grant at
-another scope doesn't change, and a `REVOKE` that doesn't remove a privilege
-returns success. For example, after `GRANT SELECT ON app.* TO reader`,
-`REVOKE SELECT ON app.orders FROM reader` succeeds. Then `reader` can read
-`app.orders` as before. Check the result with `SHOW GRANTS FOR`.
+another scope doesn't change. A `REVOKE` that doesn't remove a privilege
+returns success with a warning, and the warning names the broader grants that
+still give the privilege. For example, after `GRANT SELECT ON app.* TO reader`,
+`REVOKE SELECT ON app.orders FROM reader` succeeds with this warning:
+
+```text
+REVOKE removed nothing: reader has no SELECT grant on app.orders. The grant on app.* still gives SELECT.
+```
+
+Then `reader` can read `app.orders` as before. A `REVOKE` that removes only
+some of the privileges that it names warns about the others. `REVOKE ALL
+PRIVILEGES` names the privileges that the grant at its scope holds, so it warns
+only when that grant holds none. Check the result with `SHOW GRANTS FOR`.
 
 A grant applies to the immutable identity of a database or table. After a
 rename, the grant applies as before. A table that you drop and create again doesn't

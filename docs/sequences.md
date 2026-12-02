@@ -9,7 +9,7 @@ sequence when people or external systems read the number, for example an
 invoice number or a ticket number.
 
 Don't use a sequence only to give a table a primary key. For primary keys, use
-an `OID` from `gen_id()`, or a `UUID` from `gen_uuid_v4()` or `gen_uuid_v7()`:
+an `OID` from `gen_id()`, or a `UUID` from `gen_uuid_v4()` or `gen_uuid_v7()`.
 
 ```camussql
 CREATE TABLE orders (
@@ -36,7 +36,7 @@ commits. However, a sequence with a cache is a shared counter too, unlike an
 
 ## Quick start {#quick-start}
 
-Create a sequence, then use `nextval` as a column default:
+Create a sequence, then use `nextval` as a column default.
 
 ```camussql
 CREATE SEQUENCE order_no START WITH 1000;
@@ -60,7 +60,7 @@ SELECT no, total FROM orders;
 1 rows in set (00:00:00.0035445)
 ```
 
-If one column uses the sequence, an identity column is usually simpler:
+If one column uses the sequence, an identity column is usually simpler.
 
 ```camussql
 CREATE TABLE invoices (
@@ -78,8 +78,6 @@ CamusDB creates the sequence of the identity column, and the column owns it.
 CREATE SEQUENCE [IF NOT EXISTS] name [ option ... ];
 ```
 
-The following options are the most common:
-
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `START [WITH] n` | `MINVALUE` | The first value. |
@@ -89,7 +87,7 @@ The following options are the most common:
 | `CACHE n` | `1` | The values reserved for each durable update of the counter. |
 | `NO CYCLE` | accepted | The only cycle behavior. `CYCLE` returns `CADB0533`. |
 
-Example:
+This sequence starts at 1000 and stops at 999999.
 
 ```camussql
 CREATE SEQUENCE invoice_no
@@ -118,7 +116,7 @@ or a restart.
 
 ### `nextval` {#nextval}
 
-Use `nextval` in a column default or in an insert value:
+Use `nextval` in a column default or in an insert value.
 
 ```camussql
 INSERT INTO orders (id, no, total)
@@ -126,7 +124,7 @@ VALUES (gen_id(), nextval('order_no'), 25.00);
 ```
 
 CamusDB reserves the values of a statement before the statement executes. This
-means that `nextval` is allowed where the number of values is known in advance:
+means that `nextval` is allowed where the number of values is known in advance.
 
 - `INSERT ... VALUES` expressions.
 - Column defaults used by `INSERT ... VALUES`.
@@ -149,7 +147,7 @@ you omit the column or write `DEFAULT`. See
 
 ### `currval` and `lastval` {#currval-and-lastval}
 
-`currval` and `lastval` are scoped to the transaction:
+`currval` and `lastval` are scoped to the transaction.
 
 ```camussql
 BEGIN;
@@ -178,19 +176,28 @@ returns `CADB0546`.
 
 ### `setval` {#setval}
 
-Use `setval` to move a free-standing sequence:
+Use `setval` to move a free-standing sequence.
 
 ```camussql
 SELECT setval('order_no', 5000);          -- next nextval returns 5001
 SELECT setval('order_no', 5000, false);   -- next nextval returns 5000
 ```
 
-`setval` must be the full projection of a FROM-less `SELECT`, and a statement
-can have one `setval` call. Other forms return `CADB0547`.
+Use one `setval` call as a select-list item in a `SELECT` with no outer
+`FROM` clause. The sequence name must be a string literal.
 
-The value must be a constant expression or a parameter. A subquery, as in the
-PostgreSQL form `setval('s', (SELECT MAX(id) FROM t))`, returns an error. Read
-the highest value first, and then pass it to `setval`.
+The new value and the optional `is_called` flag can come from expressions,
+parameters, or subqueries. To advance a sequence after loading explicit IDs,
+read the highest ID in the same statement.
+
+```camussql
+SELECT setval('order_no', (SELECT MAX(no) FROM orders));
+```
+
+The subquery sees rows inserted earlier in the same transaction. If `orders`
+is empty, `MAX(no)` returns `NULL` and `setval` returns `CADB0400`. A nested
+sequence call returns `CADB0547`. Read that value separately and bind it as a
+parameter.
 
 If you move a counter down, the sequence can issue values that committed rows
 already have. If the sequence feeds a unique column, later inserts can then fail
@@ -199,7 +206,7 @@ the highest stored value.
 
 ## Identity columns {#identity-columns}
 
-An identity column is a table column with an owned sequence:
+An identity column is a table column with an owned sequence.
 
 ```camussql
 CREATE TABLE tickets (
@@ -242,7 +249,7 @@ CREATE TABLE invoices (
 
 ### Owned sequences {#owned-sequences}
 
-An identity sequence belongs to its column:
+An identity sequence belongs to its column.
 
 - `DROP SEQUENCE` on an owned sequence returns `CADB0548`.
 - A drop of the column, or `DROP TABLE ... FORCE`, removes the sequence.
@@ -256,7 +263,7 @@ An identity sequence belongs to its column:
 Note that in the current release, after you relink a dropped table, an insert
 that leaves out its identity column returns `CADB0301`.
 
-A free-standing sequence in a default isn't owned by the table:
+A free-standing sequence in a default isn't owned by the table.
 
 ```camussql
 CREATE SEQUENCE shared_no;
@@ -301,7 +308,7 @@ DROP SEQUENCE order_number;
 
 An `ALTER` is checked against the resulting definition, and an invalid one
 returns `CADB0545`. For example, if you raise `MINVALUE` above the recorded
-`START`, change both together:
+`START`, change both together.
 
 ```camussql
 ALTER SEQUENCE order_no MINVALUE 100 START WITH 100;
@@ -321,7 +328,7 @@ COMMENT ON SEQUENCE order_no IS 'one per customer order';
 ```
 
 `reserved_upto` in `SHOW SEQUENCES` is a ceiling. It isn't always the last
-value issued:
+value issued.
 
 ```camussql
 CREATE SEQUENCE s CACHE 1000;
@@ -348,7 +355,7 @@ larger cache, it shows the top of the reserved block.
 
 Sequences are durable and
 [replicated](/docs/concepts#replica-and-replication-factor) (copied to other
-nodes). However, they are counters, and the following properties apply:
+nodes). The counter can advance even if a transaction rolls back.
 
 - Values are unique, unless `setval` or a restart moves the counter back.
 - Values aren't a perfect insert order. When another node becomes the
@@ -382,7 +389,7 @@ again. See [Backup and restore](/docs/backup-and-restore).
 
 ## Privileges {#privileges}
 
-Sequence statements use database privileges:
+Sequence statements use database privileges.
 
 | Statement | Privilege on the database |
 | --- | --- |

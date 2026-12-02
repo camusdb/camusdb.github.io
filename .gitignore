@@ -8,6 +8,7 @@
 .docusaurus
 .docusaurus-es
 .cache-loader
+__pycache__/
 
 # Misc
 .DS_Store

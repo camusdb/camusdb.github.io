@@ -69,7 +69,7 @@ The `kind` column of `SHOW ORPHAN TABLES` shows one of two kinds.
 | `kind` | What it is | Is `former_name` a live table? |
 | --- | --- | --- |
 | `dropped table` | A table that was dropped. | No. The name is free. |
-| `retired contents` | The previous rows of a table after a [`TRUNCATE`](/docs/truncate-table). | Yes. That table exists, and it's empty. |
+| `retired contents` | The previous rows of a table after a [`TRUNCATE`](/docs/truncate-table). | The original table may have new rows or may have been dropped. |
 
 When you recover `retired contents`, the rows become a separate new table. The
 table in `former_name` doesn't change. For more information, see
