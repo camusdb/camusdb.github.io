@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkcamusdb_docs=globalThis.webpackChunkcamusdb_docs||[]).push([[9248],{16829(a){a.exports=JSON.parse('{"metadata":{"permalink":"/es/blog/page/2","page":2,"postsPerPage":10,"totalPages":2,"totalCount":15,"previousPage":"/es/blog","blogDescription":"Blog","blogTitle":"Blog"}}')}}]);
