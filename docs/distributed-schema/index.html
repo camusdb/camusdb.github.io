@@ -18,7 +18,7 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/assets/css/styles.9d527653.css">
-<script src="/assets/js/runtime~main.28621c2a.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.afbdb641.js" defer="defer"></script>
 <script src="/assets/js/main.78c18daf.js" defer="defer"></script>
 </head>
 <body>
@@ -33,7 +33,7 @@ catalog that all sessions read. In a cluster, a schema change reaches the nodes
 at different times. If the nodes didn&#x27;t coordinate, one node could write rows
 with a new layout while another node reads them with the old one.</p>
 <p>CamusDB replicates the schema in the same way as the data. In cluster mode,
-schema changes go through the replicated log that protects data writes. This gives you the following properties:</p>
+schema changes go through the replicated log that protects data writes.</p>
 <ol>
 <li class="">Schema changes have one ordered source of truth.</li>
 <li class="">All the nodes reach the same schema version, and a slow node doesn&#x27;t block
@@ -58,8 +58,8 @@ committed log entries after it. This means that a restart or a leader change
 doesn&#x27;t lose committed schema work.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="versions-and-convergence">Versions and convergence<a href="#versions-and-convergence" class="hash-link" aria-label="Direct link to Versions and convergence" title="Direct link to Versions and convergence" translate="no">​</a></h2>
 <p>Each schema change gets a version, and versions only increase. A database has
-a schema version, and so do its tables and its stored rows. The versions answer two
-questions:</p>
+a schema version, as do its tables and stored rows. These versions identify
+the schema a transaction uses and the layout of the rows it reads.</p>
 <ol>
 <li class="">Which schema does a transaction use?</li>
 <li class="">Did all the live nodes reach the same schema?</li>
@@ -78,7 +78,7 @@ lost acknowledgement can&#x27;t make a DDL statement return early.</p>
 <p>As a result, the schema versions on the nodes are close to each other. A transaction
 and the row encoding always see a coherent schema.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-a-schema-change-flows">How a schema change flows<a href="#how-a-schema-change-flows" class="hash-link" aria-label="Direct link to How a schema change flows" title="Direct link to How a schema change flows" translate="no">​</a></h2>
-<p>A DDL request that supports forwarding follows this path in a cluster:</p>
+<p>For DDL that supports forwarding, you can send the request to any node.</p>
 <ol>
 <li class="">A client sends a DDL statement to a node.</li>
 <li class="">A follower forwards the statement or the resulting change to the leader.</li>
@@ -101,15 +101,21 @@ can be slow, or unreachable for a while. After a bounded delay, the leader
 continues the staged change if a <a class="" href="/docs/concepts/#majority">majority</a> of the
 nodes applied the step. This means that one slow node doesn&#x27;t stall the
 schema changes.</p>
-<p>A node that falls more than one schema version behind the committed schema
-returns <code>CADB0503 SchemaCatchingUp</code> for reads and DML on that database, until it
-catches up. This is a temporary error, and you can retry the statement. The
-node doesn&#x27;t serve reads from a stale schema.</p>
+<p>A node needs a valid schema lease to serve statements on a database. The
+leader can skip an unreachable node after that node&#x27;s lease expires. This
+can add up to 15 seconds to a schema change with the default
+<code>schema_ack_live_node_lease_ms</code> of <code>30000</code>. Set it to <code>-1</code> to disable
+lease-based skipping.</p>
+<p>A node that can&#x27;t renew its lease, or is more than one schema version
+behind, can return <code>CADB0503 SchemaCatchingUp</code> for reads and writes on that
+database. Retry after it catches up or use another node. A write transaction
+whose lease is no longer valid at commit returns <code>CADB0502</code>. Retry that
+transaction from <code>BEGIN</code>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="schema-freshness-reconciliation">Schema freshness reconciliation<a href="#schema-freshness-reconciliation" class="hash-link" aria-label="Direct link to Schema freshness reconciliation" title="Direct link to Schema freshness reconciliation" translate="no">​</a></h2>
 <p>A node can miss a schema change, for example when the database isn&#x27;t open on
 that node. To repair this, the node compares the schema version in memory with
 the version of the durable checkpoint. If memory is behind, it reloads the
-schema. The check happens:</p>
+schema. The timing of the check depends on how the node finds a possible mismatch.</p>
 <ul>
 <li class="">When a database opens.</li>
 <li class="">Before a <code>CADB0011</code> (table doesn&#x27;t exist) error. A missed <code>CREATE TABLE</code> can
@@ -120,7 +126,7 @@ look like a missing table on one node.</li>
 default <code>10000</code>. When the schema is current, each check costs one small
 key/value read for each open database. A value of <code>0</code> or less turns off the check.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="online-schema-change-states">Online schema change states<a href="#online-schema-change-states" class="hash-link" aria-label="Direct link to Online schema change states" title="Direct link to Online schema change states" translate="no">​</a></h2>
-<p>A new column or index becomes visible in steps:</p>
+<p>A new column or index is first added to the metadata and becomes visible to queries after the backfill.</p>
 <table><thead><tr><th>State</th><th>Meaning</th></tr></thead><tbody><tr><td><code>DeleteOnly</code></td><td>The new element is in the metadata, but reads and writes don&#x27;t use it yet.</td></tr><tr><td><code>WriteOnly</code></td><td>New writes maintain the element, but reads don&#x27;t depend on it yet.</td></tr><tr><td><code>Public</code></td><td>The element is visible to queries.</td></tr></tbody></table>
 <!-- -->
 <p>Adding a column or an index is staged in this way. Dropping a column can be
@@ -149,8 +155,9 @@ that a rename changes the metadata only.</p>
 replicated change has the allocated id. This means that all the nodes use the
 same table identity. Tables with older 24-character ids remain valid.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="transactions-and-schema-changes">Transactions and schema changes<a href="#transactions-and-schema-changes" class="hash-link" aria-label="Direct link to Transactions and schema changes" title="Direct link to Transactions and schema changes" translate="no">​</a></h2>
-<p>A transaction pins the schema versions that it uses. If a later DDL statement
-makes that schema incompatible, the commit of the transaction returns an error.
+<p>A transaction pins the schema versions of the tables and views it uses. A
+write transaction can return <code>CADB0502</code> at commit if another transaction
+changed a view it read.
 This means that a long query or a long write sees one coherent schema, and it
 doesn&#x27;t mix an old layout with a new one.</p>
 <p>Distributed DDL needs more coordination than DDL on a single node, and a node
