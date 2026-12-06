@@ -1,6 +1,6 @@
 ---
 sidebar_position: 2.2
-translation_source: b111f0d71eb9f522afe0a2bdf366b9f6f461f3ed
+translation_source: a0707fee94f62111d33e704d69410d23796e9cfc
 ---
 
 # Índices
@@ -90,6 +90,11 @@ coincidir con un prefijo del índice, de izquierda a derecha. Por ejemplo,
 Las columnas descendentes se admiten en los tipos de ancho fijo, como `INT64`,
 `DATETIME` y `UUID`. Una columna `STRING` o `BYTES` descendente devuelve
 `CADB0400`. Una columna `ARRAY(T)` no puede ser clave de un índice.
+
+Los nombres de las columnas de la clave no distinguen mayúsculas de
+minúsculas. Si nombras la misma columna dos veces, como en `(year, YEAR)`,
+se devuelve `CADB0400`. Esto también se aplica a las claves que declaras en
+`CREATE TABLE`. Usa `INCLUDE` para las columnas que van aparte de la clave.
 
 ## DDL de índices en ALTER TABLE {#index-ddl-in-alter-table}
 

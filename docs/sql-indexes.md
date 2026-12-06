@@ -83,6 +83,10 @@ Descending columns are supported for fixed-width types, such as `INT64`,
 `DATETIME`, and `UUID`. A descending `STRING` or `BYTES` column returns
 `CADB0400`. An `ARRAY(T)` column can't be an index key.
 
+Key column names are case-insensitive. Naming the same column twice, as in
+`(year, YEAR)`, returns `CADB0400`. This also applies to keys declared in
+`CREATE TABLE`. Use `INCLUDE` for columns that are separate from the key.
+
 ## Index DDL in ALTER TABLE {#index-ddl-in-alter-table}
 
 ```camussql

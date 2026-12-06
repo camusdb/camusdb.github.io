@@ -146,7 +146,7 @@ source `env` when the variable is set, and masks the three secrets.
 | `transaction_admission_wait_ms` | `0` | ms | runtime | cluster | How long a transaction queues at the admission gate before it is refused. `0` uses `kahuna.default_admission_wait_ms`. |
 | `range_lock_expires_ms` | `150000` | ms | runtime | cluster | Initial lease of a range lock. The coordinator renews it while the transaction lives. Must be at least twice `kahuna.collection_interval_ms`. `0` or less turns expiry off. |
 | `max_serializable_transaction_lifetime_ms` | `3600000` | ms | runtime | cluster | Longest time a serializable transaction may run. |
-| `transactional_ddl_enabled` | `true` | bool | runtime | cluster | Makes supported schema changes commit and roll back with an explicit transaction. The default is `false` in 0.19.0. See [Transactional schema changes](/docs/sql-transactions#transactional-schema-changes). |
+| `transactional_ddl_enabled` | `true` | bool | runtime | cluster | Makes supported schema changes commit and roll back with an explicit transaction. See [Transactional schema changes](/docs/sql-transactions#transactional-schema-changes). |
 | `transactional_ddl_resolve_after_ms` | `30000` | ms | runtime | node | Age at which the schema leader can resolve a pending schema change after an interrupted commit. `0` makes the change eligible at the next recovery pass. |
 | `transaction_finalize_retry_budget_ms` | `15000` | ms | runtime | cluster | How long `COMMIT` or `ROLLBACK` retries while the outcome is not known yet. At least `2000`, or `0` or less to turn retries off. |
 | `sequence_retry_budget_ms` | `10000` | ms | runtime | cluster | How long a call to an internal id counter (database id, table id) retries while storage asks for a retry. |

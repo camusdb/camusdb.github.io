@@ -26,7 +26,7 @@ The [query planner](/docs/query-planning) decides how CamusDB executes each
 query. Two queries that look alike can do very different amounts of work.
 `EXPLAIN` shows you that work before it becomes a problem in production.
 
-Use `EXPLAIN` when:
+Use `EXPLAIN` to diagnose slow queries and confirm which indexes they use.
 
 - A query is slow, and you want to know why.
 - You added an index, and you want to confirm that a query uses it.
@@ -56,8 +56,6 @@ query. `EXPLAIN (ANALYZE)` executes the full query and reads all its
 rows. Then it shows the actual counters next to the estimates. An unknown
 option, such as `EXPLAIN (VERBOSE)`, returns `CADB0400`.
 
-Note the following:
-
 - **Subqueries.** The planner executes an uncorrelated subquery once, and it
   uses the result as a value. This means that `EXPLAIN` on such a statement reads
   storage for the subquery.
@@ -79,8 +77,8 @@ optimistic transactions. It needs the `SELECT` and `UPDATE` privileges.
 `EXPLAIN (ANALYZE)` executes the locking read with its transaction rules. Its
 locks last until the transaction ends.
 
-The plan has a `lock_rows` step above the sort and below the pagination. Under
-`ANALYZE`, its detail has the following counters:
+The plan has a `lock_rows` step above the sort and below the pagination.
+`EXPLAIN (ANALYZE)` counts the rows that the step locks and rereads.
 
 | Counter | Meaning |
 | --- | --- |
@@ -96,7 +94,7 @@ The `actual_rows` of the step is `locked − recheck-dropped`, before a later
 
 [Window queries](/docs/sql-queries#window-functions) show one `window` node,
 with an entry for each distinct partition and ordering. Functions that read a
-frame include it in the detail. For example:
+frame include it in the detail.
 
 ```camussql
 EXPLAIN (ANALYZE)
@@ -201,7 +199,7 @@ A join plan is shown as a chain. Each join node has one visible input, which is
 its left side. Its detail names the right side. A stored table on the right side
 doesn't get a separate scan row. For more information, see
 [Reading a join plan](#reading-a-join-plan). This means that the storage
-counters of a join row describe the work on its right side:
+counters of a join row describe the work on its right side.
 
 - `nested-loop-join` counts each reread of the right side. For example, four
   left rows over seven right rows report 28 rows read.
@@ -216,8 +214,6 @@ counters of a join row describe the work on its right side:
 
 The root row of a join plan is the last join. The work after the last join,
 such as grouping or a `LIMIT`, isn't shown as a separate row.
-
-A join row can have the following runtime detail:
 
 | Suffix | Meaning |
 | --- | --- |
@@ -238,7 +234,8 @@ them next to `actual_rows`, you can see which estimate was closer. For the
 reason, see
 [Cost model boundaries](/docs/query-planner-internals#cost-model-boundaries).
 
-The `plan-info` row of `EXPLAIN (ANALYZE)` also has planning facts:
+The `plan-info` row of `EXPLAIN (ANALYZE)` includes planning decisions even
+when they don't appear in an operator row.
 
 | Suffix | Meaning |
 | --- | --- |
@@ -278,7 +275,7 @@ each parent before its children.
 | `null-aware-anti-join` | A `NOT IN (subquery)` over an indexed nullable inner column. It follows the three-valued logic of SQL. | `outer=<col>, inner=<table>.<col>, index=<name>` |
 | `nested-loop-join` | A join that can't use an index on the right side | `on=<expr>, right=<alias>`. A `LATERAL` right side adds `lateral`. |
 | `index-nested-loop-join` | A join where an index covers the join key of the right side | `on=<expr>, index=<name>, left=<col>, right=<col>` |
-| `hash-join` | An equi-join with an in-memory hash table. It is selected over an indexed nested loop when the outer side is large compared with the inner side. | `on=<left>=<right>, build=<alias>`. A pushed-down filter is added to the detail. |
+| `hash-join` | An equi-join with an in-memory hash table. It is selected over an indexed nested loop when the outer side is large compared with the inner side. | `on=<left>=<right>, build=<alias>`. A filter pushed down to the right table appears as `build-filter=` if that table builds the hash table, or `probe-filter=` if it probes it. |
 | `merge-join` | An equi-join over ordered inputs | `on=<left>=<right>, right-order=forced-index=<name>` or `right-order=sort` |
 | `recursive-union` | A recursive CTE reader | The CTE name and reader alias, followed by the seed and recursive-term plans |
 | `work-table-scan` | The rows of the previous recursive step | The CTE work table |
@@ -290,8 +287,6 @@ each parent before its children.
 | `intersect`, `except` | An `INTERSECT` or `EXCEPT`, with optional `ALL` | `hash` or `all, hash` |
 | `operand` | The left or right input of a set operation. Its plan follows this row. | `left` or `right` |
 | `lock_rows` | Locks and rereads rows for `SELECT FOR UPDATE` | `for update`, optionally with `nowait` or `skip locked` |
-
-More details:
 
 - [Set operations](/docs/sql-queries#set-operations) show both input plans
   under `operand` rows. Under `ANALYZE`, the `actual_rows` of an operand is its
@@ -353,8 +348,6 @@ flowchart TD
     S --> C[("customers")]
 ```
 
-The join details describe parts of that work:
-
 - `index=...` names the probe index of an indexed nested loop.
 - `build=...` names the build side of a hash join.
 - `right-order=forced-index=...` names the index that orders the right input of
@@ -371,7 +364,7 @@ For example, an equality `a.z = b.z` can be in the `ON` clause that adds `c`.
 If `a` and `b` join first, the planner can evaluate that equality there. A hash
 join can show it as an extra key pair.
 
-How much of a join condition `EXPLAIN` shows depends on the operator:
+An operator can show parts of the join condition as keys or as filters.
 
 | Operator or stage | What EXPLAIN shows |
 | --- | --- |
@@ -416,7 +409,7 @@ the plan. It doesn't check the cache, and it doesn't show whether an entry
 exists now. The runtime result is the `cacheStatus` in the query response.
 
 `eligible=true` means that the query shape can be cached, and the feature is
-on. `eligible=false` gives the reason that the hint doesn't apply:
+on. With `eligible=false`, the detail explains why the query isn't cached.
 
 - `reason=join` means that the query is a join. Only single-table results are
   cached.
@@ -485,7 +478,7 @@ scan a range.
 EXPLAIN SELECT * FROM robots WHERE year >= 2020 AND name = 'Bishop';
 ```
 
-When the range on `year` is selective, the plan can look like this:
+The planner can scan the `year` index when the range is selective.
 
 ```text
 stage     node               detail
@@ -514,7 +507,7 @@ physical  table-scan  table=robots
 ### Top-k grouped results {#top-k-grouped-results}
 
 A grouped query ordered by one aggregate alias, with a `LIMIT`, can add
-`top_k` to the aggregate detail. `k` is `OFFSET + LIMIT`:
+`top_k` to the aggregate detail. The value of `k` is `OFFSET + LIMIT`.
 
 ```camussql
 EXPLAIN SELECT customer_id, MAX(total) AS largest_order
@@ -680,7 +673,7 @@ FROM customers c
 JOIN orders o ON o.customer_id = c.id;
 ```
 
-With an index on `orders(customer_id)`, one possible plan looks like this:
+The plan can use `orders(customer_id)` to read each customer's orders.
 
 ```text
 stage    node                    detail                                      actual_rows  rows_read  kv_lookups  kv_scan_entries
@@ -695,7 +688,7 @@ row includes those reads.
 
 ## Filter rows in EXPLAIN ANALYZE {#filter-rows-in-explain-analyze}
 
-A `filter` executes in the scan loop, and not as a separate stage. This means:
+A `filter` runs in the scan loop and shares the scan's work.
 
 - The `actual_rows` of a `filter` row is the count of rows that passed the
   predicate.

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 description: "CamusDB usa el aislamiento Serializable por defecto. Las transacciones que hacen commit tienen el mismo efecto que si se ejecutaran una por una, y esto protege saldos, inventario y reservas."
-translation_source: c9febe2cfc9ee3b123b3d1ec1f1c0db232535f37
+translation_source: 801b981d878240abc8cfb4431e49a29c1f1f1553
 ---
 
 # Transacciones y aislamiento
@@ -189,12 +189,11 @@ sentencia que espera puede tomar el lock y continuar. Si la espera llega a
 `lock_wait_deadline_ms` (500 ms por defecto), la sentencia devuelve `CADB0502`.
 Reintenta una transacción explícita desde `BEGIN`.
 
-Una escritura en un rango en el que otra transacción Serializable hizo un scan
-espera el lock de ese scan. Esta espera no sigue el orden por edad. Si llega a
-`lock_wait_deadline_ms`, la escritura devuelve el error reintentable
-`CADB0504`. Cuando dos transacciones hacen un scan de las mismas filas y después
-escriben, como en el write skew, falla la que empieza a esperar primero, sin
-importar su edad.
+Una escritura de un batch en un rango que otra transacción Serializable tiene
+bajo lock sigue la misma regla de edad. Si la transacción que escribe es más
+joven y ya tiene un lock o una escritura pendiente, devuelve `CADB0502` de
+inmediato. Si espera el lock de rango hasta `lock_wait_deadline_ms`, devuelve
+`CADB0504`.
 
 El servidor puede reintentar una escritura en autocommit hasta un total de cinco
 intentos. Cada intento tiene su propio presupuesto de espera por locks.

@@ -437,6 +437,12 @@ with their usual [NULL and empty-set rules](/docs/sql-expression-syntax#null-rul
 A scalar subquery inherits its inner output name, but an explicit alias
 makes the result clearer to callers and stored definitions.
 
+A correlated scalar subquery with an aggregate also exposes the type of its
+result. For example, `MAX(created_at)` over a `DATETIME` column produces a
+`DATETIME` column in the outer result. A view created on an earlier release
+can retain the old `STRING` type. If `CREATE OR REPLACE VIEW` returns
+`CADB0529` for that type change, [drop and recreate the view](/docs/views#replace-a-view).
+
 A name resolves in the nearest query, or else in an enclosing query. An inner
 column or alias can hide an outer name. Qualify columns to make the scope
 clear. In UPDATE and DELETE, correlated bodies read the target

@@ -141,9 +141,10 @@ the first statement makes the transaction Serializable and writable.
 
 ## Transactional schema changes {#transactional-schema-changes}
 
-You can apply supported schema changes and the data migration that goes with
-them in one transaction by default. Later statements can use the new schema
-at once. `COMMIT` publishes the new schema with the transaction's row writes.
+Transactional DDL is enabled by default. You can apply supported schema
+changes and the accompanying data migration in one transaction. Later
+statements can use the new schema at once. `COMMIT` publishes the new schema
+with the transaction's row writes.
 `ROLLBACK` discards both. Some changes to existing tables start enforcing new
 constraints before commit.
 
@@ -156,10 +157,7 @@ COMMIT;
 
 Set the cluster-wide `transactional_ddl_enabled` to `false` if your application
 expects schema statements in an explicit transaction to commit separately.
-In that mode, their changes survive a later `ROLLBACK`. Note that CamusDB 0.19.0
-has `false` as the default. On that release, run
-`SET CLUSTER SETTING transactional_ddl_enabled = true` to use transactional
-schema changes.
+In that mode, their changes survive a later `ROLLBACK`.
 
 | Operation | Support with transactional DDL turned on |
 | --- | --- |
@@ -228,8 +226,9 @@ second database returns `CADB0538`.
 
 The first schema change of a transaction takes a DDL lock on the database
 until the transaction ends. Other schema changes in that database wait for the
-lock, also in autocommit. After 30 seconds, they return `CADB0504`. Writes don't
-wait for this lock.
+lock, also in autocommit. Waiters acquire it in arrival order across the
+cluster. After 30 seconds a waiter returns `CADB0504`. Writes don't wait for
+this lock.
 
 With transactional DDL enabled, autocommit schema statements share the DDL
 lock. The first schema change in an explicit transaction can return

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 2.5
-translation_source: c74a308dbd7319be4fd72a51c8a7481f1d748b63
+translation_source: ba472c0ad0d2ecc977b3cf05c8ab88164713d630
 ---
 
 # Transacciones en SQL
@@ -149,9 +149,10 @@ escrituras.
 
 ## Cambios de esquema transaccionales {#transactional-schema-changes}
 
-Por defecto, puedes aplicar en una sola transacción los cambios de esquema
-admitidos y la migración de datos que los acompaña. Las sentencias posteriores
-pueden usar el nuevo esquema de inmediato. `COMMIT` publica el nuevo esquema
+El DDL transaccional está activado por defecto. Puedes aplicar en una sola
+transacción los cambios de esquema admitidos y la migración de datos que los
+acompaña. Las sentencias posteriores pueden usar el nuevo esquema de inmediato.
+`COMMIT` publica el nuevo esquema
 junto con las escrituras de filas de la transacción. `ROLLBACK` descarta las dos
 cosas. Algunos cambios en tablas existentes empiezan a aplicar las nuevas
 restricciones antes del commit.
@@ -166,10 +167,7 @@ COMMIT;
 Define el ajuste de clúster `transactional_ddl_enabled` como `false` si tu
 aplicación espera que las sentencias de esquema de una transacción explícita
 hagan commit por separado. En ese modo, sus cambios se conservan después de un
-`ROLLBACK` posterior. Ten en cuenta que CamusDB 0.19.0 tiene `false` como valor
-por defecto. En esa versión, ejecuta
-`SET CLUSTER SETTING transactional_ddl_enabled = true` para usar los cambios de
-esquema transaccionales.
+`ROLLBACK` posterior.
 
 | Operación | Qué se admite con el DDL transaccional activado |
 | --- | --- |
@@ -246,8 +244,9 @@ esquema en una segunda base de datos devuelve `CADB0538`.
 
 El primer cambio de esquema de una transacción toma un lock de DDL sobre la base
 de datos hasta que la transacción termina. Los demás cambios de esquema en esa
-base de datos esperan ese lock, también en autocommit. Después de 30 segundos,
-devuelven `CADB0504`. Las escrituras no esperan este lock.
+base de datos esperan ese lock, también en autocommit. El lock se concede en
+orden de llegada en todo el clúster. Después de 30 segundos, una sentencia
+en espera devuelve `CADB0504`. Las escrituras no esperan este lock.
 
 Con el DDL transaccional activado, las sentencias de esquema en autocommit
 comparten el lock de DDL. El primer cambio de esquema de una transacción

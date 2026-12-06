@@ -1,6 +1,12 @@
 {
+  "homepage.hero.correctness.title": {
+    "message": "Consistencia por defecto. Rendimiento por diseño."
+  },
+  "homepage.hero.correctness.subtitle": {
+    "message": "CamusDB usa transacciones Serializable por defecto para mantener consistentes las actualizaciones concurrentes entre particiones. El optimizador basado en costos usa estadísticas de tablas para elegir planes de consulta eficientes."
+  },
   "homepage.hero.scale.title": {
-    "message": "Escala con tu tráfico sin renunciar a las transacciones"
+    "message": "Escala con el tráfico, sin renunciar a las transacciones"
   },
   "homepage.hero.scale.subtitle": {
     "message": "CamusDB particiona los datos, replica cada escritura por consenso y ejecuta transacciones Serializable por defecto, mientras tu aplicación usa el SQL que ya conoces"
@@ -9,7 +15,7 @@
     "message": "Mantén tu base de datos en línea cuando falla un servidor"
   },
   "homepage.hero.availability.subtitle": {
-    "message": "Un clúster de CamusDB no tiene un servidor primario que perder: cualquier nodo atiende solicitudes y, cuando un nodo falla, los demás siguen atendiendo lecturas y escrituras"
+    "message": "Un clúster de CamusDB no tiene un único punto de fallo: cualquier nodo atiende solicitudes y cuando un nodo falla, los demás siguen atendiendo lecturas y escrituras"
   },
   "homepage.hero.branching.title": {
     "message": "Crea una rama de tu base de datos para probar cambios riesgosos"
@@ -21,7 +27,7 @@
     "message": "Deshaz un DROP TABLE equivocado sin restaurar un backup"
   },
   "homepage.hero.recovery.subtitle": {
-    "message": "Una tabla o base de datos eliminada se puede recuperar durante un periodo de retención, siete días por defecto, y las lecturas históricas muestran tus datos como estaban hace unos minutos"
+    "message": "Una tabla o base de datos eliminada se puede recuperarse durante su periodo de retención, siete días por defecto, y las lecturas históricas muestran tus datos como estaban hace unos minutos"
   },
   "homepage.hero.extensions.title": {
     "message": "Ejecuta tu lógica de negocio en C# dentro de la base de datos"

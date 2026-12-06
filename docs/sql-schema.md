@@ -151,7 +151,7 @@ it omits the column or puts `DEFAULT` in its `VALUES` list.
 CREATE TABLE events (
   id UUID PRIMARY KEY NOT NULL DEFAULT (gen_uuid_v7()),
   event_name STRING NOT NULL,
-  priority INT64 DEFAULT (0)
+  priority INT64 DEFAULT (1 + 2)
 );
 
 INSERT INTO events (event_name)
@@ -161,15 +161,11 @@ INSERT INTO events (event_name, priority)
 VALUES ('robot-updated', DEFAULT);
 ```
 
-A default is a literal or one function call, in parentheses, such as
-`DEFAULT (0)` or `DEFAULT (upper('new'))`. The arguments of the call can be
-expressions, as in `DEFAULT (abs(1 + 2))`. An operator outside a call returns
-the syntax error `CADB0406`, as in `DEFAULT (1 + 2)` or
-`DEFAULT (random() * 10)`.
-
-Most defaults are evaluated once, when you run the DDL, and the value is stored
-in the schema. This includes literals and deterministic function calls, such as
-`upper('new')`.
+A default can be a deterministic expression in parentheses, such as
+`DEFAULT (1 + 2)`. `CREATE TABLE` and `ALTER TABLE ... ADD COLUMN` evaluate
+that expression once and store its value. `SHOW CREATE TABLE` displays the
+stored value, such as `DEFAULT(3)`. Defaults can't reference columns or
+parameters, or contain subqueries, aggregates, or window functions.
 
 The following defaults are evaluated again for each inserted row, also in a
 multi-row `INSERT`.
@@ -192,9 +188,10 @@ same value to all rows in a transaction.
 For the list of volatile functions, see [Functions](/docs/functions).
 
 A volatile default must be a zero-argument call. For example,
-`DEFAULT (round(random()))` returns `CADB0400`. Session functions, such
-as `current_user()`, can't be defaults. A default must also match the column
-type. For example, `DEFAULT (gen_id())` on a `UUID` column returns `CADB0400`.
+`DEFAULT (random() * 10)` returns `CADB0400`. Session functions such as
+`current_user()` can't be defaults. The default must have the column's type
+or convert to it under the same rules as an inserted value. An incompatible
+default returns `CADB0400` when you define the column.
 
 To reset a stored value, see [Defaults in writes](/docs/sql-writes#defaults).
 
@@ -230,10 +227,9 @@ ALTER TABLE robots ADD COLUMN notes STRING NULL COMMENT 'Operator notes';
 ALTER TABLE robots DROP COLUMN model;
 ```
 
-Note that `DROP COLUMN` doesn't drop a `CHECK` constraint that uses the
-column. `SHOW CREATE TABLE` then shows a constraint on a missing column, and
-its output returns an error when you run it. Drop the constraint first with
-`ALTER TABLE ... DROP CONSTRAINT`.
+`DROP COLUMN` of a column that a `CHECK` constraint uses returns `CADB0530`
+`DependentObjectsExist`, and the error names the constraint. Drop the
+constraint first with `ALTER TABLE ... DROP CONSTRAINT`.
 
 ```camussql
 ALTER TABLE robots DROP PRIMARY KEY;
@@ -262,9 +258,8 @@ ALTER TABLE machines RENAME COLUMN name TO display_name;
 The rename changes the schema only. The values are available under the new
 name, and queries can't use the old name.
 
-However, a `CHECK` constraint that uses the column refers to the old name after
-the rename, and it isn't enforced. Drop the constraint before the rename, and
-add it again with the new name.
+The rename also updates each `CHECK` constraint that uses the column. The
+constraint keeps its name, and its condition uses the new column name.
 
 A rename of a column that doesn't exist returns `CADB0404` `UnknownColumn`. A
 rename to an existing name returns `CADB0403` `DuplicateColumn`.

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 2.1
-translation_source: 4e9c86e5eb6619b0b011c19e84f499c61df2b579
+translation_source: bb7a17bee313be75b1eda74442743f65d0f6c197
 ---
 
 # Tablas y columnas
@@ -158,7 +158,7 @@ valor por defecto cuando omite la columna o pone `DEFAULT` en su lista
 CREATE TABLE events (
   id UUID PRIMARY KEY NOT NULL DEFAULT (gen_uuid_v7()),
   event_name STRING NOT NULL,
-  priority INT64 DEFAULT (0)
+  priority INT64 DEFAULT (1 + 2)
 );
 
 INSERT INTO events (event_name)
@@ -168,15 +168,11 @@ INSERT INTO events (event_name, priority)
 VALUES ('robot-updated', DEFAULT);
 ```
 
-Un valor por defecto es un literal o una sola llamada a una función, entre
-paréntesis, como `DEFAULT (0)` o `DEFAULT (upper('new'))`. Los argumentos de la
-llamada pueden ser expresiones, como en `DEFAULT (abs(1 + 2))`. Un operador
-fuera de una llamada devuelve el error de sintaxis `CADB0406`, como en
-`DEFAULT (1 + 2)` o `DEFAULT (random() * 10)`.
-
-La mayoría de los valores por defecto se evalúan una vez, cuando ejecutas el
-DDL, y el valor se guarda en el esquema. Esto incluye los literales y las
-llamadas a funciones deterministas, como `upper('new')`.
+Un valor por defecto puede ser una expresión determinista entre paréntesis,
+como `DEFAULT (1 + 2)`. `CREATE TABLE` y `ALTER TABLE ... ADD COLUMN` evalúan
+la expresión una vez y guardan su valor. `SHOW CREATE TABLE` muestra el valor
+guardado, como `DEFAULT(3)`. La expresión no puede hacer referencia a columnas
+ni parámetros, ni contener subconsultas, agregados o funciones de ventana.
 
 Los siguientes valores por defecto se evalúan de nuevo para cada fila
 insertada, también en un `INSERT` de varias filas.
@@ -199,10 +195,10 @@ como `now()`, les dan el mismo valor a todas las filas de una transacción.
 Para la lista de funciones volátiles, consulta [Funciones](/docs/functions).
 
 Un valor por defecto volátil debe ser una llamada sin argumentos. Por ejemplo,
-`DEFAULT (round(random()))` devuelve `CADB0400`. Las funciones de sesión, como
-`current_user()`, no pueden ser valores por defecto. Un valor por defecto
-también debe coincidir con el tipo de la columna. Por ejemplo,
-`DEFAULT (gen_id())` en una columna `UUID` devuelve `CADB0400`.
+`DEFAULT (random() * 10)` devuelve `CADB0400`. Las funciones de sesión como
+`current_user()` no pueden ser valores por defecto. El valor debe tener el tipo
+de la columna o poder convertirse a ese tipo con las mismas reglas de una
+inserción. Un valor incompatible devuelve `CADB0400` al definir la columna.
 
 Para restablecer un valor guardado, consulta
 [Valores por defecto en las escrituras](/docs/sql-writes#defaults).
@@ -240,10 +236,9 @@ ALTER TABLE robots ADD COLUMN notes STRING NULL COMMENT 'Operator notes';
 ALTER TABLE robots DROP COLUMN model;
 ```
 
-Ten en cuenta que `DROP COLUMN` no elimina una restricción `CHECK` que usa la
-columna. Después, `SHOW CREATE TABLE` muestra una restricción sobre una columna
-que no existe, y su salida devuelve un error cuando la ejecutas. Primero elimina
-la restricción con `ALTER TABLE ... DROP CONSTRAINT`.
+`DROP COLUMN` de una columna que usa una restricción `CHECK` devuelve
+`CADB0530` `DependentObjectsExist`, y el error nombra la restricción. Primero
+elimina la restricción con `ALTER TABLE ... DROP CONSTRAINT`.
 
 ```camussql
 ALTER TABLE robots DROP PRIMARY KEY;
@@ -275,9 +270,9 @@ ALTER TABLE machines RENAME COLUMN name TO display_name;
 El cambio de nombre solo cambia el esquema. Los valores están disponibles con el
 nombre nuevo, y las consultas no pueden usar el nombre anterior.
 
-Sin embargo, una restricción `CHECK` que usa la columna hace referencia al
-nombre anterior después del cambio, y no se aplica. Elimina la restricción antes
-de cambiar el nombre, y vuelve a agregarla con el nombre nuevo.
+El cambio de nombre también actualiza cada restricción `CHECK` que usa la
+columna. La restricción conserva su nombre, y su condición usa el nombre nuevo
+de la columna.
 
 Cambiar el nombre de una columna que no existe devuelve `CADB0404`
 `UnknownColumn`. Cambiar el nombre de una columna a un nombre que ya existe
@@ -307,7 +302,7 @@ CREATE TABLE robots_recovered RELINK TO 'A0';
 
 La tabla recuperada tiene sus datos originales y su esquema local. Para el
 comportamiento de las claves foráneas, consulta
-[Recuperar una tabla](/docs/recover-dropped-objects#recover-a-table).
+[Recupera una tabla](/docs/recover-dropped-objects#recover-a-table).
 
 `FORCE` omite la retención y purga los datos de la tabla en segundo plano. Para
 más información, consulta [Recuperar objetos eliminados](/docs/recover-dropped-objects).

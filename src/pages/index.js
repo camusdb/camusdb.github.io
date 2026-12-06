@@ -15,6 +15,18 @@ import styles from './index.module.css';
 // static HTML, so it is the headline that search engines read.
 const heroMessages = [
   {
+    id: 'correctness',
+    title: translate({
+      id: 'homepage.hero.correctness.title',
+      message: 'Correctness by default. Performance by design',
+    }),
+    subtitle: translate({
+      id: 'homepage.hero.correctness.subtitle',
+      message: 'CamusDB uses serializable transactions by default to keep concurrent updates consistent across partitions. Its cost-based optimizer uses table statistics to choose efficient query plans.',
+    }),
+    link: '/docs/why-camusdb',
+  },
+  {
     id: 'scale',
     title: translate({id: 'homepage.hero.scale.title', message: 'Scale with your traffic, without giving up transactions'}),
     subtitle:

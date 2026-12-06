@@ -32,9 +32,9 @@ helper around the full business operation.
 
 ### .NET {#net}
 
-With an open `CamusConnection`, begin the transaction in the callback. Then
-each attempt uses a new transaction. If the callback throws, disposal rolls
-back the transaction:
+Begin the transaction on an open `CamusConnection` inside the callback,
+which starts a new transaction for each attempt. Disposal rolls it back if
+the callback throws.
 
 ```csharp
 using CamusDB.Client;
@@ -56,8 +56,8 @@ For one autocommit statement, the callback can execute the command directly.
 
 ### TypeScript {#typescript}
 
-`transaction()` manages the transaction and the retries. If the callback
-throws, the transaction is rolled back:
+`transaction()` starts a new transaction for each attempt and rolls it back
+if the callback throws.
 
 ```ts
 await client.transaction(async (txn) => {
@@ -73,7 +73,7 @@ await client.transaction(async (txn) => {
 
 Call the helper when the connection doesn't have an open transaction.
 Otherwise, it raises `ProgrammingError`. The helper begins and commits each
-attempt. If the callback raises an error, the attempt is rolled back:
+attempt. An exception from the callback rolls back the attempt.
 
 ```python
 import camusdb
@@ -110,7 +110,7 @@ emails or payments, after the helper returns.
 ## What causes a retry {#what-causes-a-retry}
 
 A retryable error means that the transaction didn't commit, and that the same
-work can succeed on a new attempt. Common causes are:
+work can succeed on a new attempt.
 
 - A concurrent transaction that read or wrote the same rows.
 - A schema change to a table that the transaction uses. The next statement or
@@ -123,8 +123,7 @@ work can succeed on a new attempt. Common causes are:
 
 ## Which errors to retry, and how {#which-errors-to-retry-and-how}
 
-The following table shows the recovery that the drivers use for each code. You
-normally use the helpers, and you don't need to check these codes:
+The driver helpers choose a recovery action based on the error code.
 
 | Code | Error | Recovery |
 | --- | --- | --- |
@@ -174,6 +173,12 @@ error, retry the finalize on the same transaction handle. Don't start the
 operation again. Protocol clients must follow the same rule.
 
 After a finalize starts, a new statement on the transaction returns an error.
+
+If the client leaves the outcome unresolved, the node that ran the
+transaction continues trying to resolve it in the background. This also
+applies to autocommit, where the client has no transaction handle. A repeated
+`COMMIT` on the same handle can return the recorded outcome. If an autocommit
+write returns `CADB0509`, check its outcome before submitting the write again.
 
 ## Keep transactions short {#keep-transactions-short}
 

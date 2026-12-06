@@ -45,7 +45,7 @@ de su estado, y una conexión está ligada a un cliente.
 
 ## Cómo procesa CamusDB una solicitud {#how-camusdb-handles-a-request}
 
-CamusDB usa Kestrel, el servidor web de ASP.NET Core, que usa I/O asíncrona. Una
+CamusDB usa Kestrel, el servidor web de ASP.NET Core, que usa E/S asíncrona. Una
 solicitud usa un thread solo mientras hace trabajo de CPU. Cuando espera, por
 ejemplo al disco o a un lock, libera el thread para otra solicitud. Un pool de
 threads pequeño y compartido atiende muchas solicitudes, y la cantidad de

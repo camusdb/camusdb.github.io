@@ -176,11 +176,10 @@ the lock and continue. If the wait reaches `lock_wait_deadline_ms` (500 ms by
 default), the statement returns `CADB0502`. Retry an explicit transaction
 from `BEGIN`.
 
-A write into a range that another Serializable transaction has scanned waits
-for that scan's lock. This wait doesn't follow the age order. If it reaches
-`lock_wait_deadline_ms`, the write returns the retryable `CADB0504`. When two
-transactions scan the same rows and then write, as in write skew, the one that
-starts to wait first fails, whatever its age.
+A batched write into a range locked by another Serializable transaction
+follows the same age rule. If the writer is younger and already holds a lock
+or has staged a write, it returns `CADB0502` immediately. A writer that waits
+for the range lock returns `CADB0504` if it reaches `lock_wait_deadline_ms`.
 
 The server can retry an autocommit write up to five attempts in total.
 Each attempt has its own lock-wait budget.

@@ -234,6 +234,13 @@ address. With authentication enabled, the dashboard uses a session cookie and
 applies the user's privileges. For more information, see
 [Operator dashboard](/docs/operator-dashboard).
 
+## Transaction lifecycle logs {#transaction-lifecycle-logs}
+
+The server logs transaction commits and rollbacks at `Debug` under
+`CamusDB.Core.Transactions.KvTransactionsManager`. The development settings
+hide these messages. To see them, start the server with the environment
+variable `CAMUS_LOG_FILTERS=CamusDB.Core.Transactions.KvTransactionsManager=Debug`.
+
 ## Slow query log {#slow-query-log}
 
 The slow query log is off by default.

@@ -342,7 +342,8 @@ be scalar.
 CREATE TABLE measurements (
   id OID PRIMARY KEY NOT NULL,
   samples ARRAY(FLOAT64),
-  labels ARRAY(STRING)
+  labels ARRAY(STRING),
+  sensor_ids ARRAY(OID)
 );
 ```
 
@@ -420,6 +421,10 @@ For a default, put a typed literal in parentheses:
 `DEFAULT (DATE '2026-03-15')`. For malformed temporal text with a non-ASCII
 character, the error shows the code point and the position, and an ASCII
 replacement when one exists.
+
+If the text has the expected format but a field is out of range, the error
+names the field. For example, `DATE '2026-02-30'` reports that February 2026
+has 28 days.
 
 ## String literals {#string-literals}
 

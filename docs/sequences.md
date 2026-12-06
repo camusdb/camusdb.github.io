@@ -195,9 +195,10 @@ SELECT setval('order_no', (SELECT MAX(no) FROM orders));
 ```
 
 The subquery sees rows inserted earlier in the same transaction. If `orders`
-is empty, `MAX(no)` returns `NULL` and `setval` returns `CADB0400`. A nested
-sequence call returns `CADB0547`. Read that value separately and bind it as a
-parameter.
+is empty, `MAX(no)` returns `NULL`. A `NULL` value or `is_called` flag makes
+`setval` return `NULL` of type `INT64`. The sequence counter, `currval` and
+`lastval` stay as they were. A nested sequence call returns `CADB0547`.
+Read that value separately and bind it as a parameter.
 
 If you move a counter down, the sequence can issue values that committed rows
 already have. If the sequence feeds a unique column, later inserts can then fail

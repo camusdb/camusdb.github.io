@@ -10,8 +10,6 @@ choose a plan: the number of rows, and how the values of each column are
 distributed. If these statistics are missing or old, the planner can choose a
 slow plan, for example a full scan in place of an index.
 
-Use `SHOW STATISTICS` in the following cases:
-
 - [`EXPLAIN`](/docs/explain) shows a row estimate that is far from the real
   count.
 - A query became slow after a large load or a large delete.
@@ -87,7 +85,7 @@ Columns and indexes that are being built aren't shown, as in
 
 ## Statistics before and after ANALYZE {#statistics-before-and-after-analyze}
 
-Create the tutorial's `robots` table with an index on `year`:
+The tutorial's `robots` table starts with an index on `year`.
 
 ```camussql
 CREATE TABLE robots (
@@ -99,7 +97,7 @@ CREATE TABLE robots (
 CREATE INDEX robots_year_idx ON robots (year);
 ```
 
-A new table returns only the `table` row:
+Before the first write, `SHOW STATISTICS` has just one row for the table.
 
 ```camussql
 SHOW STATISTICS FOR robots;
@@ -114,8 +112,7 @@ SHOW STATISTICS FOR robots;
 1 rows in set (00:00:00.0222006)
 ```
 
-Insert the four tutorial rows. The statistics that writes update appear at
-once, before `ANALYZE`:
+Inserting the four tutorial rows updates the write-time statistics immediately.
 
 ```camussql
 INSERT INTO robots (id, name, kind, year) VALUES
@@ -146,7 +143,7 @@ There's no `distinct_count` and no histogram yet. The columns `name` and `kind`
 aren't indexed, and they don't appear. The planner estimates this table with
 default selectivity values.
 
-`ANALYZE` adds the missing values and resets `stale_mutations`:
+After `ANALYZE`, the column statistics are available and `stale_mutations` is zero.
 
 ```camussql
 ANALYZE robots;
@@ -188,8 +185,8 @@ Writes update the first group: the row count, the entry count of each index,
 and the bounds of each indexed column. These values are approximately current
 at all times, and they need no maintenance.
 
-`ANALYZE`, manual or [automatic](/docs/automatic-analyze), builds the second
-group:
+Manual and [automatic](/docs/automatic-analyze) analysis collect statistics
+that writes don't maintain.
 
 - The histograms and the distinct-value counts of the columns.
 - The distinct counts of composite key prefixes.
@@ -206,13 +203,14 @@ The second group makes range and equality estimates accurate. A `NULL` in
 
 ## Read it with EXPLAIN {#read-it-with-explain}
 
-When [`EXPLAIN`](/docs/explain) shows an `estimated_rows` value that you doubt,
-this statement shows where the number came from:
+Use `SHOW STATISTICS` to inspect the estimates behind
+[`EXPLAIN`](/docs/explain)'s `estimated_rows`.
 
 - An equality, `col = v`, uses the saved frequency when `v` is a common value.
-  Other values share the remaining rows over the remaining `distinct_count`. If
-  `distinct_count` is `NULL`, a fixed default is used. This can make an index
-  look much less useful than it is.
+  Other values share the remaining rows. The same rule applies to filters and
+  index scans. This means that `ANALYZE` can give a common value and a rare
+  value different estimates on the same index. If `distinct_count` is
+  `NULL`, the planner uses a fixed estimate.
 - A range predicate uses the histogram. If `histogram_buckets` is `NULL`, a
   fixed default is used.
 - `WHERE a = ? AND b = ?` on a composite index uses the `key` row for `a,b`, if
@@ -240,7 +238,7 @@ table as not measured. Run `ANALYZE` after you load the table again.
 
 ## Value formats {#value-formats}
 
-A bound is shown in literal form:
+The bounds use SQL literal formats.
 
 - Dates and timestamps use ISO-8601.
 - UUIDs use the canonical form.
@@ -252,7 +250,7 @@ example `2026-08-15T09:33:13.289Z`.
 String bounds use ordinal order, the byte order of the indexes. For example,
 `'árbol'` sorts after `'zebra'`, as in an index scan.
 
-The following column types have limited statistics:
+The available statistics depend on the column type.
 
 | Type | Statistics |
 | --- | --- |

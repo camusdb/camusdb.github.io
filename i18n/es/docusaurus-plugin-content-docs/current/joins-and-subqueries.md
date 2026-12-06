@@ -1,6 +1,6 @@
 ---
 sidebar_position: 2.42
-translation_source: 60cdece80b9947e01b747075cad17efd1e244f2e
+translation_source: 3a6f7d7ffcda9f7a5f2cff12527b1c2fff3661cc
 ---
 
 # Joins y subconsultas
@@ -460,6 +460,13 @@ cuerpos correlacionados, con sus
 Una subconsulta escalar hereda el nombre de salida de su consulta interna, pero
 un alias explícito hace que el resultado sea más claro para quien hace la
 consulta y en las definiciones guardadas.
+
+Una subconsulta escalar correlacionada con un agregado también expone el tipo
+de su resultado. Por ejemplo, `MAX(created_at)` sobre una columna `DATETIME`
+produce una columna `DATETIME` en el resultado externo. Una vista creada en
+una versión anterior puede conservar el tipo `STRING`. Si `CREATE OR REPLACE
+VIEW` devuelve `CADB0529` por ese cambio de tipo,
+[elimina la vista y créala de nuevo](/docs/views#replace-a-view).
 
 Un nombre se resuelve en la consulta más cercana, o si no, en una consulta que
 la contiene. Una columna o un alias interno puede ocultar un nombre externo.

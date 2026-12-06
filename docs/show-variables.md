@@ -9,8 +9,7 @@ a SQL prompt.
 
 The configuration of a node comes from several layers, for example `config.yml`
 and [runtime cluster settings](/docs/runtime-cluster-settings). This means that
-the text of `config.yml` doesn't always show what the node uses. You can use
-`SHOW VARIABLES` to:
+the text of `config.yml` doesn't always show what the node uses.
 
 - Confirm that a change took effect after you edit `config.yml` and restart, or
   after you run `SET CLUSTER SETTING`.
@@ -27,7 +26,7 @@ SHOW VARIABLES LIKE '%cache%';
 SHOW VARIABLES LIKE 'ttl_%';
 ```
 
-The output of the last statement looks like this (shortened):
+The last statement lists the TTL settings. The example shows four rows.
 
 ```text
 variable                          value   type   default  source   mutability  scope
@@ -43,16 +42,25 @@ ttl_span_lease_ms                 30000   int    30000    default  runtime     c
 The rows show the values that the node uses after all layers are merged.
 `SHOW VARIABLES` doesn't read `config.yml` again. If an environment variable or
 a command-line flag overrides a key, the row shows the override. A key that you
-commented out in `config.yml` shows its built-in default.
+commented out in `config.yml` can use another layer or the default for the node.
+
+Some defaults depend on the node's mode. For example, the `default` column
+for `initial_partitions` shows `1` in standalone mode and `3` in cluster mode.
+
+The `kahuna.*` rows show the values used by the embedded storage engine.
+Their defaults can depend on other settings. For example, the RocksDB cache
+budget depends on `memory_profile` and the machine's memory. A field left for
+the engine to resolve when it starts can still show `NULL`, as can an optional
+field with no default.
 
 ## Columns {#columns}
 
 | Column | Meaning |
 | --- | --- |
 | `variable` | The key in `snake_case`, as you write it in `config.yml`. The keys of the `kahuna:` section, which configures the embedded [Kahuna](/docs/concepts#kahuna) storage layer, use dotted names, such as `kahuna.wal_sync_writes`. |
-| `value` | The effective value. It's SQL `NULL` when the setting isn't set, which isn't the same as an empty string. An unset `kahuna.*` key shows `NULL` in `value` and `default`. The node then uses the default in the [Kahuna keys reference](/docs/settings-reference#kahuna-keys). |
+| `value` | The effective value. SQL `NULL` indicates an unset field. |
 | `type` | `bool`, `int`, `long`, `double`, `string`, `enum`, `duration_ms`, or `list`. |
-| `default` | The built-in value. A value that differs from `default` was configured. |
+| `default` | The value used on this node when no layer sets the variable. |
 | `source` | The layer that supplied the value: `default`, `config`, `env`, `cli`, or `cluster`. The highest layer is `cluster`, then `cli`, `env`, `config`, and `default`. |
 | `mutability` | `runtime`: a new value applies immediately. `restart`: the node reads the value when it starts. |
 | `scope` | `cluster`: all nodes must have the same value, because a difference would change transaction behavior. `node`: nodes can have different values, for example for local cache sizes. |
@@ -95,7 +103,7 @@ shows an empty value.
 `kahuna.backup_mac_key_file` contains a file path, and its value is shown in
 full.
 
-The following keys aren't listed yet:
+Some deployment settings are omitted.
 
 - Deployment and topology keys, such as `mode` and the ports.
 - The certificate paths, such as `https_certificate`.

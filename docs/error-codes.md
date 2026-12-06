@@ -124,7 +124,7 @@ unexpected internal state. See
 | `CADB0527` | `ViewCheckOptionViolated` | A row written through a view `WITH CHECK OPTION` isn't a row of the view. A condition that is `NULL` also fails. See [WITH CHECK OPTION](/docs/views#with-check-option). |
 | `CADB0528` | `ViewRecursionDetected` | The dependencies of a view form a cycle. This is detected at DDL time. |
 | `CADB0529` | `CannotChangeViewShape` | `CREATE OR REPLACE VIEW` changes the existing columns of the view. Only new columns at the end are allowed. |
-| `CADB0530` | `DependentObjectsExist` | A schema change would remove the target of a dependent object, for example of a view or a foreign key. Drop the dependent object first. |
+| `CADB0530` | `DependentObjectsExist` | A schema change would remove the target of a dependent object, for example of a view, a foreign key, or a `CHECK` constraint. Drop the dependent object first. |
 | `CADB0531` | `MaterializedViewNotPopulated` | A read of a materialized view that was created `WITH NO DATA` and wasn't refreshed. This prevents an empty result by mistake. |
 | `CADB0532` | `RefreshAlreadyInProgress` | A `REFRESH` of the materialized view is already in progress, on any node. |
 | `CADB0533` | `FeatureNotSupported` | A statement that parses but isn't supported, such as `REFRESH MATERIALIZED VIEW ... CONCURRENTLY`. The message names the missing capability and the form that works. |

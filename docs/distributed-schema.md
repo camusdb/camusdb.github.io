@@ -12,7 +12,7 @@ at different times. If the nodes didn't coordinate, one node could write rows
 with a new layout while another node reads them with the old one.
 
 CamusDB replicates the schema in the same way as the data. In cluster mode,
-schema changes go through the replicated log that protects data writes. This gives you the following properties:
+schema changes go through the replicated log that protects data writes.
 
 1. Schema changes have one ordered source of truth.
 2. All the nodes reach the same schema version, and a slow node doesn't block
@@ -41,8 +41,8 @@ doesn't lose committed schema work.
 ## Versions and convergence {#versions-and-convergence}
 
 Each schema change gets a version, and versions only increase. A database has
-a schema version, and so do its tables and its stored rows. The versions answer two
-questions:
+a schema version, as do its tables and stored rows. These versions identify
+the schema a transaction uses and the layout of the rows it reads.
 
 1. Which schema does a transaction use?
 2. Did all the live nodes reach the same schema?
@@ -65,7 +65,7 @@ and the row encoding always see a coherent schema.
 
 ## How a schema change flows {#how-a-schema-change-flows}
 
-A DDL request that supports forwarding follows this path in a cluster:
+For DDL that supports forwarding, you can send the request to any node.
 
 1. A client sends a DDL statement to a node.
 2. A follower forwards the statement or the resulting change to the leader.
@@ -121,17 +121,24 @@ continues the staged change if a [majority](/docs/concepts#majority) of the
 nodes applied the step. This means that one slow node doesn't stall the
 schema changes.
 
-A node that falls more than one schema version behind the committed schema
-returns `CADB0503 SchemaCatchingUp` for reads and DML on that database, until it
-catches up. This is a temporary error, and you can retry the statement. The
-node doesn't serve reads from a stale schema.
+A node needs a valid schema lease to serve statements on a database. The
+leader can skip an unreachable node after that node's lease expires. This
+can add up to 15 seconds to a schema change with the default
+`schema_ack_live_node_lease_ms` of `30000`. Set it to `-1` to disable
+lease-based skipping.
+
+A node that can't renew its lease, or is more than one schema version
+behind, can return `CADB0503 SchemaCatchingUp` for reads and writes on that
+database. Retry after it catches up or use another node. A write transaction
+whose lease is no longer valid at commit returns `CADB0502`. Retry that
+transaction from `BEGIN`.
 
 ## Schema freshness reconciliation {#schema-freshness-reconciliation}
 
 A node can miss a schema change, for example when the database isn't open on
 that node. To repair this, the node compares the schema version in memory with
 the version of the durable checkpoint. If memory is behind, it reloads the
-schema. The check happens:
+schema. The timing of the check depends on how the node finds a possible mismatch.
 
 - When a database opens.
 - Before a `CADB0011` (table doesn't exist) error. A missed `CREATE TABLE` can
@@ -144,7 +151,7 @@ key/value read for each open database. A value of `0` or less turns off the chec
 
 ## Online schema change states {#online-schema-change-states}
 
-A new column or index becomes visible in steps:
+A new column or index is first added to the metadata and becomes visible to queries after the backfill.
 
 | State | Meaning |
 | --- | --- |
@@ -196,8 +203,9 @@ same table identity. Tables with older 24-character ids remain valid.
 
 ## Transactions and schema changes {#transactions-and-schema-changes}
 
-A transaction pins the schema versions that it uses. If a later DDL statement
-makes that schema incompatible, the commit of the transaction returns an error.
+A transaction pins the schema versions of the tables and views it uses. A
+write transaction can return `CADB0502` at commit if another transaction
+changed a view it read.
 This means that a long query or a long write sees one coherent schema, and it
 doesn't mix an old layout with a new one.
 

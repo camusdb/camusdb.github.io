@@ -1,6 +1,6 @@
 ---
 sidebar_position: 0.9
-description: "Install a standalone CamusDB node with the NuGet tool, Homebrew on macOS or Linux, or Docker. All three options run the same server and the same SQL APIs."
+description: "Install a standalone CamusDB node with the NuGet tool, Homebrew on macOS or Linux, a Windows archive, or Docker."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,12 +9,13 @@ import TabItem from '@theme/TabItem';
 # Server installation
 
 Install a standalone CamusDB node to run SQL on your machine or next to your
-application. The three methods run the same server with the same SQL APIs.
+application.
 
 | Method | Requirements | Choose it when |
 | --- | --- | --- |
 | NuGet tool | The .NET 10 SDK to install the tool | You already use .NET and want a global `camusdb` command. |
 | Homebrew | Homebrew on macOS or Linux | You want a native command or a background service, with the runtime included. |
+| Windows archive | Windows with x64 support | You want to run the server from a terminal with the runtime included. |
 | Docker | A running Docker engine | You want a container that stores its data in a named volume. |
 
 ## Install and start {#install-and-start}
@@ -98,6 +99,24 @@ If you use the foreground command, stop it before the upgrade, and start it
 again after.
 
 </TabItem>
+<TabItem value="windows-archive" label="Windows archive">
+
+Download an archive whose name ends in `-win-x64.zip` from
+[CamusDB releases](https://github.com/camusdb/camusdb/releases)
+and extract it. The archive includes the .NET runtime. On Windows on Arm, the
+server runs under x64 emulation.
+
+In PowerShell, open the extracted directory and start the server.
+
+```powershell
+.\CamusDB.exe
+```
+
+The command runs in the foreground. To update, stop the server and extract the
+new release to a separate directory. Start the new executable. It uses the
+same user configuration and data directories.
+
+</TabItem>
 <TabItem value="docker" label="Docker">
 
 The `camusdb/camusdb` image includes the runtime. This command starts it with
@@ -154,7 +173,7 @@ The table shows the default locations. Some locations come first, such as a
 | Installation | Configuration | Data |
 | --- | --- | --- |
 | Foreground command on macOS or Linux | `~/.camusdb/config.yml` | `$XDG_DATA_HOME/camusdb` if it is set, otherwise `~/.local/share/camusdb` |
-| NuGet tool on Windows | `%APPDATA%\camusdb\config.yml` | `%LOCALAPPDATA%\camusdb` |
+| Foreground command on Windows | `%APPDATA%\camusdb\config.yml` | `%LOCALAPPDATA%\camusdb` |
 | Homebrew service | `$(brew --prefix)/var/camusdb/config.yml` | `$(brew --prefix)/var/camusdb/data` |
 | Docker command above | The built-in defaults and the command line of the image | `/data`, in the `camus-data` volume |
 

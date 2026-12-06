@@ -172,6 +172,32 @@ Use one term for one concept. The table gives the Spanish term for each concept.
 | The code that calls an API | caller | quien llama |
 | Another node of the same kind | peer | par |
 | A table with much traffic | busy table | tabla muy usada |
+| Remove a table, an index, or a database | drop | eliminar; a dropped object: objeto eliminado |
+| Remove all rows of a table | truncate, empty | vaciar (the statement stays `TRUNCATE`) |
+| Stop a transaction from outside | kill | terminar (the statement stays `KILL TRANSACTION`) |
+| A privilege given with `GRANT` | grant | privilegio |
+| Where a setting or a privilege applies | scope | alcance |
+| Not encrypted in transit | plaintext | sin cifrar ("texto plano" is a stored value that isn't hashed) |
+| A parameter with a value | bound, unbound | vinculado, sin vincular |
+| A branch that isn't dropped | live branch | rama viva |
+| How long dropped data stays recoverable | retention window | periodo de retención |
+| A part of a distributed query plan | fragment | fragmento (not a shard) |
+| The time limit of a gRPC call | deadline | plazo |
+| A signal that slows a sender | backpressure | contrapresión |
+| Input and output | I/O | E/S |
+| A UTF-16 code unit in a pair | surrogate | sustituto, par sustituto |
+| A unit of concurrency | slot | slot |
+| A transaction ends after no activity | idle timeout | timeout por inactividad |
+| A part whose failure stops the system | single point of failure | punto único de fallo |
+| The nodes in a cluster or a Raft group | membership | pertenencia |
+| The difference from UTC | offset (time zone) | desfase horario, desfase |
+| A position in bytes | offset (bytes) | desplazamiento |
+| The act of sorting rows | sort (noun) | ordenamiento |
+| A limit on rows or memory | bound, bounded | cota, acotado |
+| A value that starts an action | threshold | umbral |
+| The side of a join that is searched | probe side, probe | lado de sondeo, sondeo |
+| Read text into a structure | parse, parser | analizar, analizador |
+| Confirm the receipt of a message | acknowledge, acknowledgement | acusar recibo, acuse de recibo |
 
 Write an English term in italics after the Spanish term at its first use on a
 page, when the reader is likely to meet the English term in tools or other
