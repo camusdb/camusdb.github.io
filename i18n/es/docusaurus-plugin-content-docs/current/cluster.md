@@ -143,7 +143,7 @@ En modo clúster, CamusDB:
 
 Para ejecutar un clúster en Kubernetes, usa el
 [Operador de Kubernetes](/docs/kubernetes-operator). Crea los nodos y gestiona
-su pertenencia por ti.
+su membresía por ti.
 
 CamusDB está [en producción en Bacon Games](/blog/camusdb-in-production-at-bacon-games).
 El modo clúster sigue evolucionando, y las API y los formatos de almacenamiento

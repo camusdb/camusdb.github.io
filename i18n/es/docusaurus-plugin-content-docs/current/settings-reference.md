@@ -44,7 +44,7 @@ La columna **Alcance** indica si los valores de los nodos deben coincidir.
 Los tamaños están en bytes y las duraciones en milisegundos, salvo que el nombre
 de la clave indique otra cosa (`_seconds`, `_mb`).
 
-## Identidad del nodo y pertenencia al clúster {#node-identity-and-cluster-membership}
+## Identidad del nodo y membresía del clúster {#node-identity-and-cluster-membership}
 
 | Clave | Valor por defecto | Tipo | Cambio | Alcance | Descripción |
 |-----|---------|------|--------|-------|-------------|
@@ -184,8 +184,8 @@ Un valor de `0` o menos desactiva el límite.
 | `cluster_activity_max_concurrent_fan_outs` | `8` | solicitudes | runtime | node | Las solicitudes concurrentes de `SHOW CLUSTER QUERIES` / `SHOW CLUSTER CONNECTIONS`. Más solicitudes devuelven `CADB0558`. |
 
 Los resultados en búfer se comprueban antes del commit. Esto significa que una
-sentencia que supera un límite hace rollback. La estimación de bytes incluye la
-sobrecarga en memoria y cuenta las cadenas a dos bytes por carácter. No es el
+sentencia que supera un límite hace rollback. La estimación de bytes incluye el
+overhead en memoria y cuenta las cadenas a dos bytes por carácter. No es el
 tamaño del payload JSON. Las lecturas en streaming normales no están sujetas a
 estos límites de resultados. Sin embargo, las escrituras con `RETURNING` y las
 lecturas que toman locks guardan sus resultados en búfer antes de un autocommit.

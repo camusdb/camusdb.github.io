@@ -747,7 +747,7 @@
     "message": "Reiniciar nodo"
   },
   "playground.datacenter.inspector.simulateFailure": {
-    "message": "Simular una falla del nodo"
+    "message": "Simular un fallo del nodo"
   },
   "playground.datacenter.inspector.faultNote": {
     "message": "Detén un nodo para probar un failover real. Al reiniciarlo, vuelve como un servidor vacío que se recupera desde sus pares. Si detienes una mayoría, las consultas pueden quedar no disponibles; reinicia servidores o restablece el centro de datos."

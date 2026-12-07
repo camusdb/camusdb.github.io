@@ -354,7 +354,7 @@ Como resultado:
   `421` con `CADB070E BackupNotCoordinator`.
 - Si la topología cambia durante el backup, la operación se detiene con
   `CADB070D BackupTopologyChanged`, y no se publica ningún backup. Reintenta
-  cuando la pertenencia sea estable.
+  cuando la membresía sea estable.
 
 Define `kahuna.backup_cluster_id` con el mismo valor en todos los nodos. Cada
 manifiesto registra ese valor y el nombre del nodo que coordinó el backup. Los

@@ -26,7 +26,7 @@ producción.
 
 :::
 
-## El operador sigue las reglas de pertenencia de CamusDB {#the-operator-follows-camusdbs-membership-rules}
+## El operador sigue las reglas de membresía de CamusDB {#the-operator-follows-camusdbs-membership-rules}
 
 Kubernetes puede iniciar y detener contenedores, pero no conoce las reglas de
 clúster de CamusDB.
@@ -41,7 +41,7 @@ clúster de tres nodos al mismo tiempo, las
 
 Esto significa que un cambio de nodos necesita un cambio en la lista de
 miembros, además de un nuevo número de réplicas en Kubernetes. El operador lee
-la lista de miembros con commit confirmado, y hace un cambio de pertenencia a la
+la lista de miembros con commit confirmado, y hace un cambio de membresía a la
 vez. Como resultado:
 
 - Un recurso YAML crea un clúster completo, incluidos el almacenamiento y TLS.

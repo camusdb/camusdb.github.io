@@ -60,7 +60,7 @@ indican corrupción o un estado interno inesperado. Consulta
 
 | Código | Nombre | Cuándo se genera |
 | --- | --- | --- |
-| `CADB0010` | `DatabaseDoesntExist` | La base de datos no existe, o se eliminó o se le cambió el nombre. Con la autenticación activada, también una base de datos sobre la que quien llama no tiene permisos. |
+| `CADB0010` | `DatabaseDoesntExist` | La base de datos no existe, o se eliminó o se le cambió el nombre. Con la autenticación activada, también una base de datos sobre la que quien llama no tiene un privilegio. |
 | `CADB0011` | `TableDoesntExist` | Una sentencia hace referencia a una tabla que no existe, o el nombre de la tabla está vacío. |
 | `CADB0012` | `DatabaseAlreadyExists` | `CREATE DATABASE`, o un cambio de nombre de una base de datos, usa un nombre que ya existe. |
 | `CADB0013` | `TableAlreadyExists` | Una tabla ya tiene el nombre de un objeto nuevo, o de una tabla a la que se le cambió el nombre. El código indica el tipo del objeto existente: una vista devuelve `CADB0524`, y una secuencia devuelve `CADB0542`. |
@@ -296,7 +296,7 @@ Por lo general, puedes reintentar después de estos códigos.
 - `CADB0536` `InsufficientDiskSpace` después de liberar espacio en disco o de bajar el
   umbral
 - `CADB070A` `BackupRetryableLeadershipLoss` cuando se elige un líder
-- `CADB070D` `BackupTopologyChanged` cuando la pertenencia al clúster es estable
+- `CADB070D` `BackupTopologyChanged` cuando la membresía del clúster es estable
 
 `CADB0509` `TransactionFinalizeUnresolved` necesita otro tipo de reintento:
 envía de nuevo el mismo `COMMIT` o `ROLLBACK` para el mismo ID de transacción. No inicies una nueva transacción ni vuelvas a ejecutar las sentencias. Es posible que el commit original ya se haya aplicado en el servidor.

@@ -189,7 +189,13 @@ Use one term for one concept. The table gives the Spanish term for each concept.
 | A unit of concurrency | slot | slot |
 | A transaction ends after no activity | idle timeout | timeout por inactividad |
 | A part whose failure stops the system | single point of failure | punto único de fallo |
-| The nodes in a cluster or a Raft group | membership | pertenencia |
+| The nodes in a cluster or a Raft group | membership | membresía ("pertenencia" is for a value in a set, as in `IN`) |
+| The results that later runs are compared with | baseline | línea base |
+| The account that owns a view, a function, or a trigger | owner | propietario |
+| The tables of a foreign key | parent table, child table | tabla padre, tabla hija |
+| A check that a service works | health check | comprobación de salud |
+| One condition of an `AND` | conjunct | conjunct (el) |
+| Extra cost of a feature | overhead | overhead ("sobrecarga" is an overload) |
 | The difference from UTC | offset (time zone) | desfase horario, desfase |
 | A position in bytes | offset (bytes) | desplazamiento |
 | The act of sorting rows | sort (noun) | ordenamiento |

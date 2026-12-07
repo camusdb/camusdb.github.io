@@ -207,13 +207,13 @@ valores `NULL` y las entradas vacías dan los mismos resultados que sin
 distribución.
 
 La división se aplica a un agregado simple con un alias, en el que las claves de
-grupo son nombres de columnas de la lista de selección. Para estas formas de
+grupo son nombres de columnas de la lista del select. Para estas formas de
 consulta, el coordinador calcula los agregados de las filas que reunió el
 gather.
 
 - Una cláusula `HAVING`.
 - Una expresión como clave de grupo.
-- Un agregado global con más de un elemento en la lista de selección, o un `AVG`
+- Un agregado global con más de un elemento en la lista del select, o un `AVG`
   global.
 - `EXPLAIN (ANALYZE)`, que muestra el plan que midió.
 - Una consulta que puede usar la caché de resultados.

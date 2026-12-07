@@ -412,8 +412,8 @@ marcadores de recuperación, y el nodo continúa la purga al arrancar.
 ## Privilegios en una rama {#privileges-in-a-branch}
 
 Con la [autenticación](/docs/sql-authentication) activada, una rama nueva
-empieza sin permisos de base de datos ni de tabla. Los permisos están ligados al
-ID de la base de datos, y una rama recibe un ID nuevo. Los permisos globales
+empieza sin privilegios de base de datos ni de tabla. Los privilegios están ligados al
+ID de la base de datos, y una rama recibe un ID nuevo. Los privilegios globales
 (`*.*`) y los superusuarios se aplican a la rama como siempre. Por ejemplo,
 estas sentencias crean una rama y le dan acceso a un usuario.
 
@@ -424,7 +424,7 @@ GRANT ALL PRIVILEGES ON feature_checkout.* TO dev_user;
 
 La rama copia los triggers inline del origen con sus propietarios, y el SQL de
 un trigger inline se ejecuta con los privilegios de su propietario. Hasta que el
-propietario también tenga un permiso sobre la rama, una escritura que dispara el
+propietario también tenga un privilegio sobre la rama, una escritura que dispara el
 trigger devuelve `CADB0010` para la rama. Para más información, consulta
 [Recompilación y propietario de los triggers](/docs/csharp-extensions#trigger-recompilation-and-ownership).
 
@@ -442,7 +442,7 @@ Estas operaciones no están disponibles en las ramas.
 
 | Código | Nombre | Causa típica |
 | --- | --- | --- |
-| `CADB0010` | `DatabaseDoesntExist` | La base de datos de origen no existe, o se eliminó mientras se creaba la rama. Con autenticación, quien llama o el propietario de un trigger inline que se disparó no tiene un permiso sobre la rama. |
+| `CADB0010` | `DatabaseDoesntExist` | La base de datos de origen no existe, o se eliminó mientras se creaba la rama. Con autenticación, quien llama o el propietario de un trigger inline que se disparó no tiene un privilegio sobre la rama. |
 | `CADB0012` | `DatabaseAlreadyExists` | El nombre de la rama ya existe, y la sentencia no tiene `IF NOT EXISTS`. |
 | `CADB0400` | `InvalidInput` | El origen tiene un cambio de esquema en curso, no se puede tomar el snapshot hold, o falla otra condición previa. |
 | `CADB0508` | `DatabaseHasLiveDescendants` | Un `DROP DATABASE` de una base de datos que tiene una rama viva. |

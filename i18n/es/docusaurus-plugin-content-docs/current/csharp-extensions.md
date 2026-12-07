@@ -536,7 +536,7 @@ el atributo. La estimación cuenta para el presupuesto de memoria de la
 agrupación. El estado no necesita ser serializable, porque un spill escribe las
 filas de entrada.
 
-Puedes usar un agregado en la lista de selección y en `HAVING`, también dentro de
+Puedes usar un agregado en la lista del select y en `HAVING`, también dentro de
 expresiones. En otros lugares, como `WHERE` y `GROUP BY`, devuelve `CADB0400`. No
 se admiten una llamada de ventana (`OVER`) ni un argumento `DISTINCT`. La
 agregación se ejecuta en el coordinador después de reunir las filas. Una

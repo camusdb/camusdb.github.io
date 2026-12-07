@@ -647,7 +647,7 @@ FROM (
 
 Estas subconsultas también funcionan en los operandos de las operaciones de
 conjuntos. Usan los privilegios de quien ejecuta la consulta en una consulta
-directa, y los privilegios del dueño de la vista en el cuerpo guardado de una
+directa, y los privilegios del propietario de la vista en el cuerpo guardado de una
 vista.
 
 Las columnas de una tabla derivada toman sus nombres de la proyección interna.
