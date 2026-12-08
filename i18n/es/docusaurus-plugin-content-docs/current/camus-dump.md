@@ -1,6 +1,6 @@
 ---
 sidebar_position: 7.3
-translation_source: 6a34be34dc4c02db867ba39db4f1afd398778cf0
+translation_source: d30309b52256e4c772d130fa095041c8c5939392
 ---
 
 # camus-dump
@@ -266,9 +266,9 @@ Ten en cuenta lo siguiente:
   leer. Por defecto, es de una hora. Un instante anterior al historial
   conservado devuelve `CADB0847`, y el dump imprime un hint. Para más
   información, consulta [Lecturas históricas](/docs/time-travel-reads).
-- `--single-transaction` reemplaza el instante fijo. CamusDB no acepta
-  `AS OF SYSTEM TIME` en una transacción explícita, que ya lee de un solo
-  snapshot. `--single-transaction` con `--as-of` es un error.
+- `--single-transaction` reemplaza el instante fijo. CamusDB no acepta un
+  `SELECT` con `AS OF SYSTEM TIME` en una transacción explícita, que ya lee de un
+  solo snapshot. `--single-transaction` con `--as-of` es un error.
 - `--no-as-of` lee los datos más recientes con commit confirmado, y las tablas
   no comparten un snapshot.
 

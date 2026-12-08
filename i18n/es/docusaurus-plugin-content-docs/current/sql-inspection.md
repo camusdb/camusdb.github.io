@@ -1,6 +1,6 @@
 ---
 sidebar_position: 2.6
-translation_source: bbc7ad3198a2af6053ff98d68ce648a66e2f9f08
+translation_source: fa1fbf86cf409258b4e8502ab5ac5b47bce63d46
 ---
 
 # Inspeccionar la base de datos
@@ -192,7 +192,7 @@ nodo cargó, y las extensiones instaladas en la base de datos actual. La columna
 | --- | --- |
 | `available` | El nodo cargó el build, pero esta base de datos no lo usa. |
 | `installed` | La base de datos usa el build, y está listo. |
-| `missing` | La base de datos usa un build que este nodo no tiene. |
+| `missing` | La base de datos usa un build que este nodo no cargó. El nodo no tiene la DLL de esa versión, o sus archivos tienen un hash diferente. |
 
 Para comprobar un despliegue, compara `version` y `sha256` en cada nodo. Para
 todas las columnas, consulta

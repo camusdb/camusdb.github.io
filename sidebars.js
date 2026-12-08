@@ -325,6 +325,7 @@ const sidebars = {
       label: 'Internals',
       collapsed: true,
       items: [
+        'engineering-manifesto',
         'architecture',
         'connection-model',
         {

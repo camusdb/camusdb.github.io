@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 description: "Ejecuta CamusDB en varios nodos que actúan como una sola base de datos. Cada escritura se guarda en más de un nodo, así que las lecturas y las escrituras continúan cuando falla un nodo."
-translation_source: 7b100c29537842aedf737e0c7678123ec5aae7d3
+translation_source: c356c877fb5595a08f4243f020857e82d1cd0608
 ---
 
 # Modo clúster
@@ -379,8 +379,9 @@ replicación.
 
 Por defecto, el nodo que recibe una consulta la ejecuta, y lee las páginas
 remotas por la red. Con las [consultas distribuidas](/docs/distributed-queries)
-activadas, un scan elegible se divide en un fragmento para cada partición. Cada
-fragmento se ejecuta en el nodo dueño de las filas. Esto significa que los
+activadas, un scan elegible se divide en un fragmento para cada
+[span](/docs/concepts#ranges-and-spans), un rango contiguo de las claves de la
+tabla. Cada fragmento se ejecuta en el nodo dueño de las filas. Esto significa que los
 filtros se aplican y los agregados se calculan antes de que los datos crucen la
 red.
 

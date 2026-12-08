@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-translation_source: f46dec4e2a6df309f72e2db7c83785210b58ba06
+translation_source: f63104cb34ef991d8dd46f0130ebe0e41d07e538
 ---
 
 # Cambios de esquema distribuidos
@@ -108,7 +108,7 @@ sequenceDiagram
 Una solicitud reenviada tiene un ID de operación estable. Esto significa que un
 reintento después de una respuesta perdida no aplica el cambio dos veces.
 
-### DDL que no se reenvía {#ddl-that-isnt-forwarded}
+### A dónde enviar el DDL {#ddl-that-isnt-forwarded}
 
 La siguiente tabla muestra a dónde enviar las sentencias de esquema en un
 clúster.
@@ -217,10 +217,11 @@ caracteres siguen siendo válidas.
 ## Transacciones y cambios de esquema {#transactions-and-schema-changes}
 
 Una transacción fija las versiones del esquema de las tablas y vistas que usa.
-Una transacción de escritura puede devolver `CADB0502` al hacer commit si otra
-transacción cambió una vista que leyó. Esto significa que una consulta larga o una escritura larga
-ve un solo esquema coherente, y no mezcla una estructura anterior con una
-nueva.
+Si otra sesión cambia la definición de una de ellas antes de que termine la
+transacción, la siguiente sentencia que la usa o el commit devuelve `CADB0502`.
+Ejecuta la transacción otra vez desde `BEGIN`. Esto significa que una consulta
+larga o una escritura larga ve un solo esquema coherente, y no mezcla una
+estructura anterior con una nueva.
 
 El DDL distribuido necesita más coordinación que el DDL en un solo nodo, y un
 nodo atrasado puede devolver `CADB0503` durante un tiempo. A cambio, los

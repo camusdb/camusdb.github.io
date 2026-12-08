@@ -100,7 +100,7 @@ sequenceDiagram
 A forwarded request has a stable operation id. This means that a retry after a
 lost response doesn't apply the change twice.
 
-### DDL that isn't forwarded {#ddl-that-isnt-forwarded}
+### Where to send DDL {#ddl-that-isnt-forwarded}
 
 The following table shows where to send schema statements in a cluster.
 
@@ -203,11 +203,11 @@ same table identity. Tables with older 24-character ids remain valid.
 
 ## Transactions and schema changes {#transactions-and-schema-changes}
 
-A transaction pins the schema versions of the tables and views it uses. A
-write transaction can return `CADB0502` at commit if another transaction
-changed a view it read.
-This means that a long query or a long write sees one coherent schema, and it
-doesn't mix an old layout with a new one.
+A transaction pins the schema versions of the tables and views it uses. If
+another session changes the definition of one of them before the transaction
+ends, the next statement that uses it or the commit returns `CADB0502`. Execute
+the transaction again from `BEGIN`. This means that a long query or a long write
+sees one coherent schema, and it doesn't mix an old layout with a new one.
 
 Distributed DDL needs more coordination than DDL on a single node, and a node
 that lags can return `CADB0503` for a while. In exchange, schema changes are

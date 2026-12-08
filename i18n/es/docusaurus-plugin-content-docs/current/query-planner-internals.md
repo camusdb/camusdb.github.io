@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6.5
-translation_source: 443bac8efe7529212f0d49f2c15128d9e5cd7968
+translation_source: 0dab6b66512f832299a13f79f6bfba8cfdb9cc4a
 ---
 
 # Funcionamiento interno del planificador de consultas
@@ -341,7 +341,7 @@ Si un `ON` tiene una subconsulta, o una referencia a una columna que no se
 resuelve a un solo origen, el grafo no acepta el árbol, y el planificador usa el
 camino de predicado completo. El grafo tampoco acepta los árboles con joins
 externos, ni los árboles con más de 64 hojas. La búsqueda basada en costos tiene
-un límite de 12 hojas.
+un límite de 30 hojas.
 
 El movimiento de predicados no garantiza un orden de evaluación. Un cast o una
 división se puede ejecutar antes de que un join posterior quite una fila, y
@@ -379,7 +379,7 @@ necesita un producto cartesiano usa el orden heurístico.
 
 Esta corrección no necesita estadísticas. Está disponible con el flag basado en
 costos desactivado, antes de que se carguen los números de filas, por encima del
-límite de 12 orígenes, y cuando el programa dinámico no encuentra un plan
+límite de 30 orígenes, y cuando el programa dinámico no encuentra un plan
 completo.
 
 ### Programación dinámica sobre subconjuntos {#dynamic-programming-over-subsets}
@@ -404,7 +404,7 @@ For increasing subset sizes:
 
 La búsqueda empieza cuando `cost_based_join_order_enabled` es `true`, hay un
 gestor de estadísticas disponible, y cada tabla base tiene un número de filas
-cargado. Considera como máximo 12 hojas, y no enumera productos cartesianos. Si
+cargado. Considera como máximo 30 hojas, y no enumera productos cartesianos. Si
 no hay ningún orden conectado disponible, la heurística maneja la consulta.
 
 Los candidatos de un subconjunto se prueban desde el último origen declarado
@@ -646,12 +646,15 @@ los nodos para `EXPLAIN`. También puede agregar metadatos del plan distribuido.
 `ExplainExecutor` devuelve una fila para cada nodo del plan.
 
 `EXPLAIN (ANALYZE)` también recopila estadísticas de ejecución. Ejecuta la
-consulta, y llena contadores como `actual_rows` y `rows_read`. El nodo raíz
-tiene `actual_time_ms`.
+consulta, y llena contadores como `actual_rows` y `rows_read`. Cada operador
+tiene un `actual_time_ms`, que incluye el tiempo de sus entradas. En el nodo
+raíz, es el tiempo del plan completo.
 
 Los planes de join usan el mismo camino. Un nodo de join registra el trabajo de
-su lado derecho. El detalle del join nombra el lado derecho, que no tiene una
-fila aparte. El detalle también puede mostrar datos de ejecución, como
+su lado derecho. El detalle del join nombra el lado derecho. Una tabla
+almacenada en el lado derecho no tiene una fila aparte. Una tabla derivada en el
+lado derecho recibe una fila `derived-table-scan`, con su plan interno. El
+detalle también puede mostrar datos de ejecución, como
 `ran=grace-hash`, y la estimación de la búsqueda del orden de los joins.
 
 ### Renderizado de las propiedades de un plan distribuido {#rendering-distributed-plan-properties}

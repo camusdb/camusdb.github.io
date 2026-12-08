@@ -116,8 +116,8 @@ Then it combines the results in span order. The spans are contiguous and in
 ascending order, and together they cover the full key space. The combined
 stream is the same as the rows of a regular full scan. Operators such as `ORDER BY` and `LIMIT` work as usual above the gather.
 
-CamusDB sends a span to a peer when two conditions are true: another node leads
-the span, and the peer can evaluate the filter of the query.
+CamusDB can send a span to a peer when another node leads the span, and the peer
+can evaluate the filter of the query.
 
 A filter can go to a peer only if it depends on the row alone. These filters
 stay on the coordinator.
@@ -128,10 +128,10 @@ stay on the coordinator.
 | Parameter placeholders | The values are on the coordinator. |
 | Volatile functions such as `NOW()` | Evaluation on different nodes could produce different values. |
 
-These queries also stay on the local node.
+These queries stay on the local node even when another node leads the span.
 
-- An unfiltered scan already streams the pages of a remote span through the
-  coordinator.
+- A scan that has no filter. It already streams the pages of a remote span
+  through the coordinator.
 - A query that can use the [result cache](/docs/query-result-cache). The cache
   needs to record each row that the query scanned.
 

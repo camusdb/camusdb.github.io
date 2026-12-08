@@ -136,8 +136,8 @@ Two replicas can't survive a failure, and four replicas can survive one, the
 same as three. This is why odd numbers work best. A partition that loses its
 majority stops committing. This prevents two copies that disagree. With full
 replication, if you lose most nodes, all partitions stop. With a replication
-factor, the partitions whose replicas you lost stop, and the other partitions
-continue. For more information, see
+factor, the partitions that lost a majority of their replicas stop, and the
+other partitions continue. For more information, see
 [A partition without a majority stops committing](/docs/cluster#a-partition-without-a-majority-stops-committing).
 
 ### Learner and voter {#learner-and-voter}

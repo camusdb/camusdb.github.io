@@ -212,10 +212,11 @@ elements aren't supported.
 
 | LINQ | SQL |
 | --- | --- |
-| `a.Length` / `a.Count()` | `array_length(a)` |
-| `a.Any()` | A length test |
+| `a.Length` / `a.Count()` | `cardinality(a)` |
+| `a.Any()` | `cardinality(a) > 0` |
 | `a.Contains(x)` | `array_contains(a, x)` |
- From EF Core 11, you can map an array with
+
+From EF Core 11, you can map an array with
 `Property(e => e.Tags)` or with `PrimitiveCollection(e => e.Tags)`. Both produce
 the same column and support the same translations.
 
@@ -1085,8 +1086,8 @@ The provider doesn't emulate database features that CamusDB doesn't support:
 The model has these restrictions:
 
 - A key must be a `string`, `Guid`, `short`, `int`, or `long` property.
-- `[ConcurrencyCheck]` is for numeric columns. For a `byte[]` row version, use
-  `[Timestamp]` or `IsRowVersion()`.
+- `[ConcurrencyCheck]` is for `short`, `int`, and `long` properties. For a
+  `byte[]` row version, use `[Timestamp]` or `IsRowVersion()`.
 - Vector embeddings are stored in `BYTES` columns. There isn't a separate vector
   type.
 - A `NUMERIC` value with more significant digits than a .NET `decimal` throws

@@ -237,7 +237,7 @@
     "message": "Revisa un nodo de un vistazo"
   },
   "homepage.shot.dashboard.detail": {
-    "message": "Abre el puerto HTTP de un nodo para ver su estado de salud, su carga, las métricas del motor y las consultas lentas. El dashboard es de solo lectura."
+    "message": "Abre el puerto HTTP de un nodo para ver su estado de salud, las transacciones abiertas y las consultas lentas. También puedes cancelar una consulta o hacer rollback de una transacción inactiva."
   },
   "homepage.shot.dashboard.linkLabel": {
     "message": "Lee la guía del dashboard"

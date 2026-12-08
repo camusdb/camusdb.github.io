@@ -359,8 +359,9 @@ table scans work. The storage layer handles partition ownership and replication.
 
 By default, the node that receives a query executes it, and it reads the remote
 pages over the network. With [distributed queries](/docs/distributed-queries)
-turned on, an eligible scan is split into one fragment for each partition. Each
-fragment is executed on the node that owns the rows. This means that filters
+turned on, an eligible scan is split into one fragment for each
+[span](/docs/concepts#ranges-and-spans), a contiguous range of the table's keys.
+Each fragment is executed on the node that owns the rows. This means that filters
 and aggregates are applied before the data crosses the network.
 
 ## Multi-active availability {#multi-active-availability}

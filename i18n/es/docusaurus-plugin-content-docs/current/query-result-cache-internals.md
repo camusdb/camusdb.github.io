@@ -1,7 +1,7 @@
 ---
 title: Funcionamiento interno de la caché de resultados de consultas
 sidebar_position: 3.16
-translation_source: 15e15286a618bce7a4680ad33bcd620d8f5917c4
+translation_source: 140d1aa88394fcc9d363acdff48d099c2d54660c
 ---
 
 # Funcionamiento interno de la caché de resultados de consultas
@@ -44,8 +44,9 @@ Para una consulta que cumple las condiciones, `QueryExecutor` sigue seis pasos
    `AS OF SYSTEM TIME`. El otro es una lectura en autocommit con el aislamiento
    Serializable por defecto, cuando el
    [sharding por rangos de claves](/docs/key-range-sharding) está desactivado.
-   Para las demás lecturas, CamusDB devuelve filas en vivo y no publica una
-   entrada.
+   Para las demás lecturas con un hint estricto, CamusDB devuelve filas en vivo y
+   no publica una entrada. Una entrada que no es estricta no necesita un
+   snapshot.
 4. **Registra la generación.** Antes de ejecutar la consulta, CamusDB registra
    la generación actual del bucket de las filas de la tabla. Si hay una
    escritura en curso en ese bucket, CamusDB devuelve filas en vivo y no

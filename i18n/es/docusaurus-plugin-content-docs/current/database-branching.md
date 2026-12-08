@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1.6
 description: "Clona una base de datos de CamusDB en un punto en el tiempo sin copiar filas. Prueba migraciones, reproduce bugs o intenta correcciones de datos sin riesgo para la base de datos de origen."
-translation_source: fe4caa518a34723cdb79e61c74bf79984fe7f6ea
+translation_source: fc6cbcb65b8678a6385f84c4d6fe138daa6da423
 ---
 
 # Ramas de base de datos
@@ -435,7 +435,6 @@ Estas operaciones no están disponibles en las ramas.
 - Un merge en la base de datos padre.
 - Las transacciones entre dos ramas.
 - La compactación o el rebase automáticos de las ramas.
-- Un padre nuevo para una rama cuyo padre se eliminó.
 - Una profundidad máxima de ramas.
 
 ## Códigos de error {#error-codes}

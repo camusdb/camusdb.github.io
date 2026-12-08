@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4.25
 description: "Convierte valores bytes a hexadecimal, base64 y texto, lee y cambia bytes y bits individuales, y genera bytes aleatorios. Los nombres y las reglas siguen a PostgreSQL."
-translation_source: f9948559f4dc5ee5d736b655aa5f938a3ca2a509
+translation_source: 74bdab2b1f26bc04ff21c1a6c596d7b4ff2f54df
 ---
 
 # Funciones de bytes
@@ -111,8 +111,8 @@ omites el conjunto, un `string` pierde los espacios en blanco de sus extremos.
 
 ### Límites de `position(part IN x)` {#limits-of-positionpart-in-x}
 
-`IN` tiene más precedencia que los operadores aritméticos. Pon paréntesis
-alrededor de un `part` que usa un operador: `position((a + b) IN x)`.
+El valor `part` puede usar operadores, y no necesita paréntesis:
+`position(a || b IN x)`.
 
 El valor `x` debe ser uno de los siguientes:
 

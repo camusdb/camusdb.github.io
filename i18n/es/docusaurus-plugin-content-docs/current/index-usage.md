@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3.74
-translation_source: 4628b07a19df82d747e7120f07c8d8f4ba31bc21
+translation_source: d353aa542b3fd027a4671f54e0db2ae236b30902
 ---
 
 # Uso de índices
@@ -66,7 +66,7 @@ SHOW INDEX USAGE FROM orders;
 
 La búsqueda es una lectura de `orders_customer_idx`, y devolvió dos entradas.
 Las seis `constraint_reads` de `~pk` son las comprobaciones de la clave primaria
-de las seis inserciones.
+de las seis inserciones. Cada comprobación también suma uno a `entries_read`.
 
 | Columna | Significado |
 | --- | --- |
@@ -74,7 +74,7 @@ de las seis inserciones.
 | `unique` | Si el índice es único. La clave primaria es única. |
 | `reads` | Las lecturas de consultas a través del índice. Una lista `IN` o un sondeo de join en batch cuenta como una sola lectura. |
 | `constraint_reads` | Las lecturas del índice para las comprobaciones de claves únicas y de claves foráneas. |
-| `entries_read` | Las entradas que devolvieron las lecturas de consultas y las lecturas de restricciones. |
+| `entries_read` | Las entradas que encontraron las lecturas de consultas y las comprobaciones de claves foráneas, más una por cada comprobación de una clave única. Una comprobación de una clave única cuenta también cuando no encuentra una entrada. |
 | `last_read_at` | La hora UTC de la última lectura, o `NULL` si no hubo ninguna. |
 | `writes` | Las entradas que el DML insertó o eliminó. Una clave de índice que cambió cuenta dos veces: se elimina la entrada anterior, y se inserta la entrada nueva. Una clave que no cambió cuenta cero. |
 | `tracked_since` | La hora UTC desde la que este nodo hace seguimiento del índice. |

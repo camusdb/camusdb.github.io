@@ -99,8 +99,7 @@ ends.
 
 ### Limits of `position(part IN x)` {#limits-of-positionpart-in-x}
 
-`IN` binds more tightly than the arithmetic operators. Put parentheses around a `part` that uses
-an operator: `position((a + b) IN x)`.
+The value `part` can use operators, and it doesn't need parentheses: `position(a || b IN x)`.
 
 The value `x` must be one of the following:
 

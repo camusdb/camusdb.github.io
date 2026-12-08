@@ -7,9 +7,10 @@ sidebar_position: 3.65
 Performance diagnostics show where a CamusDB node spends its time. They connect
 a slow result in your application to the server stage that caused it.
 
-Diagnostics are opt-in. When you turn them on, the server exports Prometheus
-metrics. With an OTLP endpoint, it also pushes the metrics and sampled traces to
-an OpenTelemetry collector.
+Diagnostics are opt-in. With `diagnostics.enabled` and
+`diagnostics.prometheus_enabled` on, the server exports Prometheus metrics. With
+`diagnostics.enabled` on and an OTLP endpoint, it pushes the metrics and sampled
+traces to an OpenTelemetry collector.
 
 - [Prometheus](https://prometheus.io/) is a monitoring system. It reads numeric
   metrics from an HTTP endpoint at a fixed interval, and it stores them for

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 description: "Cómo funciona CamusDB desde el SQL hasta el disco: una capa SQL relacional sobre una capa de almacenamiento de clave/valor distribuida y transaccional que se encarga del particionado, el consenso y la persistencia."
-translation_source: f21f30683a8337ec549981a29b7c4bc75e1143b2
+translation_source: 2cac3ba1a49bc1244baab1f5dd4d5649aa91d852
 ---
 
 # Arquitectura
@@ -55,9 +55,9 @@ Cada solicitud SQL sigue este camino:
    clave/valor.
 5. [Kahuna](https://kahunakv.github.io/) coordina las lecturas y las escrituras
    transaccionales de clave/valor.
-6. En modo clúster,
-   [Kommander](https://kahunakv.github.io/kommander.github.io/) replica las
-   entradas del log de la partición a través de Raft.
+6. [Kommander](https://kahunakv.github.io/kommander.github.io/) escribe las
+   entradas en el log de la partición. En modo clúster, también las replica a los
+   demás nodos a través de Raft.
 7. Las entradas con commit se aplican al almacenamiento persistente de
    clave/valor. Después de una caída, se reproducen desde el WAL.
 
@@ -73,7 +73,7 @@ flowchart LR
     M --> KV
     subgraph KV["Capa de almacenamiento: conoce las claves"]
         direction TB
-        K["Kahuna<br/>clave/valor transaccional"] -->|modo clúster| R["Kommander<br/>replicación de Raft"]
+        K["Kahuna<br/>clave/valor transaccional"] --> R["Kommander<br/>log de la partición, con replicación<br/>de Raft en modo clúster"]
         R --> S[("Disco<br/>estado de clave/valor y WAL")]
     end
 ```

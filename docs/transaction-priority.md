@@ -175,8 +175,8 @@ when the gate is off:
 - `auto_analyze_max_rows_per_second` (default `50000`) limits the row rate of
   the background statistics scan.
 - `auto_analyze_load_pause_threshold` (default `16`) pauses a background
-  analyze when the number of running foreground transactions is above the
-  threshold. This is checked during the scan.
+  analyze when the number of explicit transactions and HTTP or gRPC requests in
+  progress on the node is above the threshold. This is checked during the scan.
 
 The auto-analyze scan doesn't go through the gate, because it reads committed
 data without a transaction. Only the short write that publishes the statistics

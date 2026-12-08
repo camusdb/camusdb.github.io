@@ -40,7 +40,9 @@ For an eligible query, `QueryExecutor` follows six steps (see
 3. **Check for a snapshot.** A strict entry needs a real HLC snapshot as
    `T_cache`. Two kinds of read have one. One is an `AS OF SYSTEM TIME` read.
    The other is an autocommit read under the Serializable default, when
-   [key-range sharding](/docs/key-range-sharding) is off. For other reads, CamusDB returns live rows and doesn't publish an entry.
+   [key-range sharding](/docs/key-range-sharding) is off. For other reads with a
+   strict hint, CamusDB returns live rows and doesn't publish an entry. An entry
+   that isn't strict doesn't need a snapshot.
 4. **Record the generation.** Before it executes the query, CamusDB records the
    current generation of the table's row bucket. If a write to that bucket is
    in progress, CamusDB returns live rows and doesn't publish, with the reason

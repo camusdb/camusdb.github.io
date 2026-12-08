@@ -115,7 +115,7 @@ cluster, and override it only on the tables that need a different value.
 | `ttl_default_delete_rate_limit` | `100` | `ttl_delete_rate_limit` |
 | `ttl_spans_per_table` | `64` | How many [spans](/docs/concepts#ranges-and-spans) (ranges of the table's keys) a run divides the table into |
 | `ttl_max_concurrent_spans_per_node` | `1` | How many spans one node processes at a time |
-| `ttl_load_pause_threshold` | `16` | How many active foreground transactions pause the sweep |
+| `ttl_load_pause_threshold` | `16` | The sweep pauses while the node has more explicit transactions and HTTP or gRPC requests in progress than this |
 | `ttl_span_lease_ms` | `30000` | The [lease](/docs/concepts#lease) (a claim that expires unless it is renewed) on a span |
 | `ttl_span_lease_renew_interval_ms` | `10000` | How often a worker renews its claim |
 

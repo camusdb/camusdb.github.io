@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4.3
-translation_source: 34e212a489172f5b83603a296d4d4219bd1a4476
+translation_source: 146bb069ba677bd3713db1c4d10c62c942ae64cf
 ---
 
 # Funciones de fecha y hora
@@ -18,8 +18,11 @@ Las funciones reciben valores `DATE` y `DATETIME`, y dos formas de cadena:
 - Un timestamp con un marcador de UTC o un desfase horario (*offset*), como
   `2024-06-15T10:30:00Z` o `2024-06-15T10:30:00+05:00`.
 
-Una cadena de timestamp que no tiene un desfase, como `2024-06-15 10:30:00`,
-devuelve `CADB0400`. Su zona horaria es ambigua. También puedes escribir
+Una cadena de timestamp que no tiene un desfase, como `2024-06-15T10:30:00`,
+devuelve `CADB0400`. Su zona horaria es ambigua. Sin embargo,
+[`CAST` y las funciones de conversión](/docs/functions-conversion) leen esa
+cadena como UTC. Un espacio en lugar de la `T` devuelve `CADB0400` en los dos
+casos. También puedes escribir
 [literales con tipo](/docs/data-types#typed-datetime-literals), como
 `DATE '2024-06-15'`.
 
@@ -238,10 +241,10 @@ SELECT justify_interval(INTERVAL '1 month -1 hour');
 SELECT date_bin(INTERVAL '15 minutes',
   TIMESTAMP '2024-06-15T15:44:17Z',
   TIMESTAMP '2024-06-15T00:00:00Z');
--- 2024-06-15T15:30:00Z
+-- 2024-06-15T15:30:00.0000000Z
 
 SELECT DATE_ADD(DATE '2024-01-31', INTERVAL 1 MONTH);
--- 2024-02-29T00:00:00Z
+-- 2024-02-29T00:00:00.0000000Z
 ```
 
 `age` toma días prestados con la longitud del mes de la fecha más antigua, como
@@ -528,7 +531,5 @@ los argumentos. Para un `DATE`, usa `to_date(text, pattern)`.
 - **Campos comprobados.** MySQL no compara los campos de nombre del día y de
   semana, como `%W`, con una fecha de año, mes y día. CamusDB los compara.
 - **Tipo del resultado.** `str_to_date` devuelve `DATETIME`.
-- **Los nombres no se rellenan.** `%M` y `%W` no rellenan el nombre, como en
-  MySQL.
 - **No soportado.** Estos especificadores no están soportados:
   `%D %k %l %r %T %U %V %w %X %x`.

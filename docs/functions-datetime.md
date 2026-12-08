@@ -16,10 +16,12 @@ The functions take `DATE` and `DATETIME` values, and two string forms:
 - A timestamp with a UTC marker or an offset, such as `2024-06-15T10:30:00Z` or
   `2024-06-15T10:30:00+05:00`.
 
-A timestamp string that doesn't have an offset, such as `2024-06-15 10:30:00`,
-returns `CADB0400`. Its time zone is ambiguous. You can also write
-[typed literals](/docs/data-types#typed-datetime-literals), such as
-`DATE '2024-06-15'`.
+A timestamp string that doesn't have an offset, such as `2024-06-15T10:30:00`,
+returns `CADB0400`. Its time zone is ambiguous. However,
+[`CAST` and the conversion functions](/docs/functions-conversion) read such a
+string as UTC. A space in place of the `T` returns `CADB0400` in both cases. You
+can also write [typed literals](/docs/data-types#typed-datetime-literals), such
+as `DATE '2024-06-15'`.
 
 ## Units {#units}
 
@@ -230,10 +232,10 @@ SELECT justify_interval(INTERVAL '1 month -1 hour');
 SELECT date_bin(INTERVAL '15 minutes',
   TIMESTAMP '2024-06-15T15:44:17Z',
   TIMESTAMP '2024-06-15T00:00:00Z');
--- 2024-06-15T15:30:00Z
+-- 2024-06-15T15:30:00.0000000Z
 
 SELECT DATE_ADD(DATE '2024-01-31', INTERVAL 1 MONTH);
--- 2024-02-29T00:00:00Z
+-- 2024-02-29T00:00:00.0000000Z
 ```
 
 `age` borrows days with the month length of the earlier date, as in PostgreSQL.
@@ -510,6 +512,5 @@ argument types. For a `DATE`, use `to_date(text, pattern)`.
 - **Checked fields.** MySQL doesn't check the day-name and week fields, such as
   `%W`, against a year-month-day date. CamusDB checks them.
 - **Result type.** `str_to_date` returns `DATETIME`.
-- **Names aren't padded.** `%M` and `%W` don't pad the name, as in MySQL.
 - **Not supported.** These specifiers aren't supported:
   `%D %k %l %r %T %U %V %w %X %x`.

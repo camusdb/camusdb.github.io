@@ -316,7 +316,7 @@ const screenshots = [
     label: translate({id: 'homepage.shot.dashboard.label', message: 'Dashboard'}),
     title: translate({id: 'homepage.shot.dashboard.title', message: 'Check a node at a glance'}),
     detail:
-      translate({id: 'homepage.shot.dashboard.detail', message: 'Open the HTTP port of a node to see its health, load, engine metrics, and slow queries. The dashboard is read-only.'}),
+      translate({id: 'homepage.shot.dashboard.detail', message: 'Open the HTTP port of a node to see its health, open transactions, and slow queries. You can also cancel a query or roll back an idle transaction.'}),
     light: '/img/screenshots/dashboard-light.webp',
     dark: '/img/screenshots/dashboard-dark.webp',
     link: '/docs/operator-dashboard',

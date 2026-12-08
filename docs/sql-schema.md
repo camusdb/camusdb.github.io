@@ -277,7 +277,7 @@ is available. A regular drop in a root database retains the table as a
 recoverable orphan for the configured retention window.
 
 To see the recoverable tables of the current database, use
-`SHOW ORPHAN TABLES`. To recover one under a new name, use `RELINK TO` with its
+`SHOW ORPHAN TABLES`. To recover one under any free name, use `RELINK TO` with its
 orphan ID.
 
 ```camussql

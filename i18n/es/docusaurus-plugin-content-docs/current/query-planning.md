@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3.1
-translation_source: d0f04002a05145be57bbde33f3605c2a50321330
+translation_source: f3db48f81b579ddcae4de347fa6199e8f7984493
 ---
 
 # Planificación de consultas
@@ -438,9 +438,9 @@ anchas, a cambio de un buffer por cada worker y de más lecturas concurrentes de
 almacenamiento.
 
 En un clúster, un scan completo elegible puede ejecutar un fragmento para cada
-[partición](/docs/concepts#partition), en el nodo que tiene esas filas. Los
-filtros y los agregados se aplican antes de que las filas crucen la red. Esto
-está desactivado por defecto. Consulta
+[span](/docs/concepts#ranges-and-spans), un rango contiguo de las claves de la
+tabla, en el nodo que tiene esas filas. Los filtros y los agregados se aplican
+antes de que las filas crucen la red. Esto está desactivado por defecto. Consulta
 [Consultas distribuidas](/docs/distributed-queries).
 
 ## Joins {#joins}

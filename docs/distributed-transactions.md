@@ -236,12 +236,11 @@ timestamp in this form, for example `"causalToken": {"n": 1, "l": 1795120912682,
 When a transaction starts, Kahuna gives it an HLC transaction id. This start
 timestamp identifies the transaction until it ends.
 
-At commit, Kahuna computes a new commit timestamp. It is at least as new as the
-start timestamp, and as new as each value that the transaction changed or
-depended on. This means that if transaction B depends on effects newer than the
-start of transaction A, the commit timestamp of B moves forward to match. B
-can't commit with an older timestamp, because that would break the serial
-order.
+At commit, Kahuna computes a new commit timestamp. It is newer than the start
+timestamp, and newer than each value that the transaction changed or depended
+on. This means that if transaction B reads a value that transaction A committed
+after B started, the commit timestamp of B moves forward, past the commit
+timestamp of A. An older timestamp would break the serial order.
 
 ## Retryable failures {#retryable-failures}
 

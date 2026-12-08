@@ -3,8 +3,9 @@
 // camus-cli from a fresh, seeded CamusDB node, frames them, and writes them to
 // static/img/screenshots/.
 //
-// Requirements: the camusdb, camus-cli and camusdb-webconsole .NET tools, vhs (brew install vhs),
-// cwebp (brew install webp) and the Playwright Chromium browser (npx playwright install chromium).
+// Requirements: the camusdb (0.19.1 or later, for the dashboard), camus-cli and camusdb-webconsole
+// .NET tools, vhs (brew install vhs), cwebp (brew install webp) and the Playwright Chromium browser
+// (npx playwright install chromium).
 //
 // Usage: npm run screenshots [-- --only=webconsole,dashboard,cli,tui] [-- --png]
 //                            [-- --webconsole-project=<path>]
@@ -18,6 +19,7 @@ import net from 'node:net';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from '@playwright/test';
+import {admin, demoConfig, demoEnv, login, startDashboardDemo} from './dashboard-demo.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -30,7 +32,7 @@ const outDir = path.join(repo, 'static/img/screenshots');
 const dataDir = '/tmp/camusdb-screenshots';
 const endpoint = 'http://localhost:5095';
 const consoleUrl = 'http://127.0.0.1:5164';
-const ports = [5095, 5096, 5164];
+const ports = [5095, 5096, 5164, 7070];
 
 const scale = 2;
 const viewport = {width: 1440, height: 900};
@@ -58,6 +60,20 @@ FROM orders
 WHERE customer_id IN (SELECT id FROM customers WHERE country = 'US')
 ORDER BY total DESC
 LIMIT 5;`;
+
+// The views of the operator dashboard, in capture order. Activity comes last, so its transactions
+// have some age. `row` opens the details of the first row with that text. `wide` collapses the
+// sidebar, so the table keeps more of its columns next to the details.
+const dashboardShots = [
+  {name: 'dashboard', route: 'overview', ready: '#tile-slow tbody tr', height: 900},
+  {name: 'dashboard-slow-queries', route: 'slow-queries', row: 'WHERE order_id = 4211', height: 860, wide: true},
+  {name: 'dashboard-databases', route: 'databases/shop', ready: '#databases-drawer tbody tr', height: 860},
+  // Rates need two readings.
+  {name: 'dashboard-metrics', route: 'metrics', ready: '#metrics-table .metric-value:has-text("/s")', height: 860},
+  {name: 'dashboard-statements', route: 'activity/statements', row: 'ORDER BY order_id', height: 860, wide: true},
+  {name: 'dashboard-transactions', route: 'activity/transactions', ready: '#transactions-table tbody tr', height: 660},
+  {name: 'dashboard-kill', route: 'activity/transactions', row: 'checkout_api', press: 'Kill transaction', height: 860, wide: true},
+];
 
 // Opens in the TUI editor through its scratch file, so the tape does not need to type it.
 const tuiSql = `SELECT p.name, SUM(i.quantity) AS units
@@ -122,7 +138,13 @@ function stopChildren() {
   }
 }
 
-async function startStack() {
+async function stopStack() {
+  stopChildren();
+  await waitFor('the processes to stop', () => children.every((child) => child.exitCode !== null || child.signalCode !== null));
+  children.length = 0;
+}
+
+async function startNode(configText, logName, env = {}) {
   for (const port of ports) {
     if (await portInUse(port))
       throw new Error(`Port ${port} is in use. Stop the CamusDB node or web console that uses it, then run again.`);
@@ -133,10 +155,14 @@ async function startStack() {
 
   // An explicit config keeps ~/.camusdb/config.yml and ./camusdb.yml out of the demo node.
   const config = path.join(work, 'camusdb.yml');
-  fs.writeFileSync(config, `mode: standalone\ndata_dir: ${dataDir}\n`);
+  fs.writeFileSync(config, configText);
 
   log('starting CamusDB node');
-  start('camusdb', ['--config', config, '--memory-profile', 'dev'], 'camusdb.log', {cwd: work});
+  start('camusdb', ['--config', config, '--memory-profile', 'dev'], logName, {cwd: work, env: {...childEnv, ...env}});
+}
+
+async function startStack() {
+  await startNode(`mode: standalone\ndata_dir: ${dataDir}\n`, 'camusdb.log');
   await waitFor('the CamusDB node', () => {
     const r = spawnSync('camus-cli', ['-e', 'SELECT 1'], {encoding: 'utf8'});
     return r.status === 0 && !/Exception/.test(r.stdout + r.stderr);
@@ -250,12 +276,16 @@ async function captureWebConsolePage(page, theme) {
   await orders.locator('.schema-expand-btn').click();
   await page.getByText('customer_id', {exact: true}).first().waitFor();
 
+  // The first run on a new node includes its startup cost, so the capture shows the second one.
   await setEditor(page, querySql);
   await runStatement(page);
+  await runStatement(page);
   await page.mouse.move(0, viewport.height - 1);
+  await page.waitForTimeout(500);
   await page.screenshot({path: path.join(raw, `webconsole-query-${theme}.png`)});
 
   await setEditor(page, planSql);
+  await runStatement(page);
   await runStatement(page);
   const graph = page.locator('.results-view-toggle button', {hasText: 'Graph'});
   if (!await graph.count())
@@ -265,9 +295,22 @@ async function captureWebConsolePage(page, theme) {
   // The graph opens with an operator selected, so the inspector is part of the capture.
   await page.locator('.pg-svg').waitFor();
   await page.locator('.pg-inspector').waitFor();
-  await page.waitForTimeout(500);
   await page.mouse.move(0, viewport.height - 1);
+  await page.waitForTimeout(500);
   await page.screenshot({path: path.join(raw, `webconsole-plan-${theme}.png`)});
+}
+
+// The dashboard gets its own node, with authentication on and a demo load. Returns the function
+// that stops the load.
+async function startDashboardStack() {
+  await startNode(demoConfig(dataDir), 'camusdb-dashboard.log', demoEnv);
+  await waitFor('the CamusDB node', () => login(endpoint, admin.user, admin.password), 120_000);
+
+  log('seeding the databases and starting the load');
+  const env = {...childEnv, CAMUS_PASSWORD: admin.password};
+  run('camus-cli', ['-u', admin.user, '-e', 'CREATE DATABASE IF NOT EXISTS shop'], {env});
+  run('camus-cli', ['shop', '-u', admin.user, '-f', path.join(here, 'seed.sql')], {env});
+  return startDashboardDemo(endpoint);
 }
 
 async function captureDashboard(browser) {
@@ -275,17 +318,50 @@ async function captureDashboard(browser) {
     // The dashboard's content security policy blocks the injected style tag; bypass it in this
     // throwaway browser only.
     const context = await browser.newContext({
-      viewport: {width: 1440, height: 1000}, deviceScaleFactor: scale, locale: 'en-US', colorScheme: theme, bypassCSP: true,
+      viewport: {width: 1440, height: 900}, deviceScaleFactor: scale, locale: 'en-US', colorScheme: theme, bypassCSP: true,
     });
     const page = await context.newPage();
-    await page.goto(`${endpoint}/`);
-    await page.getByText('Ready', {exact: true}).first().waitFor();
-    await hideNoise(page);
-    // The panels load on their own schedule; give the slowest one time to fill in.
-    await page.waitForTimeout(3000);
-    await page.screenshot({path: path.join(raw, `dashboard-${theme}.png`)});
+    page.setDefaultTimeout(20_000);
+    try {
+      await page.goto(`${endpoint}/SignIn`);
+      await page.locator('#user').fill(admin.user);
+      await page.locator('#password').fill(admin.password);
+      await page.locator('#submit').click();
+      await page.getByText('Ready', {exact: true}).first().waitFor();
+      if (!await page.locator('.side-nav').count())
+        throw new Error('This server has the old one-page dashboard. Update CamusDB.Server to 0.19.1 or later.');
+      for (const shot of dashboardShots)
+        await captureDashboardView(page, shot, theme);
+    } catch (error) {
+      await page.screenshot({path: path.join(work, `dashboard-error-${theme}.png`)});
+      throw error;
+    }
     await context.close();
   }
+}
+
+async function captureDashboardView(page, shot, theme) {
+  await page.setViewportSize({width: 1440, height: shot.height});
+  await page.evaluate((wide) => localStorage.setItem('camus-side', wide ? 'collapsed' : 'expanded'), !!shot.wide);
+  // A new load of the page for each view, because a change of the hash alone keeps the open row.
+  await page.goto('about:blank');
+  await page.goto(`${endpoint}/#/${shot.route}`);
+  await hideNoise(page);
+  await page.locator('#top-status').getByText('Ready', {exact: true}).waitFor();
+
+  const split = page.locator('.view:not([hidden]) .split:not([hidden])');
+  if (shot.row)
+    await split.locator('tbody tr.selectable', {hasText: shot.row}).first().click();
+  if (shot.press) {
+    await split.locator('.drawer').getByRole('button', {name: shot.press, exact: true}).click();
+    await split.locator('.confirm-go').waitFor();
+  }
+  if (shot.ready)
+    await page.locator(shot.ready).first().waitFor();
+
+  await page.mouse.move(0, shot.height - 1);
+  await page.waitForTimeout(700);
+  await page.screenshot({path: path.join(raw, `${shot.name}-${theme}.png`)});
 }
 
 function captureTape(name) {
@@ -338,11 +414,12 @@ async function main() {
   fs.mkdirSync(raw, {recursive: true});
   fs.mkdirSync(outDir, {recursive: true});
 
-  await startStack();
-
   const browser = await chromium.launch();
   const shots = [];
   try {
+    if (wanted('webconsole') || wanted('cli') || wanted('tui'))
+      await startStack();
+
     if (wanted('webconsole')) {
       log('capturing the web console');
       await captureWebConsole(browser);
@@ -352,19 +429,27 @@ async function main() {
       }
     }
 
-    if (wanted('dashboard')) {
-      log('capturing the operator dashboard');
-      await captureDashboard(browser);
-      for (const theme of themes)
-        shots.push({name: `dashboard-${theme}`, kind: 'browser', theme, label: 'localhost:5095'});
-    }
-
     for (const [name, label] of [['cli', 'camus-cli shop'], ['tui', 'camus-cli shop --tui']]) {
       if (!wanted(name))
         continue;
       log(`recording the ${name} tape`);
       captureTape(name);
       shots.push({name, kind: 'terminal', theme: 'dark', label});
+    }
+
+    if (wanted('dashboard')) {
+      await stopStack();
+      const stopLoad = await startDashboardStack();
+      log('capturing the operator dashboard');
+      try {
+        await captureDashboard(browser);
+      } finally {
+        await stopLoad();
+      }
+      for (const theme of themes) {
+        for (const {name} of dashboardShots)
+          shots.push({name: `${name}-${theme}`, kind: 'browser', theme, label: 'localhost:5095'});
+      }
     }
 
     log('framing');

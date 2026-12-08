@@ -91,13 +91,14 @@ DROP TABLE orders;
 - `SHOW DATABASES` and `SHOW TABLES` don't list the object.
 - Queries against the dropped object return an error.
 - The orphan retains the table definition and data.
-- You can recover the orphan under a new name with `RELINK TO`.
+- You can recover the orphan with `RELINK TO`, under its former name or under
+  another free name.
 
 ```mermaid
 stateDiagram-v2
     state "Live object" as Live
     state "Orphan (recoverable)" as Orphan
-    state "Recovered under a new name" as Recovered
+    state "Recovered under a free name" as Recovered
     state "Permanently deleted" as Gone
     [*] --> Live
     Live --> Orphan: DROP
@@ -126,7 +127,7 @@ different name.
 You can run `SHOW ORPHAN DATABASES` from any connection. It doesn't need a
 current database.
 
-To recover the database, create it under a new name with the orphan ID.
+To recover the database, create it under any free name with the orphan ID.
 
 ```camussql
 CREATE DATABASE sales_recovered RELINK TO '7';
@@ -147,7 +148,7 @@ USE sales;
 SHOW ORPHAN TABLES;
 ```
 
-Recover the table under a new name.
+Recover the table under any free name.
 
 ```camussql
 CREATE TABLE orders_recovered RELINK TO 'A0';

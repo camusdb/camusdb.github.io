@@ -84,7 +84,7 @@ a server:
 | `--connection-options` | None | Extra connection-string pairs for each connection, such as `CoalescingDelay=0;ChannelPoolSize=4`. They're recorded in `manifest.json`. |
 | `--routing-mode` | Driver default | Learned statement routing: `Off`, `Learned`, or `Auto`. The driver default is `Auto`, which takes effect when `--routing-nodes` maps two or more different endpoints. |
 | `--routing-nodes` | None | A map from server node identities to endpoint pool members, such as `node-a:7070=http://a:5095,node-b:7070=http://b:5095`. |
-| `--request-timeout` | Client default | The timeout in seconds for each request. |
+| `--request-timeout` | Client default | The timeout in seconds for each request. For `run` with `--workload tpch`, the default is `600`. |
 
 `init` also takes `--batch`, the rows in each seeding transaction (default
 `500`). With `--workload tpch` or `--workload tpcc`, it also loads the tables of
@@ -368,7 +368,8 @@ be compared with a published tpmC.
 
 ## Output files {#output-files}
 
-A successful run writes the following files:
+A run writes the files in this table, also when a check fails. It writes
+`reconciliation.json` after the checks, and the other files before them.
 
 | File | Contents |
 | --- | --- |

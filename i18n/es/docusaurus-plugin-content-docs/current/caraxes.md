@@ -1,6 +1,6 @@
 ---
 sidebar_position: 7.4
-translation_source: c379df6a5915c1f658b3cb44dc50b6976328b314
+translation_source: 8edd0438679b3e40963a1ec385e5f2f7a0c03d4b
 ---
 
 # Pruebas de caos con Caraxes
@@ -478,7 +478,8 @@ Un escenario pasa cuando se cumplen las tres condiciones.
 
 - El workload aceptó la ejecución, y sus verificaciones de corrección se
   cumplieron.
-- La ejecución no tuvo errores internos. En un escenario con un bloque
+- La ejecución no tuvo errores internos. Esta condición se aplica a los
+  escenarios que no tienen un bloque `nemesis`. En un escenario con un bloque
   `nemesis`, los errores internos se reportan en `errors.json`, y no hacen
   fallar la ejecución por sí solos.
 - Todas las reglas de `checks` pasaron.

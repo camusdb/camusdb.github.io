@@ -1,6 +1,6 @@
 ---
 sidebar_position: 8.5
-translation_source: 8ae59b8d0117153951e916286fc52e58c595353a
+translation_source: 4707ddbab88e026dc5961a0f6dfd082ca8748204
 ---
 
 # Ajustes del clúster en tiempo de ejecución
@@ -95,8 +95,8 @@ no intervienen.
 
 CamusDB valida la configuración resultante antes de aplicar el cambio. Esto
 incluye reglas que involucran dos ajustes, como un intervalo de renovación de un
-lease que debe ser más corto que el lease. Un valor no válido devuelve un error
-que nombra los dos ajustes, y el cambio no se escribe.
+lease que debe ser más corto que el lease. Un valor que incumple una regla así
+devuelve un error que nombra los dos ajustes, y el cambio no se escribe.
 
 ```mermaid
 sequenceDiagram
@@ -202,10 +202,10 @@ distinguirlos:
 
 | Sentencia | Error | Solución |
 | --- | --- | --- |
-| `SET CLUSTER SETTING no_such_setting = 1` | `CADB0400` Unknown cluster setting | Revisa cómo está escrita la clave. |
-| `SET CLUSTER SETTING data_dir = '/elsewhere'` | `CADB0400` Setting is restart-class | Edita la configuración y reinicia el nodo. |
-| `SET CLUSTER SETTING max_mutations_per_transaction = banana` | `CADB0400` Invalid value for the setting | Usa un valor del tipo del ajuste. |
-| `SET CLUSTER SETTING ttl_span_lease_renew_interval_ms = 999999999` | `CADB0600` `InvalidConfig` | El mensaje nombra los dos ajustes de la regla. Cambia uno de ellos. |
+| `SET CLUSTER SETTING no_such_setting = 1` | `CADB0400` `Unknown cluster setting 'no_such_setting'` | Revisa cómo está escrita la clave. |
+| `SET CLUSTER SETTING data_dir = '/elsewhere'` | `CADB0400` `Setting 'data_dir' is restart-class: ...` | Edita la configuración y reinicia el nodo. |
+| `SET CLUSTER SETTING max_mutations_per_transaction = banana` | `CADB0400` `Invalid value 'banana' for cluster setting 'max_mutations_per_transaction': ...` | Usa un valor del tipo del ajuste. |
+| `SET CLUSTER SETTING ttl_span_lease_renew_interval_ms = 999999999` | `CADB0600` `'ttl_span_lease_renew_interval_ms' (999999999) must be < 'ttl_span_lease_ms' (30000)` | El mensaje nombra los dos ajustes de la regla. Cambia uno de ellos. |
 
 Una clave `kahuna.*` también devuelve el error de un ajuste restart.
 
@@ -226,10 +226,9 @@ puede discrepar del clúster.
 
 ## Permisos {#permissions}
 
-Con la autenticación activada, las tres sentencias necesitan un superusuario.
-Los demás usuarios reciben `CADB0517`
-`InsufficientPrivilege`. `SHOW CLUSTER SETTINGS` necesita el mismo privilegio
-que [`SHOW VARIABLES`](/docs/show-variables).
+Con la autenticación activada, las tres sentencias necesitan un superusuario,
+igual que [`SHOW VARIABLES`](/docs/show-variables). Los demás usuarios reciben
+`CADB0517` `InsufficientPrivilege`.
 
 Con la autenticación desactivada, cualquiera que llame puede ejecutar las tres
 sentencias.

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8.5
 description: "Extiende CamusDB con funciones escalares, funciones de tabla, agregados, triggers y procedimientos transaccionales de C# que llamas desde SQL, sin un servicio de red adicional."
-translation_source: 9c2f113447b6cbda85573f9cd3338f82e6c48cd4
+translation_source: 25aab93ff1aead7dfc0bd284f7f42efe8d336973
 ---
 
 # Extensiones de C#
@@ -1156,7 +1156,7 @@ SHOW EXTENSIONS;
 | --- | --- |
 | `available` | El nodo carga el build, y esta base de datos no lo usa. |
 | `installed` | Esta base de datos usa este build, y el nodo lo carga. |
-| `missing` | Esta base de datos usa un build que el nodo no puede ejecutar. |
+| `missing` | Esta base de datos usa un build que el nodo no cargó. El nodo no tiene la DLL de esa versión, o sus archivos tienen un hash diferente. |
 
 La sentencia muestra el estado de un nodo, y necesita un superusuario. Para
 encontrar despliegues inconsistentes, compara `sha256` entre los nodos. Si no hay

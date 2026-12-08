@@ -406,9 +406,9 @@ improves decode throughput on wide rows, at the cost of one buffer for each
 worker and more concurrent storage reads.
 
 In a cluster, an eligible full scan can execute one fragment for each
-[partition](/docs/concepts#partition), on the node that has those rows. Filters
-and aggregates are applied before rows cross the network. This is off by
-default. See [Distributed queries](/docs/distributed-queries).
+[span](/docs/concepts#ranges-and-spans), a contiguous range of the table's keys,
+on the node that has those rows. Filters and aggregates are applied before rows
+cross the network. This is off by default. See [Distributed queries](/docs/distributed-queries).
 
 ## Joins {#joins}
 

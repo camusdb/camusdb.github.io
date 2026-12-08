@@ -562,10 +562,11 @@ physical  table-scan  table=orders
 has fewer rows than the estimate of `line_items`. The planner selects the build side
 from the estimates. The right input doesn't have a separate scan row.
 
-If the build side is larger than `hash_join_max_build_rows` (default 1,000,000)
-or `hash_join_max_build_bytes`, the join uses
-[spill to disk](/docs/spill-to-disk). With spill to disk off, it executes as a
-nested loop for that query.
+If the build side is larger than `spill_threshold_rows` (default 500,000) or
+`spill_threshold_bytes`, the join uses [spill to disk](/docs/spill-to-disk).
+With spill to disk off, the limits are `hash_join_max_build_rows` (default
+1,000,000) and `hash_join_max_build_bytes`. Above either limit, the join
+executes as a nested loop for that query.
 
 ### Merge join with join-key indexes on both sides {#merge-join-with-join-key-indexes-on-both-sides}
 

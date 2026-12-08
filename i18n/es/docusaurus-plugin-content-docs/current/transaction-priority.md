@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3.05
-translation_source: 8f7724f7ebd93414756047c860b7c3b29196199e
+translation_source: 6d2f0b9b337643a477c6587c1aa786633c348eaf
 ---
 
 # Prioridad de las transacciones
@@ -187,8 +187,9 @@ funcionan cuando la compuerta está desactivada:
 - `auto_analyze_max_rows_per_second` (por defecto `50000`) limita el ritmo de
   filas del scan de estadísticas en segundo plano.
 - `auto_analyze_load_pause_threshold` (por defecto `16`) pausa un analyze en
-  segundo plano cuando el número de transacciones en primer plano que se están
-  ejecutando supera el umbral. Esto se comprueba durante el scan.
+  segundo plano cuando el número de transacciones explícitas y de solicitudes
+  HTTP o gRPC en curso en el nodo supera el umbral. Esto se comprueba durante el
+  scan.
 
 El scan del auto-analyze no pasa por la compuerta, porque lee datos con commit
 confirmado sin una transacción. Solo la escritura corta que publica las

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-translation_source: c37bf12940af2a39027f6c03e0f6a2b25a7b4f79
+translation_source: ac4bfa1e37bd2209a2ebf79d051c99c321b96c87
 ---
 
 # Códigos de error
@@ -108,7 +108,7 @@ indican corrupción o un estado interno inesperado. Consulta
 | `CADB0508` | `DatabaseHasLiveDescendants` | `DROP DATABASE` de una base de datos con ramas vivas. Elimina primero las ramas. |
 | `CADB0509` | `TransactionFinalizeUnresolved` | Un `COMMIT` o un `ROLLBACK` no tiene una respuesta final después de los reintentos internos. Envía de nuevo la misma solicitud en la misma transacción. No vuelvas a ejecutar el trabajo. |
 | `CADB0510` | `OrphanNotFound` | Un `RELINK TO` o una eliminación definitiva (*reclaim*) nombra un ID de objeto huérfano que no existe, o que ya se recuperó o se eliminó definitivamente. |
-| `CADB0511` | `CommentTooLong` | Un comentario tiene más de 65,535 caracteres. |
+| `CADB0511` | `CommentTooLong` | Un comentario tiene más de 65,535 unidades de código UTF-16. |
 | `CADB0512` | `UserAlreadyExists` | `CREATE USER` nombra un usuario que ya existe, y la sentencia no tiene `IF NOT EXISTS`. |
 | `CADB0513` | `UserDoesNotExist` | Una sentencia de usuarios o un GRANT nombra un usuario que no existe. `GRANT` no crea usuarios. |
 | `CADB0514` | `UnsupportedAuthPlugin` | `IDENTIFIED WITH` nombra un plugin no admitido. Solo se admite `sha256_password`. |
@@ -181,7 +181,7 @@ la referencia completa.
 | --- | --- | --- |
 | `CADB0700` | `BackupNotConfigured` | Se pidió un backup o una restauración, pero `kahuna.backup_dir` no está definido. Los backups se activan de forma explícita. |
 | `CADB0701` | `BackupChainInvalid` | Una cadena de backups no empieza en un backup completo, tiene un hueco o un enlace roto con su padre, o contiene un ciclo. |
-| `CADB0702` | `BackupNeedsFullBackup` | El padre de un backup incremental quedó por debajo del límite inferior de retención. No es posible un incremento contiguo. |
+| `CADB0702` | `BackupNeedsFullBackup` | Reservado, y no se devuelve en la práctica. Cuando un backup incremental no es posible, CamusDB [hace un backup completo](/docs/backup-and-restore#verification-and-a-fallback-for-an-incremental-backup). |
 | `CADB0703` | `RestorePointOutOfWindow` | El punto de restauración pedido está fuera de la cobertura recuperable de la cadena. |
 | `CADB0704` | `RestoreFailed` | Una restauración falló al copiar la imagen base o al reproducir el [write-ahead log (WAL)](/docs/concepts#wal). |
 | `CADB0705` | `BackupParentMissing` | El backup padre que nombra una solicitud incremental no existe. |

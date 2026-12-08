@@ -90,8 +90,8 @@ decides the winner, and the nodes' clocks play no part.
 
 CamusDB validates the resulting configuration before it applies the change.
 This includes rules that involve two settings, such as a lease renew interval
-that must be shorter than its lease. An invalid value returns an error that
-names both settings, and the change isn't written.
+that must be shorter than its lease. A value that breaks such a rule returns an
+error that names both settings, and the change isn't written.
 
 ```mermaid
 sequenceDiagram
@@ -195,10 +195,10 @@ apart:
 
 | Statement | Error | Fix |
 | --- | --- | --- |
-| `SET CLUSTER SETTING no_such_setting = 1` | `CADB0400` Unknown cluster setting | Check the spelling of the key. |
-| `SET CLUSTER SETTING data_dir = '/elsewhere'` | `CADB0400` Setting is restart-class | Edit the configuration and restart the node. |
-| `SET CLUSTER SETTING max_mutations_per_transaction = banana` | `CADB0400` Invalid value for the setting | Use a value of the setting's type. |
-| `SET CLUSTER SETTING ttl_span_lease_renew_interval_ms = 999999999` | `CADB0600` `InvalidConfig` | The message names both settings in the rule. Change one of them. |
+| `SET CLUSTER SETTING no_such_setting = 1` | `CADB0400` `Unknown cluster setting 'no_such_setting'` | Check the spelling of the key. |
+| `SET CLUSTER SETTING data_dir = '/elsewhere'` | `CADB0400` `Setting 'data_dir' is restart-class: ...` | Edit the configuration and restart the node. |
+| `SET CLUSTER SETTING max_mutations_per_transaction = banana` | `CADB0400` `Invalid value 'banana' for cluster setting 'max_mutations_per_transaction': ...` | Use a value of the setting's type. |
+| `SET CLUSTER SETTING ttl_span_lease_renew_interval_ms = 999999999` | `CADB0600` `'ttl_span_lease_renew_interval_ms' (999999999) must be < 'ttl_span_lease_ms' (30000)` | The message names both settings in the rule. Change one of them. |
 
 A `kahuna.*` key also returns the restart-class error.
 
@@ -218,10 +218,9 @@ the cluster.
 
 ## Permissions {#permissions}
 
-With authentication enabled, the three statements require a superuser. Other
-users get `CADB0517`
-`InsufficientPrivilege`. `SHOW CLUSTER SETTINGS` requires the same privilege as
-[`SHOW VARIABLES`](/docs/show-variables).
+With authentication enabled, the three statements require a superuser, as
+[`SHOW VARIABLES`](/docs/show-variables) does. Other users get `CADB0517`
+`InsufficientPrivilege`.
 
 With authentication disabled, any caller can run the three statements.
 

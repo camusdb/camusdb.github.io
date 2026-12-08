@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1.8
-translation_source: ddc8c02656f75dd71ac5e40399ab37e9aeda07cf
+translation_source: 2946fbd7c2ba90b3e20eb72dc9d894c60c7bf12e
 ---
 
 # Buenas prácticas
@@ -184,8 +184,8 @@ ninguna consulta usa.
 Una fila es la unidad de almacenamiento y de versionado. Una actualización de
 una columna escribe una versión nueva de la fila.
 
-Los valores `STRING`, `BYTES` y `ARRAY` grandes se mueven fuera de la fila. Con
-la estrategia por defecto, `EXTENDED`, un valor igual o mayor que
+Los valores `STRING`, `BYTES`, `JSONB` y `ARRAY` grandes se mueven fuera de la
+fila. Con la estrategia por defecto, `EXTENDED`, un valor igual o mayor que
 `large_value_threshold_bytes` (2048 bytes por defecto) se guarda bajo una clave
 aparte. Una actualización que no cambia esa columna no vuelve a escribir el
 valor. Esto significa que no necesitas una tabla aparte para un valor grande.

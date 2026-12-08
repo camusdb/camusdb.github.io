@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4.15
-translation_source: bd253cb3373a255f48cf421ae9348795863bd58c
+translation_source: 942ddd11870b5fbed66b532d160171c4afb38fa7
 ---
 
 # Funciones de sesión
@@ -77,7 +77,12 @@ Un `DEFAULT` es para generadores que se ejecutan una vez por cada fila, como
 `gen_id()` y `now()`. Escribe el valor de la sesión en la sentencia:
 
 ```camussql
-INSERT INTO orders (id, owner) VALUES (gen_id(), current_user());
+CREATE TABLE tickets (
+  id OID PRIMARY KEY NOT NULL DEFAULT (gen_id()),
+  owner STRING(64)
+);
+
+INSERT INTO tickets (owner) VALUES (current_user());
 ```
 
 ## is_superuser() no necesita privilegios {#is_superuser-needs-no-privilege}

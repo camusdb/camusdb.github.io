@@ -1,6 +1,6 @@
 ---
 sidebar_position: 5
-translation_source: 9b32df319bc548937f5edc5b530c6738f08ea52e
+translation_source: 3c783fff3e075c4df5d2737b289baa3f190b1fdd
 ---
 
 # Reintentos y conflictos
@@ -21,13 +21,14 @@ necesitas escribir el bucle de reintentos ni el backoff.
 | [Python](/docs/python-driver#transactions-and-retries) | `camusdb.run_transaction(...)` | Inicia la transacción y hace commit, y ejecuta el callback de nuevo después de un conflicto reintentable. `camusdb.aio.run_transaction(...)` es la forma para asyncio. |
 
 Por defecto, los helpers hacen como máximo cinco intentos, incluido el primero.
-Los tres helpers usan la misma espera antes de cada reintento: 20 ms antes del
-primer reintento, y después 40, 80, 160 y 320 ms. La espera se duplica hasta
-400 ms, con un jitter aleatorio del 25%. Cuando se agotan los intentos, o el
-error no es reintentable, el helper lanza el error.
+Esto significa que hay como máximo cuatro reintentos, después de esperas de 20,
+40, 80 y 160 ms. Si permites más intentos, la espera se duplica hasta 400 ms.
+Cada espera tiene un jitter aleatorio del 25%. Los tres helpers usan estas
+esperas. Cuando se agotan los intentos, o el error no es reintentable, el helper
+lanza el error.
 
 Antes de `CamusDB.Client` 0.19.10 y `camusdb-py` 0.2.6, los helpers de .NET y
-de Python esperan 40 ms antes del primer reintento.
+de Python esperaban 40 ms antes del primer reintento.
 
 Una sentencia o una transacción que gestionas directamente no se repite. Usa un
 helper alrededor de la operación de negocio completa.

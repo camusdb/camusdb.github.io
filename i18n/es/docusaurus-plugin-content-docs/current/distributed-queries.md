@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3.3
-translation_source: 0f7214dda75e3206089300a6d307b893be2ec5f8
+translation_source: 33aaa6950aaabd89f3d3641e3e3e1cb6006e99ab
 ---
 
 # Consultas distribuidas
@@ -129,8 +129,8 @@ completo. El stream combinado es igual a las filas de un scan completo normal.
 Los operadores como `ORDER BY` y `LIMIT` funcionan como siempre por encima del
 gather.
 
-CamusDB envía un span a un par cuando se cumplen dos condiciones: otro nodo es
-el líder del span, y el par puede evaluar el filtro de la consulta.
+CamusDB puede enviar un span a un par cuando otro nodo es el líder del span, y el
+par puede evaluar el filtro de la consulta.
 
 Un filtro puede ir a un par solo si depende únicamente de la fila. Estos filtros
 se quedan en el coordinador.
@@ -141,9 +141,10 @@ se quedan en el coordinador.
 | Placeholders de parámetros | Los valores están en el coordinador. |
 | Funciones volátiles como `NOW()` | La evaluación en distintos nodos podría producir valores distintos. |
 
-Estas consultas también se quedan en el nodo local.
+Estas consultas se quedan en el nodo local aunque otro nodo sea el líder del
+span.
 
-- Un scan sin filtro ya transmite las páginas de un span remoto a través del
+- Un scan sin filtro. Ya transmite las páginas de un span remoto a través del
   coordinador.
 - Una consulta que puede usar la [caché de resultados](/docs/query-result-cache).
   La caché necesita registrar cada fila que leyó el scan de la consulta.

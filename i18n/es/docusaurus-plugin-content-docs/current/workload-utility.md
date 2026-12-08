@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3.3
 description: "CamusDB.Workload genera un workload repetible de lecturas y escrituras, comprueba los datos después de la ejecución y escribe resultados que puedes comparar entre builds o configuraciones."
-translation_source: fb8fae0b44dbe727be2786e12ab63e2c7ff08298
+translation_source: 3fe4ca4f8d22d6308dc8f8c804273c50dc556d47
 ---
 
 # Utilidad de workload
@@ -89,7 +89,7 @@ conectan a un servidor:
 | `--connection-options` | Ninguno | Pares adicionales de la cadena de conexión para cada conexión, como `CoalescingDelay=0;ChannelPoolSize=4`. Se registran en `manifest.json`. |
 | `--routing-mode` | El del driver | El enrutamiento aprendido de sentencias: `Off`, `Learned` o `Auto`. El valor por defecto del driver es `Auto`, que tiene efecto cuando `--routing-nodes` asigna dos o más endpoints diferentes. |
 | `--routing-nodes` | Ninguno | Un mapa de las identidades de nodo del servidor a los miembros del pool de endpoints, como `node-a:7070=http://a:5095,node-b:7070=http://b:5095`. |
-| `--request-timeout` | El del cliente | El timeout en segundos de cada solicitud. |
+| `--request-timeout` | El del cliente | El timeout en segundos de cada solicitud. Para `run` con `--workload tpch`, el valor por defecto es `600`. |
 
 `init` también acepta `--batch`, las filas de cada transacción de la carga
 inicial (`500` por defecto). Con `--workload tpch` o `--workload tpcc`, también
@@ -380,7 +380,9 @@ significa que su tasa de New-Order no se puede comparar con un tpmC publicado.
 
 ## Archivos de salida {#output-files}
 
-Una ejecución exitosa escribe los siguientes archivos:
+Una ejecución escribe los archivos de esta tabla, también cuando falla una
+comprobación. Escribe `reconciliation.json` después de las comprobaciones, y los
+demás archivos antes de ellas.
 
 | Archivo | Contenido |
 | --- | --- |

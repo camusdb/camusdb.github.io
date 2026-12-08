@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-translation_source: cfc4dabf1910a7b1cde48de935071b129a7f5a59
+translation_source: 8488a7496ec9fabd701c174fa56b5d2e2db74229
 ---
 
 # Funcionamiento interno de las transacciones
@@ -392,9 +392,10 @@ write skew y las actualizaciones perdidas, en un nodo y en un clúster.
 
 ## Interacción con los cambios de esquema {#interaction-with-schema-changes}
 
-Una transacción fija la versión del esquema de cada tabla que usa. Si una
-sentencia DDL cambia la tabla antes de que termine la transacción, la siguiente
-sentencia o el commit devuelve `CADB0502`, y la transacción no hace commit.
+Una transacción fija la versión del esquema de cada tabla y de cada vista que
+usa. Si una sentencia DDL de otra sesión cambia la tabla o la vista antes de que
+termine la transacción, la siguiente sentencia que la usa o el commit devuelve
+`CADB0502`, y la transacción no hace commit.
 Esto significa que una sentencia DML no puede hacer commit contra una
 definición de tabla que cambió una sentencia DDL.
 

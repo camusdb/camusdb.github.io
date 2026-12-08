@@ -178,7 +178,7 @@ No tool creates users or changes grants. Do that from a superuser connection.
 | `CADB0516` | The credentials are missing, wrong, expired, or revoked. Fix the MCP environment and restart the server, or give a new token. |
 | `CADB0517` | The user lacks a privilege on a table that the statement uses. Grant the MCP user access to the database or the table. |
 | `CADB0518` | Too many sign-in attempts for the account. Wait for the rate-limit window to end. |
-| `CADB0519` | Credentials were sent over plaintext, and CamusDB requires TLS. Use an `https://` endpoint, or a trusted proxy that ends TLS. |
+| `CADB0519` | The plaintext endpoint is on another host, and CamusDB requires TLS. Use an `https://` endpoint, or a trusted proxy that ends TLS. |
 
 When a tool call fails, the result has `isError: true`, and the agent sees the
 error code and the message, for example
@@ -188,11 +188,11 @@ writes each failed call to its log on stderr.
 
 ### TLS {#tls}
 
-With authentication enabled, a request with credentials over plaintext returns
-`CADB0519`, except from loopback. This means that local development over
-`http://localhost` works, and you don't need a certificate. For other hosts, use
-`https://`. A default CamusDB node serves HTTP on port 5095, and HTTPS on port
-7141 when the node has a certificate.
+With authentication enabled, a plaintext request from another host returns
+`CADB0519`. Requests from loopback are allowed. This means that local
+development over `http://localhost` works, and you don't need a certificate. For
+other hosts, use `https://`. A default CamusDB node serves HTTP on port 5095, and
+HTTPS on port 7141 when the node has a certificate.
 
 If TLS ends at a proxy in front of CamusDB, keep the plaintext connection from
 the proxy in your trusted network. Then start CamusDB with
@@ -290,7 +290,8 @@ The following types are accepted:
 | Type | Aliases |
 | --- | --- |
 | `oid` | `object_id` |
-| `int64` | `int`, `smallint` |
+| `int64` | |
+| `int`, `smallint` (an `int64` with a [smaller range](/docs/data-types#type-reference)) | |
 | `float64`, `float32` | `float`, `real` |
 | `numeric` (fixed precision 38 and scale 9) | `decimal` |
 | `string`, `string(N)` | `varchar`, `char`, `text` |
@@ -359,7 +360,7 @@ flowchart TD
     P -->|no| OK["Rows, at most<br/>CAMUS_MCP_MAX_ROWS"]
 ```
 
-The write tools accept only names that match `^[a-zA-Z_][a-zA-Z0-9_]*`. All
+The write tools accept only names that match `^[a-zA-Z_][a-zA-Z0-9_]*$`. All
 values are sent as CamusDB parameters, and no value is put in the SQL text.
 
 ## Security notes {#security-notes}

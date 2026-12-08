@@ -78,6 +78,9 @@ shows when it changes:
 | On each transaction | `now()`, `current_timestamp()`, `transaction_timestamp()`, `current_date()`, `unix_timestamp()`, `unix_timestamp_ms()` |
 | On each call, with a sequence | `nextval`, `currval`, `lastval`, `setval` |
 
+Both forms of [`age`](/docs/functions-datetime) are also volatile. The result of
+the form with one argument depends on the current date.
+
 Volatile functions such as `gen_id()` and `now()` work as column defaults. Don't
 use a per-call function in a filter that must return the same rows each time.
 

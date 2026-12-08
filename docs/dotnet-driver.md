@@ -14,7 +14,7 @@ The other .NET packages are built on the driver. The driver also gives you
 direct access to CamusDB features, such as the gRPC transport and prepared
 statements. You use ADO.NET methods and .NET values, and the driver handles the wire
 protocol and the transaction handles. This page
-describes `CamusDB.Client` 0.19.5.
+describes `CamusDB.Client` 0.19.10.
 
 ## Which .NET package to use {#which-net-package-to-use}
 
@@ -567,7 +567,7 @@ for (int attempt = 1; ; attempt++)
 
 The helper waits 20 ms before the first retry. The delay doubles up to 400 ms,
 with 25% random jitter. This is the same schedule as the TypeScript and Python
-helpers. Before `CamusDB.Client` 0.19.10, the helper waits 40 ms before the first
+helpers. Before `CamusDB.Client` 0.19.10, the helper waited 40 ms before the first
 retry.
 
 ## Prepared statements {#prepared-statements}
@@ -774,7 +774,7 @@ await connection.OpenAsync();
 | Key | Required | Description |
 | --- | --- | --- |
 | `Endpoint` | Yes | The base URL of the node. Use the REST port, or the gRPC port with `Protocol=grpc`. |
-| `Database` | Yes | The database name of the requests. |
+| `Database` | No | The database name of the requests. Transactions, typed inserts, and statements that use a table need it. |
 | `Timeout` | No | The request timeout in seconds. Default `10`. |
 | `Protocol` | No | `rest` (default) or `grpc`. |
 | `User` | No | The user to sign in as. Aliases: `UserId`, `Uid`, `Username`. |

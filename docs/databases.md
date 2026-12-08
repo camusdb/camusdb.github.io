@@ -100,7 +100,8 @@ recoverable orphan for the retention window, which is seven days by default.
 To recover it, use `CREATE DATABASE ... RELINK TO`. For more information, see
 [Recover dropped objects](/docs/recover-dropped-objects).
 
-`DROP DATABASE ... FORCE` deletes the data, and you can't recover it.
+`DROP DATABASE ... FORCE` deletes the data, and you can't recover it. A drop of a
+[branch](/docs/database-branching#drop-a-branch) is also permanent.
 
 A database with a branch can't be dropped. Drop the branches first.
 
@@ -113,8 +114,8 @@ RENAME DATABASE app TO app_prod;
 ALTER DATABASE app RENAME TO app_prod;
 ```
 
-Storage keys use an internal database ID. The name isn't part of any key. This
-means that a rename doesn't move or copy data. For the key layout, see
+The storage keys of tables and rows use an internal database ID, and they don't
+contain the name. This means that a rename doesn't move or copy data. For the key layout, see
 [Storage](/docs/storage#key-layout).
 
 After a rename:

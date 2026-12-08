@@ -97,7 +97,7 @@ sequenceDiagram
     participant C as Client
     participant N1 as Node 1
     participant N2 as Node 2
-    C->>N1: START on socket A
+    C->>N1: Start a transaction over REST, on socket A
     N1-->>C: Transaction handle
     Note over C,N1: Socket A fails. The transaction stays open on Node 1.
     C->>N1: Statement with the handle on socket B

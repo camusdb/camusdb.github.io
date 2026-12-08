@@ -204,7 +204,7 @@ Rules:
 - `@>` is **containment**: each part of the right document is in the left
   document. An array contains another array when it contains each of its
   elements, in any order. `'[1, 2, 3]'::jsonb @> '[3, 1]'` is true. Below the
-  top level, a scalar doesn't contain an array:
+  top level, an array doesn't contain a scalar:
   `'{"a": [1]}'::jsonb @> '{"a": 1}'` is false.
 - `?` is true when the text is a top-level key of an object, a top-level string
   element of an array, or the top-level string itself.

@@ -174,8 +174,9 @@ Load-based splits need multiple partitions and a source of load reports.
 - Cluster mode. A standalone node doesn't have another node to move load to.
 - A source of load reports. For example, the leader balancer or
   `enable_load_reports`.
-- `enable_leader_balancer: true`, if you want the leader of the child range to
-  move off the hot node.
+
+The leader balancer also moves the leader of the child range off the hot node.
+To use it, set `enable_leader_balancer: true`.
 
 `range_move_settle_timeout_ms` is the cost of one split or merge attempt to the
 workload. While CamusDB waits for the moving range to drain, writes to it return

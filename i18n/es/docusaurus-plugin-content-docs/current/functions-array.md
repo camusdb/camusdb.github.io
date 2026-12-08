@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4.9
-translation_source: b162113d29c22720cf396376d14bd1393d329b02
+translation_source: f041ca2951d3c00856fd21d1974ef594d20075af
 ---
 
 # Funciones de arrays
@@ -45,8 +45,9 @@ SELECT array_length(ARRAY['a', 'b'], 2);
 - Si no hay coincidencia, devuelve `NULL` cuando el array contiene un elemento
   `NULL`, y `false` en los demás casos.
 - Los números se comparan por valor, y por eso
-  `array_contains(ARRAY[1, 2], 2.0)` es `true`. Un valor de otro tipo no
-  coincide, y no es un error.
+  `array_contains(ARRAY[1, 2], 2.0)` es `true`.
+- Un valor que no se puede comparar con los elementos devuelve `CADB0400`, como
+  en `array_contains(ARRAY[1, 2], 'a')`.
 
 ```camussql
 SELECT array_contains(ARRAY['paid', 'shipped'], 'paid');

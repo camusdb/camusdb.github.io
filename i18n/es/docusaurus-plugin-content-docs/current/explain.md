@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3.2
-translation_source: 9ae76815ca1caad8967c43c7b036f96c4bb9481f
+translation_source: b2077685a079e85f1ff9dcc7e9abed94f3ae2a91
 ---
 
 # EXPLAIN
@@ -597,10 +597,11 @@ tiene menos filas que la estimación de `line_items`. El planificador elige el
 lado de construcción a partir de las estimaciones. La entrada derecha no tiene
 una fila de scan aparte.
 
-Si el lado de construcción supera `hash_join_max_build_rows` (por defecto,
-1,000,000) o `hash_join_max_build_bytes`, el join usa el
-[spill a disco](/docs/spill-to-disk). Con el spill a disco desactivado, se
-ejecuta como un nested loop para esa consulta.
+Si el lado de construcción supera `spill_threshold_rows` (por defecto, 500,000)
+o `spill_threshold_bytes`, el join usa el [spill a disco](/docs/spill-to-disk).
+Con el spill a disco desactivado, los límites son `hash_join_max_build_rows` (por
+defecto, 1,000,000) y `hash_join_max_build_bytes`. Por encima de cualquiera de
+los dos, el join se ejecuta como un nested loop para esa consulta.
 
 ### Merge join con índices en la clave del join en los dos lados {#merge-join-with-join-key-indexes-on-both-sides}
 

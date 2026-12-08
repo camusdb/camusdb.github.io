@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7.1
 description: "CamusDB.Client es el proveedor ADO.NET de CamusDB. Conecta aplicaciones .NET con conexiones, comandos, lectores de datos y transacciones estándar, sobre HTTP/JSON o gRPC."
-translation_source: 8181b36fb28ea2f1691b923fc8328841f5248a62
+translation_source: 2fb7c51e8a2f735f59e08db08ff3c2dfe7145802
 ---
 
 # Driver de .NET
@@ -15,7 +15,7 @@ Los otros paquetes de .NET se basan en el driver. El driver también te da acces
 directo a funcionalidades de CamusDB, como el transporte gRPC y las sentencias
 preparadas. Tú usas métodos de ADO.NET y valores de .NET, y el driver gestiona
 el protocolo de red y los handles de transacción. Esta página describe
-`CamusDB.Client` 0.19.5.
+`CamusDB.Client` 0.19.10.
 
 ## Qué paquete de .NET usar {#which-net-package-to-use}
 
@@ -590,7 +590,7 @@ for (int attempt = 1; ; attempt++)
 El helper espera 20 ms antes del primer reintento. La espera se duplica hasta
 400 ms, con un jitter aleatorio del 25%. Es la misma secuencia de esperas que
 usan los helpers de TypeScript y de Python. Antes de `CamusDB.Client` 0.19.10,
-el helper espera 40 ms antes del primer reintento.
+el helper esperaba 40 ms antes del primer reintento.
 
 ## Sentencias preparadas {#prepared-statements}
 
@@ -800,7 +800,7 @@ await connection.OpenAsync();
 | Clave | Obligatoria | Descripción |
 | --- | --- | --- |
 | `Endpoint` | Sí | La URL base del nodo. Usa el puerto REST, o el puerto gRPC con `Protocol=grpc`. |
-| `Database` | Sí | El nombre de la base de datos de las solicitudes. |
+| `Database` | No | El nombre de la base de datos de las solicitudes. Lo necesitan las transacciones, las inserciones con tipo y las sentencias que usan una tabla. |
 | `Timeout` | No | El timeout de las solicitudes, en segundos. Por defecto, `10`. |
 | `Protocol` | No | `rest` (por defecto) o `grpc`. |
 | `User` | No | El usuario con el que se inicia sesión. Alias: `UserId`, `Uid`, `Username`. |

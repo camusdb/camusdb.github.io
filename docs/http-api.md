@@ -794,15 +794,12 @@ before anything is written.
       "op": ">=",
       "value": { "type": 2, "strValue": null, "longValue": 1970, "floatValue": 0, "boolValue": false }
     }
-  ],
-  "orderBy": [
-    { "columnName": "year", "type": 1 }
   ]
 }
 ```
 
-Note that in the current release, a `/query` request with `orderBy` returns
-HTTP 500 with an internal error. To sort rows, use SQL with `ORDER BY`.
+The request also has an `orderBy` field. However, in the current release, a
+`/query` request with `orderBy` returns HTTP 500 with an internal error. To sort rows, use SQL with `ORDER BY`.
 
 ### `POST /query-by-id` {#post-query-by-id}
 

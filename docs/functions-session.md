@@ -74,7 +74,12 @@ A `DEFAULT` is for generators that execute once for each row, such as
 `gen_id()` and `now()`. Write the session value in the statement:
 
 ```camussql
-INSERT INTO orders (id, owner) VALUES (gen_id(), current_user());
+CREATE TABLE tickets (
+  id OID PRIMARY KEY NOT NULL DEFAULT (gen_id()),
+  owner STRING(64)
+);
+
+INSERT INTO tickets (owner) VALUES (current_user());
 ```
 
 ## is_superuser() needs no privilege {#is_superuser-needs-no-privilege}

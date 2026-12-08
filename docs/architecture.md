@@ -48,9 +48,9 @@ Each SQL request follows this path:
 4. CamusDB encodes the rows and the index entries as key/value entries.
 5. [Kahuna](https://kahunakv.github.io/) coordinates the transactional key/value
    reads and writes.
-6. In cluster mode,
-   [Kommander](https://kahunakv.github.io/kommander.github.io/) replicates the
-   partition log entries through Raft.
+6. [Kommander](https://kahunakv.github.io/kommander.github.io/) writes the
+   entries to the partition log. In cluster mode, it also replicates them to the
+   other nodes through Raft.
 7. Committed entries are applied to persistent key/value storage. After a crash,
    they're replayed from the WAL.
 
@@ -66,7 +66,7 @@ flowchart LR
     M --> KV
     subgraph KV["Storage layer: knows keys"]
         direction TB
-        K["Kahuna<br/>transactional KV"] -->|cluster mode| R["Kommander<br/>Raft replication"]
+        K["Kahuna<br/>transactional KV"] --> R["Kommander<br/>partition log, with Raft<br/>replication in cluster mode"]
         R --> S[("Disk<br/>KV state and WAL")]
     end
 ```

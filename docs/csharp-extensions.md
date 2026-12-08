@@ -1103,7 +1103,7 @@ SHOW EXTENSIONS;
 | --- | --- |
 | `available` | The node loads the build, and this database doesn't use it. |
 | `installed` | This database uses this build, and the node loads it. |
-| `missing` | This database uses a build that the node can't execute. |
+| `missing` | This database uses a build that the node hasn't loaded. The node doesn't have the DLL of that version, or its files have a different hash. |
 
 The statement shows the state of one node, and it needs a superuser. To find
 inconsistent deployments, compare `sha256` across the nodes. With no loaded or

@@ -220,7 +220,7 @@ physical  table-scan  table=v
 
 With no `LIMIT`, the plan shows a `sort` node, which ranks all matching rows. A
 `sort` node stores its full input and can spill to disk. A `topk` node stores at
-most `k` rows. An exact nearest-neighbor query with a `LIMIT` therefore uses a
+most `k` rows, where `k` is `offset + limit`. An exact nearest-neighbor query with a `LIMIT` therefore uses a
 fixed amount of memory for any table size. If spill to disk is on and the `k`
 rows pass the spill byte threshold, the `topk` node changes to an external sort.
 
@@ -238,7 +238,7 @@ it read, and the `topk` node counts only the rows it kept.
 
 ### When the bound applies {#when-the-bound-applies}
 
-The bound is `offset + limit` rows. CamusDB must rank the rows that `OFFSET`
+The bound `k` is `offset + limit` rows. CamusDB must rank the rows that `OFFSET`
 skips. CamusDB uses a full sort in these cases:
 
 - The `LIMIT` value is unknown or negative.

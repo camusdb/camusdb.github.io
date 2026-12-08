@@ -1,6 +1,6 @@
 ---
 description: Los términos de bases de datos distribuidas que usa la documentación de CamusDB, en lenguaje sencillo, con lo que cada uno significa para tu aplicación.
-translation_source: 03b59a32840c6bd5b336079f8e4779cc468c7aff
+translation_source: c8de49947ef2723fa6aef5aae42bdc0b90600e41
 ---
 
 # Conceptos clave
@@ -142,8 +142,8 @@ sobrevivir a uno, igual que tres. Por eso los números impares funcionan mejor.
 Una partición que pierde su mayoría deja de hacer commit. Esto evita que haya dos
 copias que no coinciden. Con replicación completa, si pierdes la mayoría de los
 nodos, todas las particiones se detienen. Con un factor de replicación, se
-detienen las particiones cuyas réplicas perdiste, y las demás particiones
-continúan. Para más información, consulta
+detienen las particiones que perdieron la mayoría de sus réplicas, y las demás
+particiones continúan. Para más información, consulta
 [Una partición sin mayoría deja de hacer commit](/docs/cluster#a-partition-without-a-majority-stops-committing).
 
 ### Learner y votante {#learner-and-voter}

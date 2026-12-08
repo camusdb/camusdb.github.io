@@ -284,8 +284,8 @@ it. Run `REFRESH` to try again.
 
 ```camussql
 ALTER MATERIALIZED VIEW customer_totals RENAME TO totals_by_customer;
-DROP MATERIALIZED VIEW customer_totals;
-DROP MATERIALIZED VIEW IF EXISTS customer_totals CASCADE;
+DROP MATERIALIZED VIEW totals_by_customer;
+DROP MATERIALIZED VIEW IF EXISTS totals_by_customer CASCADE;
 ```
 
 - A view can read a materialized view. Dropping the materialized view then

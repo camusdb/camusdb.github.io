@@ -2,7 +2,7 @@
 title: Referencia de ajustes
 description: Cada clave que acepta un nodo de CamusDB, con su valor por defecto, su tipo y si un cambio necesita un reinicio.
 hide_table_of_contents: true
-translation_source: ea33739a8b2503e9da05c10db6d1c13559cea8ed
+translation_source: 539e84c69128cfee5014aeb66d02789527109f8b
 ---
 
 # Referencia de ajustes
@@ -105,7 +105,7 @@ Todas las claves de abajo necesitan un reinicio, excepto `max_inline_definitions
 | `raft_mutual_tls_enabled` | `false` | bool | restart | node | En modo clúster, cada par debe presentar un certificado de cliente cuya cadena llegue a `raft_peer_ca`. Necesita `raft_certificate` y `raft_peer_ca`. |
 | `raft_peer_ca` | `""` | ruta | restart | node | El archivo PEM con la CA a la que debe llegar la cadena de los certificados de los pares. Usa una CA que firme solo los certificados de los nodos de este clúster. Cualquier certificado que haya firmado se acepta como par de confianza. |
 | `peer_tls_enabled` | `false` | bool | restart | node | Se conecta a los endpoints HTTP de los pares por HTTPS. Consulta [Transporte entre pares del clúster](/docs/configuration#cluster-peer-transport). |
-| `require_tls_when_auth_enabled` | `true` | bool | runtime | node | Con la autenticación activada, una solicitud que envía credenciales sin cifrar devuelve un error, excepto desde loopback. |
+| `require_tls_when_auth_enabled` | `true` | bool | runtime | node | Con la autenticación activada, una solicitud sin cifrar desde otro host devuelve `CADB0519`. Las solicitudes desde loopback se permiten. |
 | `sql_routing_advice_enabled` | `true` | bool | restart | node | Agrega [recomendaciones de enrutamiento](/docs/sql-routing-advice) a las respuestas para los clientes que las piden. |
 | `sql_routing_advice_ttl_ms` | `5000` | ms | restart | node | La antigüedad máxima con la que un cliente puede reutilizar una ruta anunciada. De `1` a `600000`. |
 
@@ -281,7 +281,7 @@ Consulta [ANALYZE automático](/docs/automatic-analyze).
 | `auto_analyze_max_rows_per_second` | `50000` | filas/s | runtime | cluster | El rate limit del scan. `0` o menos quita el límite. |
 | `auto_analyze_histogram_sample_rows` | `10000` | filas | runtime | cluster | El tamaño de la muestra por columna para los histogramas en segundo plano. |
 | `auto_analyze_hll_precision` | `11` | int | runtime | cluster | La precisión del sketch de conteo de valores distintos. De `4` a `16`. |
-| `auto_analyze_load_pause_threshold` | `16` | transacciones | runtime | node | Pausa el análisis en segundo plano mientras se ejecutan más transacciones en primer plano que este número. `0` o menos desactiva la pausa. |
+| `auto_analyze_load_pause_threshold` | `16` | int | runtime | node | Pausa el análisis en segundo plano mientras el nodo tiene más transacciones explícitas y solicitudes HTTP o gRPC en curso que este número. `0` o menos desactiva la pausa. |
 | `auto_analyze_ownership_check_rows` | `1000` | filas | runtime | cluster | Las filas que recorre el scan entre las comprobaciones de liderazgo perdido y de carga en primer plano. |
 
 ## Ejecución de consultas {#query-execution}
@@ -411,7 +411,7 @@ aplican a una tabla que no define un valor.
 | `ttl_default_delete_rate_limit` | `100` | filas/s | runtime | cluster | El rate limit de eliminación. `0` significa sin límite. |
 | `ttl_spans_per_table` | `64` | int | runtime | cluster | El número de spans en los que se divide una tabla en cada ejecución. |
 | `ttl_max_concurrent_spans_per_node` | `1` | int | runtime | node | El número de spans que procesa un nodo a la vez. |
-| `ttl_load_pause_threshold` | `16` | transacciones | runtime | node | Pausa el barrido mientras se ejecutan más transacciones en primer plano que este número. `0` o menos desactiva la pausa. |
+| `ttl_load_pause_threshold` | `16` | int | runtime | node | Pausa el barrido mientras el nodo tiene más transacciones explícitas y solicitudes HTTP o gRPC en curso que este número. `0` o menos desactiva la pausa. |
 | `ttl_span_lease_ms` | `30000` | ms | runtime | cluster | El lease sobre un span tomado. Otro nodo se hace cargo de un span cuyo lease vence. Un nodo en ejecución usa el valor con el que arrancó, y un valor nuevo necesita un reinicio. |
 | `ttl_span_lease_renew_interval_ms` | `10000` | ms | runtime | cluster | Cada cuánto el propietario renueva el lease de su span. Debe ser menor que `ttl_span_lease_ms`. Un nodo en ejecución usa el valor con el que arrancó, y un valor nuevo necesita un reinicio. |
 

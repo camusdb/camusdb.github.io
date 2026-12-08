@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8.35
 description: "Reparte una tabla grande o muy usada de CamusDB entre varias particiones de un clúster con sharding por rangos de claves, para que un solo líder de partición no coordine todas las escrituras."
-translation_source: ae2d10d4a842666ab3aa24e0914ba256c3863098
+translation_source: 36f7ce70fab05d2754a73bcb2e8c4c75413a33a8
 ---
 
 # Sharding por rangos de claves
@@ -189,8 +189,9 @@ de carga.
 - Modo clúster. Un nodo standalone no tiene otro nodo al que mover la carga.
 - Una fuente de reportes de carga. Por ejemplo, el balanceador de líderes o
   `enable_load_reports`.
-- `enable_leader_balancer: true`, si quieres que el líder del rango hijo salga
-  del nodo caliente.
+
+El balanceador de líderes también saca del nodo caliente al líder del rango hijo.
+Para usarlo, define `enable_leader_balancer: true`.
 
 `range_move_settle_timeout_ms` es lo que le cuesta al workload un intento de
 división o de merge. Mientras CamusDB espera a que se drene el rango que se

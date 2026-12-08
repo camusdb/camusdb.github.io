@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-translation_source: 5d3cc507e016490b911b552e54fbb353c1ac73e0
+translation_source: ba3eed5b9c45fd3a325570533dd8ef980e0afa6a
 ---
 
 # Referencia del protocolo HTTP/JSON
@@ -823,15 +823,12 @@ HTTP 400 y `CADB0403` antes de que se escriba nada.
       "op": ">=",
       "value": { "type": 2, "strValue": null, "longValue": 1970, "floatValue": 0, "boolValue": false }
     }
-  ],
-  "orderBy": [
-    { "columnName": "year", "type": 1 }
   ]
 }
 ```
 
-Ten en cuenta que, en la versión actual, una solicitud a `/query` con `orderBy`
-devuelve HTTP 500 con un error interno. Para ordenar filas, usa SQL con
+La solicitud también tiene un campo `orderBy`. Sin embargo, en la versión actual,
+una solicitud a `/query` con `orderBy` devuelve HTTP 500 con un error interno. Para ordenar filas, usa SQL con
 `ORDER BY`.
 
 ### `POST /query-by-id` {#post-query-by-id}

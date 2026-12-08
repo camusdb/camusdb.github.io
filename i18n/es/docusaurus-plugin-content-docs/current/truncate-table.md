@@ -1,13 +1,13 @@
 ---
 sidebar_position: 2.35
-translation_source: ab90fe7f548b8f0d6b6d4096ce6161b22e278a65
+translation_source: 8d3ee7df5bf1a0d28706e809657b33168bbbb2d8
 ---
 
 # TRUNCATE TABLE
 
 `TRUNCATE` vacía una tabla en un solo paso rápido. Úsalo en lugar de
-`DELETE FROM orders` para vaciar una tabla grande, como una tabla de staging
-entre cargas o una tabla de pruebas entre ejecuciones.
+`DELETE FROM orders WHERE TRUE` para vaciar una tabla grande, como una tabla de
+staging entre cargas o una tabla de pruebas entre ejecuciones.
 
 Un `DELETE` quita cada fila y cada entrada de índice. En una tabla grande es
 lento, y en una sola transacción supera el

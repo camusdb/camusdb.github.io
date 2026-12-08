@@ -175,7 +175,7 @@ index that no query uses.
 A row is the unit of storage and versioning. An update of one column writes a
 new version of the row.
 
-Large `STRING`, `BYTES`, and `ARRAY` values are moved out of the row. With the
+Large `STRING`, `BYTES`, `JSONB`, and `ARRAY` values are moved out of the row. With the
 default `EXTENDED` strategy, a value at or above `large_value_threshold_bytes`
 (default 2048 bytes) is stored under a separate key. An update that doesn't
 change that column doesn't write the value again. This means that you don't

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3.68
-translation_source: 749bd0697f0e01673b78d7c292eb00a4fc469a80
+translation_source: ee464e5311167960041a7ed501bf494e37e171c1
 ---
 
 # TTL por fila
@@ -121,7 +121,7 @@ que necesitan un valor diferente.
 | `ttl_default_delete_rate_limit` | `100` | `ttl_delete_rate_limit` |
 | `ttl_spans_per_table` | `64` | En cuántos [spans](/docs/concepts#ranges-and-spans) (rangos de las claves de la tabla) divide la tabla una ejecución |
 | `ttl_max_concurrent_spans_per_node` | `1` | Cuántos spans procesa un nodo a la vez |
-| `ttl_load_pause_threshold` | `16` | Cuántas transacciones activas en primer plano pausan el barrido |
+| `ttl_load_pause_threshold` | `16` | El barrido se pausa mientras el nodo tiene más transacciones explícitas y solicitudes HTTP o gRPC en curso que este número |
 | `ttl_span_lease_ms` | `30000` | El [lease](/docs/concepts#lease) (una reserva que expira si no se renueva) sobre un span |
 | `ttl_span_lease_renew_interval_ms` | `10000` | Cada cuánto renueva un worker su reserva |
 

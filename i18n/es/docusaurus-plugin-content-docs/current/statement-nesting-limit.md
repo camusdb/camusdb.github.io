@@ -1,6 +1,6 @@
 ---
 sidebar_position: 2.75
-translation_source: a42f3bd2577da88e92e92e005383985eeb484ab9
+translation_source: 612fb3e6d4b7b71f2b8d6a274b3147614a6c7033
 ---
 
 # Límite de anidamiento de sentencias
@@ -45,8 +45,11 @@ Las siguientes formas cuestan un nivel por cada paso:
 
 ## Expansión de CTE {#cte-expansion}
 
-Cada referencia a una [consulta WITH](/docs/sql-queries#with-queries) se expande
-en una tabla derivada. Las consultas `WITH` de una sentencia pueden copiar como
+Cuando se analiza una sentencia, cada referencia a una
+[consulta WITH](/docs/sql-queries#with-queries) se expande en una tabla
+derivada. Esto también se aplica a una CTE que
+[se calcula una sola vez](/docs/sql-queries#reuse-and-materialization) al
+ejecutar la sentencia. Las consultas `WITH` de una sentencia pueden copiar como
 máximo 250,000 nodos de análisis. Por encima de eso, la sentencia devuelve
 `CADB0413`.
 

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3.65
-translation_source: 1dde6ed6c4fd878ebd2f0048076ee6cd0e3023c1
+translation_source: 9da6e8b0aa0a24a9f041262924b5eb218ee2b5b0
 ---
 
 # Diagnóstico de rendimiento
@@ -9,8 +9,9 @@ El diagnóstico de rendimiento muestra en qué usa su tiempo un nodo de CamusDB.
 Conecta un resultado lento de tu aplicación con la etapa del servidor que lo
 causó.
 
-El diagnóstico solo funciona si lo activas. Cuando lo activas, el servidor
-exporta métricas de Prometheus. Con un endpoint de OTLP, también envía las
+El diagnóstico solo funciona si lo activas. Con `diagnostics.enabled` y
+`diagnostics.prometheus_enabled` activados, el servidor exporta métricas de
+Prometheus. Con `diagnostics.enabled` activado y un endpoint de OTLP, envía las
 métricas y las trazas muestreadas a un collector de OpenTelemetry.
 
 - [Prometheus](https://prometheus.io/) es un sistema de monitoreo. Lee métricas

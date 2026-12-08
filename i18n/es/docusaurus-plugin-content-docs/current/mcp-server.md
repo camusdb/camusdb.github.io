@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7.2
 description: "Permite que los agentes de IA listen, expliquen y consulten datos de CamusDB a través del Model Context Protocol. Con la autenticación activada, el servidor aplica los privilegios del usuario de CamusDB con el que se conecta."
-translation_source: 2414192d7fbc80f688c2f446b551f1eb4876e5d6
+translation_source: a0eb3420c734d72104c77e186adcb386b996cbaa
 ---
 
 # Servidor MCP
@@ -185,7 +185,7 @@ de superusuario.
 | `CADB0516` | Las credenciales faltan, son incorrectas, expiraron o se revocaron. Corrige el entorno de MCP y reinicia el servidor, o proporciona un token nuevo. |
 | `CADB0517` | El usuario no tiene un privilegio sobre una tabla que usa la sentencia. Otorga al usuario de MCP acceso a la base de datos o a la tabla. |
 | `CADB0518` | Demasiados intentos de inicio de sesión para la cuenta. Espera a que termine la ventana del rate limit. |
-| `CADB0519` | Se enviaron credenciales sin cifrar, y CamusDB exige TLS. Usa un endpoint `https://`, o un proxy de confianza que termine TLS. |
+| `CADB0519` | El endpoint sin cifrar está en otro host, y CamusDB exige TLS. Usa un endpoint `https://`, o un proxy de confianza que termine TLS. |
 
 Cuando una llamada a una herramienta falla, el resultado tiene `isError: true`, y
 el agente ve el código de error y el mensaje, por ejemplo
@@ -195,8 +195,9 @@ también escribe cada llamada que falla en su log, en stderr.
 
 ### TLS {#tls}
 
-Con la autenticación activada, una solicitud con credenciales sin cifrar devuelve
-`CADB0519`, excepto desde loopback. Esto significa que el desarrollo local sobre
+Con la autenticación activada, una solicitud sin cifrar desde otro host devuelve
+`CADB0519`. Las solicitudes desde loopback se permiten. Esto significa que el
+desarrollo local sobre
 `http://localhost` funciona, y no necesitas un certificado. Para otros hosts, usa
 `https://`. Un nodo de CamusDB por defecto sirve HTTP en el puerto 5095, y HTTPS
 en el puerto 7141 cuando el nodo tiene un certificado.
@@ -299,7 +300,8 @@ Se aceptan los siguientes tipos:
 | Tipo | Alias |
 | --- | --- |
 | `oid` | `object_id` |
-| `int64` | `int`, `smallint` |
+| `int64` | |
+| `int`, `smallint` (un `int64` con un [rango más pequeño](/docs/data-types#type-reference)) | |
 | `float64`, `float32` | `float`, `real` |
 | `numeric` (precisión 38 y escala 9 fijas) | `decimal` |
 | `string`, `string(N)` | `varchar`, `char`, `text` |
@@ -373,7 +375,7 @@ flowchart TD
 ```
 
 Las herramientas de escritura solo aceptan nombres que coinciden con
-`^[a-zA-Z_][a-zA-Z0-9_]*`. Todos los valores se envían como parámetros de
+`^[a-zA-Z_][a-zA-Z0-9_]*$`. Todos los valores se envían como parámetros de
 CamusDB, y ningún valor se pone en el texto SQL.
 
 ## Notas de seguridad {#security-notes}

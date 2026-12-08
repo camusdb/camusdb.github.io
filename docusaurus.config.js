@@ -43,6 +43,24 @@ function rootOnlyStaticPlugin() {
   };
 }
 
+// DOCUSAURUS_GENERATED_FILES_DIR_NAME changes the folder for generated code, for
+// example to .docusaurus-es in scripts/start.mjs. The webpack disk cache stores
+// paths into that folder, but Docusaurus gives the cache the same name for every
+// folder. With a shared cache, a later build fails with "Module not found" when
+// the other folder is deleted. Each non-default folder gets its own cache here.
+function generatedDirCachePlugin(context) {
+  const dirName = path.basename(context.generatedFilesDir);
+  return {
+    name: 'generated-dir-cache',
+    configureWebpack(config) {
+      if (dirName === '.docusaurus' || !config.cache || typeof config.cache !== 'object') {
+        return {};
+      }
+      return {cache: {name: `${config.cache.name}-${dirName}`}};
+    },
+  };
+}
+
 // A Docusaurus dev server serves one locale. `npm run start` (scripts/start.mjs)
 // runs one dev server per locale and sets CAMUSDB_DOCS_DEV_ES_PORT. The
 // English server forwards /es/ to the Spanish server, so both languages and
@@ -52,19 +70,12 @@ function devLocalesPlugin(context) {
   const esPort = process.env.CAMUSDB_DOCS_DEV_ES_PORT;
   return {
     name: 'dev-locales',
-    configureWebpack(config, isServer) {
+    configureWebpack(_config, isServer) {
       if (!esPort || isServer) {
         return {};
       }
       if (context.i18n.currentLocale === 'es') {
         return {
-          // This server writes generated code to .docusaurus-es (see
-          // scripts/start.mjs). The webpack disk cache stores module paths, so
-          // it needs its own name, or it keeps paths into .docusaurus.
-          ...(config.cache &&
-            typeof config.cache === 'object' && {
-              cache: {name: `${config.cache.name}-${path.basename(context.generatedFilesDir)}`},
-            }),
           devServer: {
             client: {webSocketURL: {pathname: '/es/ws'}},
             webSocketServer: {type: 'ws', options: {path: '/es/ws'}},
@@ -149,6 +160,7 @@ const config = {
 
   plugins: [
     rootOnlyStaticPlugin,
+    generatedDirCachePlugin,
     devLocalesPlugin,
     [
       '@docusaurus/plugin-client-redirects',

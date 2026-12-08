@@ -1,6 +1,6 @@
 ---
 sidebar_position: 8
-translation_source: f79f66923c6e1bdb468192af2a66c4b4d40bdd19
+translation_source: 9371c89ab267a7fdb5963265710c651064ed5a6e
 ---
 
 # Configuración
@@ -661,7 +661,7 @@ del contenedor. Deja espacio para los dos cuando definas `DOTNET_GCHeapHardLimit
 o un límite similar del runtime.
 
 Una medición llevó a este comportamiento. Con una caché de bloques fija de
-320 MB, un conjunto de trabajo de TPC-C de 1.2 GB necesitaba una lectura de disco
+320 MiB, un conjunto de trabajo de TPC-C de 1.2 GB necesitaba una lectura de disco
 para casi cada sentencia. Cuando la caché se dimensionó según la máquina, el
 mismo workload pasó de 24.5 a 119.6 transacciones por segundo, con 8 clientes.
 

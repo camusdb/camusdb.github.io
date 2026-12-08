@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-translation_source: 2cbf956e5522d0a528845d4e1e156067e8d2a77b
+translation_source: c0cf9ebdbe99aacb1208972e42907670df65b105
 ---
 
 # Funciones
@@ -84,6 +84,9 @@ tabla muestra cuándo cambia:
 | En cada sentencia | `statement_timestamp()` |
 | En cada transacción | `now()`, `current_timestamp()`, `transaction_timestamp()`, `current_date()`, `unix_timestamp()`, `unix_timestamp_ms()` |
 | En cada llamada, con una secuencia | `nextval`, `currval`, `lastval`, `setval` |
+
+Las dos formas de [`age`](/docs/functions-datetime) también son volátiles. El
+resultado de la forma con un argumento depende de la fecha actual.
 
 Las funciones volátiles como `gen_id()` y `now()` funcionan como valores por
 defecto de una columna. No uses una función que cambia en cada llamada en un

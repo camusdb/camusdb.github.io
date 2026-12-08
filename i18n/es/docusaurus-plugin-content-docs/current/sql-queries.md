@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2.4
 description: "Lee filas y dales forma con SELECT en CamusDB: filtra, ordena, pagina, agrupa, combina resultados de consultas, calcula funciones de ventana y toma un lock sobre las filas antes de una actualización."
-translation_source: 474916bcbb66020182bf38dc90244f90464175ee
+translation_source: a9ec1df5db20fc4edee8c90503ce6a3186fe816f
 ---
 
 # SELECT
@@ -1198,9 +1198,12 @@ locks sobre las candidatas que `LIMIT` y `OFFSET` necesitan, y no más. Si un
 cambio concurrente mueve una fila en el orden, la fila puede aparecer en su
 posición anterior con su valor nuevo.
 
-Las lecturas normales de estas filas con `SELECT` no esperan. Otra escritura o
-lectura con lock sobre estas filas recibe un conflicto. Un `UPDATE` o un
-`DELETE` posterior en la misma transacción usa los locks que ya tiene.
+Las lecturas normales de estas filas con `SELECT` no esperan. Otra escritura
+pesimista, u otro `FOR UPDATE` sin opciones, espera el lock o devuelve
+`CADB0502`. Las
+[reglas de espera por locks de fila](/docs/serializable-transactions#row-lock-waits)
+deciden cuál de los dos. Un `UPDATE` o un `DELETE` posterior en la misma
+transacción usa los locks que ya tiene.
 
 ### Limitaciones y autocommit {#restrictions-and-autocommit}
 

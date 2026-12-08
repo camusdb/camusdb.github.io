@@ -100,7 +100,7 @@ All keys below require a restart, except `max_inline_definitions_per_user_per_mi
 | `raft_mutual_tls_enabled` | `false` | bool | restart | node | Cluster mode: each peer must present a client certificate that chains to `raft_peer_ca`. Needs `raft_certificate` and `raft_peer_ca`. |
 | `raft_peer_ca` | `""` | path | restart | node | PEM file with the CA that peer certificates must chain to. Use a CA that signs the certificates of this cluster's nodes only. Any certificate that it signed is trusted as a peer. |
 | `peer_tls_enabled` | `false` | bool | restart | node | Reaches peer HTTP endpoints over HTTPS. See [Cluster peer transport](/docs/configuration#cluster-peer-transport). |
-| `require_tls_when_auth_enabled` | `true` | bool | runtime | node | With authentication on, a request that sends credentials over plaintext returns an error, except from loopback. |
+| `require_tls_when_auth_enabled` | `true` | bool | runtime | node | With authentication on, a plaintext request from another host returns `CADB0519`. Requests from loopback are allowed. |
 | `sql_routing_advice_enabled` | `true` | bool | restart | node | Adds [routing advice](/docs/sql-routing-advice) to responses for clients that ask for it. |
 | `sql_routing_advice_ttl_ms` | `5000` | ms | restart | node | Maximum age at which a client may reuse an advertised route. `1` to `600000`. |
 
@@ -270,7 +270,7 @@ See [Automatic ANALYZE](/docs/automatic-analyze).
 | `auto_analyze_max_rows_per_second` | `50000` | rows/s | runtime | cluster | Scan rate limit. `0` or less removes the limit. |
 | `auto_analyze_histogram_sample_rows` | `10000` | rows | runtime | cluster | Sample size per column for background histograms. |
 | `auto_analyze_hll_precision` | `11` | int | runtime | cluster | Distinct-count sketch precision. `4` to `16`. |
-| `auto_analyze_load_pause_threshold` | `16` | transactions | runtime | node | Pauses background analysis while more foreground transactions than this are running. `0` or less turns the pause off. |
+| `auto_analyze_load_pause_threshold` | `16` | int | runtime | node | Pauses background analysis while the node has more explicit transactions and HTTP or gRPC requests in progress than this. `0` or less turns the pause off. |
 | `auto_analyze_ownership_check_rows` | `1000` | rows | runtime | cluster | Rows scanned between checks for lost leadership and foreground load. |
 
 ## Query execution {#query-execution}
@@ -397,7 +397,7 @@ table that doesn't set a value.
 | `ttl_default_delete_rate_limit` | `100` | rows/s | runtime | cluster | Delete rate limit. `0` means no limit. |
 | `ttl_spans_per_table` | `64` | int | runtime | cluster | Number of spans a table is divided into for each run. |
 | `ttl_max_concurrent_spans_per_node` | `1` | int | runtime | node | Number of spans one node processes at once. |
-| `ttl_load_pause_threshold` | `16` | transactions | runtime | node | Pauses the sweep while more foreground transactions than this are running. `0` or less turns the pause off. |
+| `ttl_load_pause_threshold` | `16` | int | runtime | node | Pauses the sweep while the node has more explicit transactions and HTTP or gRPC requests in progress than this. `0` or less turns the pause off. |
 | `ttl_span_lease_ms` | `30000` | ms | runtime | cluster | Lease on a claimed span. Another node takes over a span whose lease lapses. A running node uses the value that it started with, and a new value needs a restart. |
 | `ttl_span_lease_renew_interval_ms` | `10000` | ms | runtime | cluster | How often the owner renews its span lease. Must be below `ttl_span_lease_ms`. A running node uses the value that it started with, and a new value needs a restart. |
 

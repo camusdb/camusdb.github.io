@@ -32,6 +32,12 @@ Each node needs a unique `node_name` and `raft_node_id`, and a separate data
 directory. You should use the same HTTP port on all nodes (see
 [Keep node-to-node HTTP reachable](#keep-node-to-node-http-reachable)).
 
+Nodes connect to each other over TLS. This means that each node needs a
+certificate for its Raft port in `raft_certificate`. The certificate must name
+the `raft_host` of the node, and the other nodes must trust it. If it's missing,
+a new node can't join. For more information, see
+[Run a cluster node manually](/docs/cluster#run-a-cluster-node-manually).
+
 ## Start the first node {#start-the-first-node}
 
 ```yaml
@@ -40,6 +46,7 @@ node_name: camus-node-1
 raft_node_id: 1
 raft_host: 10.0.0.1
 raft_port: 7070
+raft_certificate: /etc/camusdb/node.pfx
 http_port: 5095
 initial_partitions: 3
 peers: []
@@ -57,6 +64,7 @@ node_name: camus-node-2
 raft_node_id: 2
 raft_host: 10.0.0.2
 raft_port: 7070
+raft_certificate: /etc/camusdb/node.pfx
 http_port: 5095
 peers: [10.0.0.1:7070]
 join_existing: true

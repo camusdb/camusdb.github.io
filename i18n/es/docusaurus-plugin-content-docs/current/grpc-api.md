@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-translation_source: 34e8cc90244f1441398b831242af1ff57ad82ce7
+translation_source: 0dec0813f9ae4c3a93992ae290330af402a98381
 ---
 
 # Referencia del protocolo gRPC
@@ -529,7 +529,7 @@ personalizado basa sus reintentos en `camus-error-code`.
 | `CADB0504` `TransactionMustRetry` | Ejecuta la transacción completa otra vez desde un `BEGIN` nuevo. |
 | `CADB0505` `TransactionLifetimeExceeded` | Ejecuta la transacción completa otra vez desde un `BEGIN` nuevo. |
 | `CADB0509` `TransactionFinalizeUnresolved` | Envía el mismo `COMMIT` o `ROLLBACK` otra vez, con el mismo handle de transacción. |
-| `CADB0520` `UnknownPreparedStatement` | Prepara la sentencia otra vez en el nodo o el stream actual, y después vuelve a ejecutar la operación una vez. |
+| `CADB0520` `UnknownPreparedStatement` | Prepara la sentencia otra vez en el stream actual, y después vuelve a ejecutar la operación una vez. |
 
 El estado de gRPC depende del código de error.
 

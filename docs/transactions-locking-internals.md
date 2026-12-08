@@ -358,9 +358,10 @@ on one node and on a cluster.
 
 ## Interaction with schema changes {#interaction-with-schema-changes}
 
-A transaction pins the schema version of each table that it uses. If a DDL
-statement changes the table before the transaction ends, the next statement or the commit returns `CADB0502`, and the transaction
-doesn't commit. This means that a DML statement can't commit against a table
+A transaction pins the schema version of each table and view that it uses. If a
+DDL statement from another session changes the table or the view before the
+transaction ends, the next statement that uses it or the commit returns
+`CADB0502`, and the transaction doesn't commit. This means that a DML statement can't commit against a table
 definition that a DDL statement changed.
 
 ## Code map {#code-map}

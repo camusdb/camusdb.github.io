@@ -459,8 +459,9 @@ See `scenarios/schema-add-column-kill.yml` and `scenarios/schema-index-kill.yml`
 A scenario passes when all three conditions are true.
 
 - The workload accepted the run, and its correctness checks held.
-- The run had no internal errors. In a scenario with a `nemesis` block,
-  internal errors are reported in `errors.json`, and they don't fail the run by
+- The run had no internal errors. This condition applies to scenarios that
+  don't have a `nemesis` block. In a scenario with a `nemesis` block, internal
+  errors are reported in `errors.json`, and they don't fail the run by
   themselves.
 - All rules in `checks` passed.
 

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 description: "Cómo usa CamusDB el commit en dos fases para que una transacción haga commit en todas las particiones o aborte en todas. En un clúster, una transacción se comporta como en un solo nodo."
-translation_source: 31d2de6899b822066db93d3942aca9b95ac5f950
+translation_source: f719ca2b04c1679ee61dedaaf03727048bcf5ddf
 ---
 
 # Transacciones distribuidas y HLC
@@ -257,12 +257,12 @@ iguales. La API HTTP devuelve un timestamp de esta forma, por ejemplo
 Cuando una transacción se inicia, Kahuna le da un ID de transacción HLC. Este
 timestamp de inicio identifica la transacción hasta que termina.
 
-En el commit, Kahuna calcula un timestamp de commit nuevo. Es al menos tan
-nuevo como el timestamp de inicio, y como cada valor que la transacción cambió
-o del que dependió. Esto significa que si la transacción B depende de efectos
-más nuevos que el inicio de la transacción A, el timestamp de commit de B
-avanza para igualarlos. B no puede hacer commit con un timestamp más viejo,
-porque eso rompería el orden serial.
+En el commit, Kahuna calcula un timestamp de commit nuevo. Es más nuevo que el
+timestamp de inicio, y más nuevo que cada valor que la transacción cambió o del
+que dependió. Esto significa que si la transacción B lee un valor con el que la
+transacción A hizo commit después de que B empezó, el timestamp de commit de B
+avanza, y queda después del timestamp de commit de A. Un timestamp más viejo
+rompería el orden serial.
 
 ## Fallos reintentables {#retryable-failures}
 

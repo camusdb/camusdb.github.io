@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1.6
 description: "Deshaz un DROP TABLE o un DROP DATABASE accidental en CamusDB. Un objeto eliminado se puede recuperar durante un periodo de retención configurable, y RELINK lo trae de vuelta sin una restauración completa."
-translation_source: 3b98e8563e7b4ca021a7176bf61acda86dde02bb
+translation_source: ebf055fa35c6311ff8663b2190af4fe8c518769f
 ---
 
 # Recuperar objetos eliminados
@@ -93,13 +93,14 @@ DROP TABLE orders;
 - `SHOW DATABASES` y `SHOW TABLES` no listan el objeto.
 - Las consultas contra el objeto eliminado devuelven un error.
 - El objeto huérfano conserva la definición y los datos de la tabla.
-- Con `RELINK TO`, puedes recuperar el objeto huérfano con un nombre nuevo.
+- Con `RELINK TO`, puedes recuperar el objeto huérfano con su nombre anterior o
+  con otro nombre libre.
 
 ```mermaid
 stateDiagram-v2
     state "Objeto vivo" as Live
     state "Objeto huérfano (recuperable)" as Orphan
-    state "Recuperado con un nombre nuevo" as Recovered
+    state "Recuperado con un nombre libre" as Recovered
     state "Eliminado de forma permanente" as Gone
     [*] --> Live
     Live --> Orphan: DROP
@@ -128,8 +129,8 @@ con otro nombre.
 Puedes ejecutar `SHOW ORPHAN DATABASES` desde cualquier conexión. No necesita
 una base de datos actual.
 
-Para recuperar la base de datos, créala con un nombre nuevo y el ID del objeto
-huérfano.
+Para recuperar la base de datos, créala con cualquier nombre libre y el ID del
+objeto huérfano.
 
 ```camussql
 CREATE DATABASE sales_recovered RELINK TO '7';
@@ -150,7 +151,7 @@ USE sales;
 SHOW ORPHAN TABLES;
 ```
 
-Recupera la tabla con un nombre nuevo.
+Recupera la tabla con cualquier nombre libre.
 
 ```camussql
 CREATE TABLE orders_recovered RELINK TO 'A0';

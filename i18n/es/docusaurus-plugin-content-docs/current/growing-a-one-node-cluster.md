@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4.05
-translation_source: a94b28d69196e26d9f431456bd12abfc4bdf379b
+translation_source: 0d106a59190d025f64d6a23807d38808ebe46f62
 ---
 
 # Amplía un clúster de un nodo
@@ -35,6 +35,12 @@ Cada nodo necesita un `node_name` y un `raft_node_id` únicos, y un directorio d
 datos separado. Deberías usar el mismo puerto HTTP en todos los nodos (consulta
 [Mantén accesible el HTTP entre nodos](#keep-node-to-node-http-reachable)).
 
+Los nodos se conectan entre sí por TLS. Esto significa que cada nodo necesita un
+certificado para su puerto Raft en `raft_certificate`. El certificado debe
+nombrar el `raft_host` del nodo, y los demás nodos deben confiar en él. Si falta,
+un nodo nuevo no puede unirse. Para más información, consulta
+[Ejecuta un nodo de clúster manualmente](/docs/cluster#run-a-cluster-node-manually).
+
 ## Inicia el primer nodo {#start-the-first-node}
 
 ```yaml
@@ -43,6 +49,7 @@ node_name: camus-node-1
 raft_node_id: 1
 raft_host: 10.0.0.1
 raft_port: 7070
+raft_certificate: /etc/camusdb/node.pfx
 http_port: 5095
 initial_partitions: 3
 peers: []
@@ -61,6 +68,7 @@ node_name: camus-node-2
 raft_node_id: 2
 raft_host: 10.0.0.2
 raft_port: 7070
+raft_certificate: /etc/camusdb/node.pfx
 http_port: 5095
 peers: [10.0.0.1:7070]
 join_existing: true

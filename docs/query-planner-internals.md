@@ -316,7 +316,7 @@ conjunct that can't be shipped is pinned, and it doesn't add a connection:
 If an `ON` has a subquery, or a column reference that doesn't resolve to one
 source, the graph declines the tree, and the planner uses the whole-predicate
 path. The graph also declines outer-join trees, and trees with more than 64
-leaves. The cost-based search has a limit of 12 leaves.
+leaves. The cost-based search has a limit of 30 leaves.
 
 Predicate movement doesn't guarantee an evaluation order. A cast or a division
 can execute before a later join removes a row, and it can raise an error on that
@@ -349,7 +349,7 @@ applies. A query that needs a
 cross product uses the heuristic order.
 
 This repair doesn't need statistics. It is available with the cost-based flag
-off, before row counts load, above the 12-source limit, and when the dynamic
+off, before row counts load, above the 30-source limit, and when the dynamic
 program doesn't find a full plan.
 
 ### Dynamic programming over subsets {#dynamic-programming-over-subsets}
@@ -373,7 +373,7 @@ For increasing subset sizes:
 
 The search starts when `cost_based_join_order_enabled` is true, a statistics
 manager is available, and each base table has a loaded row count. It considers
-at most 12 leaves, and it doesn't enumerate cross products. If no connected
+at most 30 leaves, and it doesn't enumerate cross products. If no connected
 order is available, the heuristic handles the query.
 
 The candidates for a subset are tried from the last declared source backward.
@@ -599,11 +599,13 @@ can also add distributed-plan metadata. `ExplainExecutor` returns one row for
 each plan node.
 
 `EXPLAIN (ANALYZE)` also collects runtime statistics. It executes the query, and it fills counters, such as `actual_rows` and
-`rows_read`. The root node has `actual_time_ms`.
+`rows_read`. Each operator has an `actual_time_ms`, which includes the time of
+its inputs. On the root node, it is the time of the full plan.
 
 Join plans use the same path. A join node records the work of its right side.
-The right side is named in the join detail, and it doesn't have a separate row.
-The detail can also show runtime facts, such as `ran=grace-hash`, and the
+The right side is named in the join detail. A stored table on the right side
+doesn't have a separate row. A derived table on the right side gets a
+`derived-table-scan` row, with its inner plan. The detail can also show runtime facts, such as `ran=grace-hash`, and the
 join-order estimate of the search.
 
 ### Rendering distributed plan properties {#rendering-distributed-plan-properties}

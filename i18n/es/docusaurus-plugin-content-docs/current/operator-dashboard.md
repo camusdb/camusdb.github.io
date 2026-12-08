@@ -1,7 +1,10 @@
 ---
 sidebar_position: 3.69
-translation_source: 63ff87b703523c3ea31f4dbf03feed12b05cb134
+translation_source: 13328d69678ebd45ea562fd898a54e273523ed92
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Dashboard del operador
 
@@ -10,12 +13,42 @@ estado y ver qué se está ejecutando. En **Activity**, puedes cancelar una
 lectura lenta o hacer rollback de una transacción inactiva que bloquea otro
 trabajo.
 
+<Screenshot
+  name="dashboard"
+  width="3232"
+  height="2226"
+  alt="La vista Overview del dashboard del operador, con el estado del nodo, sus transacciones abiertas y sus consultas lentas más recientes"
+/>
+
 ## Revisa la actividad {#view-activity}
 
 Abre **Activity** y selecciona **Transactions** o **Statements**. Elige una fila
 para abrir sus detalles. Una sentencia en ejecución enlaza con su transacción
 abierta cuando hay una disponible. Las transacciones inactivas que tienen
 escrituras o un lock de esquema aparecen marcadas en la lista.
+
+<Tabs>
+<TabItem value="transactions" label="Transactions">
+
+<Screenshot
+  name="dashboard-transactions"
+  width="3232"
+  height="1746"
+  alt="Cuatro transacciones abiertas. Una aparece marcada como inactiva con escrituras y otra como dueña de un lock de DDL"
+/>
+
+</TabItem>
+<TabItem value="statements" label="Statements">
+
+<Screenshot
+  name="dashboard-statements"
+  width="3232"
+  height="2146"
+  alt="Dos sentencias en ejecución. Los detalles de una muestran los botones Cancel query y Kill its transaction"
+/>
+
+</TabItem>
+</Tabs>
 
 **This node** se actualiza a intervalos de cinco segundos. Selecciona
 **Cluster** para consultar todos los nodos. La lista del clúster también se
@@ -31,6 +64,13 @@ propias filas.
    cancelable o **Kill transaction** para hacer rollback de una transacción
    abierta.
 3. Comprueba los detalles y confirma la acción.
+
+<Screenshot
+  name="dashboard-kill"
+  width="3232"
+  height="2146"
+  alt="La confirmación antes de terminar una transacción. Muestra su dueño, cuánto tiempo estuvo inactiva y el número de claves que se revierten"
+/>
 
 Cancelar detiene la sentencia y deja abierta una transacción explícita.
 Terminar (*kill*) una transacción hace rollback de sus escrituras y libera sus
@@ -55,6 +95,50 @@ pestaña del navegador está visible. Las vistas de lista permiten buscar y
 ordenar por columna. Las métricas y las entradas de consultas lentas son locales
 del nodo. Usa la exportación a Prometheus o a OpenTelemetry para el historial y
 las alertas.
+
+<Tabs>
+<TabItem value="slow-queries" label="Slow queries">
+
+La consulta seleccionada leyó 200,000 filas para devolver 40. La marca
+**Full scan** significa que leyó una tabla completa. Un índice en `order_id`
+ayudará a esta consulta.
+
+<Screenshot
+  name="dashboard-slow-queries"
+  width="3232"
+  height="2146"
+  alt="El log de consultas lentas, con los detalles de una consulta que hizo un full scan"
+/>
+
+</TabItem>
+<TabItem value="databases" label="Databases">
+
+Selecciona una base de datos para ver sus tablas y sus vistas. `shop_staging` es
+una [rama](/docs/database-branching) de `shop`.
+
+<Screenshot
+  name="dashboard-databases"
+  width="3232"
+  height="2146"
+  alt="Cuatro bases de datos, con las tablas y la vista de la seleccionada"
+/>
+
+</TabItem>
+<TabItem value="metrics" label="Metrics">
+
+Un contador muestra primero su total, y una tasa por segundo después de la
+siguiente actualización. Un histograma muestra el promedio desde que arrancó el
+nodo.
+
+<Screenshot
+  name="dashboard-metrics"
+  width="3232"
+  height="2146"
+  alt="Métricas del motor, con una tasa por segundo para los contadores y un promedio para los histogramas"
+/>
+
+</TabItem>
+</Tabs>
 
 ## Actívalo o desactívalo {#enable-or-disable-it}
 

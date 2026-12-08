@@ -5,8 +5,8 @@ sidebar_position: 2.35
 # TRUNCATE TABLE
 
 `TRUNCATE` empties a table in one fast step. Use it in place of
-`DELETE FROM orders` to empty a large table, such as a staging table between
-loads or a test table between runs.
+`DELETE FROM orders WHERE TRUE` to empty a large table, such as a staging table
+between loads or a test table between runs.
 
 A `DELETE` removes each row and each index entry. On a large table it is slow,
 and in one transaction it exceeds the

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-translation_source: bd87b09e7139c04494f9fd531b049f2b400f8b0a
+translation_source: a883eb2b18be06ac2d0072ece5384a094e59e5da
 ---
 
 # El modelo de conexión
@@ -99,7 +99,7 @@ sequenceDiagram
     participant C as Cliente
     participant N1 as Nodo 1
     participant N2 as Nodo 2
-    C->>N1: START en el socket A
+    C->>N1: Inicia una transacción por REST, en el socket A
     N1-->>C: Handle de la transacción
     Note over C,N1: El socket A falla. La transacción sigue abierta en el Nodo 1.
     C->>N1: Sentencia con el handle en el socket B

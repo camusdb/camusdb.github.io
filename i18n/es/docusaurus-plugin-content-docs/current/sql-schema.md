@@ -1,6 +1,6 @@
 ---
 sidebar_position: 2.1
-translation_source: bb7a17bee313be75b1eda74442743f65d0f6c197
+translation_source: 4a138e47f479e2ba94a2b70bdf1a5af88560af7d
 ---
 
 # Tablas y columnas
@@ -292,8 +292,8 @@ conserva la tabla como objeto huérfano recuperable durante el periodo de
 retención configurado.
 
 Para ver las tablas recuperables de la base de datos actual, usa
-`SHOW ORPHAN TABLES`. Para recuperar una con un nombre nuevo, usa `RELINK TO`
-con su ID de objeto huérfano.
+`SHOW ORPHAN TABLES`. Para recuperar una con cualquier nombre libre, usa
+`RELINK TO` con su ID de objeto huérfano.
 
 ```camussql
 SHOW ORPHAN TABLES;

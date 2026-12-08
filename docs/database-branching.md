@@ -420,7 +420,6 @@ These operations are unavailable on branches.
 - A merge into the parent.
 - Transactions across two branches.
 - Automatic branch compaction or rebase.
-- A new parent for a branch whose parent was dropped.
 - A maximum branch depth.
 
 ## Error codes {#error-codes}

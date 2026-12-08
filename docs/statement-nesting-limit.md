@@ -42,9 +42,12 @@ The following shapes cost one level for each step:
 
 ## CTE expansion {#cte-expansion}
 
-Each reference to a [WITH query](/docs/sql-queries#with-queries) is expanded
-into a derived table. The `WITH` queries of one statement can copy at most
-250,000 parse nodes. Above that, the statement returns `CADB0413`.
+When a statement is parsed, each reference to a
+[WITH query](/docs/sql-queries#with-queries) is expanded into a derived table.
+This also applies to a CTE that is
+[computed once](/docs/sql-queries#reuse-and-materialization) when the statement
+is executed. The `WITH` queries of one statement can copy at most 250,000 parse
+nodes. Above that, the statement returns `CADB0413`.
 
 A chain where each CTE reads the previous one twice doubles its size at each
 step. A chain of small CTEs reaches the limit after about 13 steps. To fix it,

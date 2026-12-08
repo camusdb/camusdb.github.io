@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2.44
 description: "Búsqueda semántica, recomendaciones y recuperación para LLM en CamusDB. Guarda embeddings en tablas normales y filtra por columnas normales en la misma consulta."
-translation_source: ae2929fe1bdddb9bdb57503ea6868201e2ecd5a0
+translation_source: 1b5623abe118bc514a49eeb9efda0c6053b1b020
 ---
 
 # Búsqueda vectorial
@@ -230,7 +230,7 @@ physical  table-scan  table=v
 
 Sin `LIMIT`, el plan muestra un nodo `sort`, que clasifica todas las filas que
 coinciden. Un nodo `sort` guarda su entrada completa y puede hacer spill a disco.
-Un nodo `topk` guarda como máximo `k` filas. Por eso, una consulta exacta de
+Un nodo `topk` guarda como máximo `k` filas, donde `k` es `offset + limit`. Por eso, una consulta exacta de
 vecinos más cercanos con un `LIMIT` usa una cantidad fija de memoria para
 cualquier tamaño de tabla. Si el spill a disco está activado y las `k` filas
 superan el umbral de bytes del spill, el nodo `topk` cambia a un ordenamiento
@@ -250,7 +250,7 @@ fila que leyó, y el nodo `topk` cuenta solo las filas que conservó.
 
 ### Cuándo se aplica la cota {#when-the-bound-applies}
 
-La cota es de `offset + limit` filas. CamusDB debe clasificar las filas que
+La cota `k` es de `offset + limit` filas. CamusDB debe clasificar las filas que
 omite `OFFSET`. CamusDB usa un ordenamiento completo en estos casos:
 
 - El valor de `LIMIT` es desconocido o negativo.

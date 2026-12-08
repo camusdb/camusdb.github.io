@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2.8
 description: "Las vistas materializadas de CamusDB guardan las filas de una consulta y responden las lecturas desde esa copia hasta que las refrescas. Las lecturas son más rápidas, y los resultados están tan al día como el último refresh."
-translation_source: bdd56d9b35040bcefc121268291a6eb2fea79d66
+translation_source: d95fb276e1ccdd2324e3fd544e0e41c9ca8309ba
 ---
 
 # Vistas materializadas
@@ -295,8 +295,8 @@ el log un error que la nombra. Ejecuta `REFRESH` para intentarlo de nuevo.
 
 ```camussql
 ALTER MATERIALIZED VIEW customer_totals RENAME TO totals_by_customer;
-DROP MATERIALIZED VIEW customer_totals;
-DROP MATERIALIZED VIEW IF EXISTS customer_totals CASCADE;
+DROP MATERIALIZED VIEW totals_by_customer;
+DROP MATERIALIZED VIEW IF EXISTS totals_by_customer CASCADE;
 ```
 
 - Una vista puede leer una vista materializada. Entonces, eliminar la vista

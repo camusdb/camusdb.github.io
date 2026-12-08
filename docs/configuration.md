@@ -603,7 +603,7 @@ RocksDB and Solarium keep these storage budgets in native memory, outside a .NET
 heap hard limit, but they count toward the container limit. Leave room for both
 when you set `DOTNET_GCHeapHardLimit` or a similar runtime limit.
 
-A measurement led to this behavior. With a fixed 320 MB block cache, a 1.2 GB
+A measurement led to this behavior. With a fixed 320 MiB block cache, a 1.2 GB
 TPC-C working set needed a disk read for almost each statement. When the cache
 was sized to the machine, the same workload went from 24.5 to 119.6
 transactions per second, with 8 clients.

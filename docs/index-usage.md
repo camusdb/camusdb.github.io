@@ -65,7 +65,7 @@ SHOW INDEX USAGE FROM orders;
 
 The lookup is one read of `orders_customer_idx`, and it returned two entries.
 The six `constraint_reads` of `~pk` are the primary key checks of the six
-inserts.
+inserts. Each check also adds one to `entries_read`.
 
 | Column | Meaning |
 | --- | --- |
@@ -73,7 +73,7 @@ inserts.
 | `unique` | Whether the index is unique. The primary key is unique. |
 | `reads` | Query reads through the index. An `IN` list or a batched join probe counts as one read. |
 | `constraint_reads` | Index reads for unique-key and foreign-key checks. |
-| `entries_read` | The entries that query reads and constraint reads returned. |
+| `entries_read` | The entries that query reads and foreign-key checks found, plus one for each unique-key check. A unique-key check counts also when it finds no entry. |
 | `last_read_at` | The UTC time of the last read, or `NULL` if there wasn't one. |
 | `writes` | The entries that DML inserted or removed. A changed index key counts twice: the old entry is removed, and the new entry is inserted. An unchanged key counts zero. |
 | `tracked_since` | The UTC time from which this node tracks the index. |

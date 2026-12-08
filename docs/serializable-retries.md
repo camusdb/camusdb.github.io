@@ -18,14 +18,14 @@ conflict. You don't need to write the retry loop or the backoff.
 | [TypeScript](/docs/typescript-connector#transactions-and-retries) | `client.transaction(...)` | Begins a transaction and commits it when the callback returns. After a retryable conflict, it executes the callback again in a new transaction. `withRetry(...)` retries a unit of work that you manage. |
 | [Python](/docs/python-driver#transactions-and-retries) | `camusdb.run_transaction(...)` | Begins and commits the transaction, and executes the callback again after a retryable conflict. `camusdb.aio.run_transaction(...)` is the asyncio form. |
 
-By default, the helpers make at most five attempts, including the first. All
-three helpers use the same delay before each retry: 20 ms before the first
-retry, then 40, 80, 160 and 320 ms. The delay doubles up to 400 ms, with 25%
-random jitter. When the attempts are used up, or the error isn't retryable, the
-helper raises the error.
+By default, the helpers make at most five attempts, including the first. This
+means that there are at most four retries, after delays of 20, 40, 80, and
+160 ms. If you allow more attempts, the delay doubles up to 400 ms. Each delay
+has 25% random jitter. All three helpers use these delays. When the attempts are
+used up, or the error isn't retryable, the helper raises the error.
 
 Before `CamusDB.Client` 0.19.10 and `camusdb-py` 0.2.6, the .NET and Python
-helpers wait 40 ms before the first retry.
+helpers waited 40 ms before the first retry.
 
 A statement or a transaction that you manage directly isn't replayed. Use a
 helper around the full business operation.

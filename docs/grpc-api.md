@@ -503,7 +503,7 @@ bases its retries on `camus-error-code`.
 | `CADB0504` `TransactionMustRetry` | Execute the full transaction again from a new `BEGIN`. |
 | `CADB0505` `TransactionLifetimeExceeded` | Execute the full transaction again from a new `BEGIN`. |
 | `CADB0509` `TransactionFinalizeUnresolved` | Send the same `COMMIT` or `ROLLBACK` again, with the same transaction handle. |
-| `CADB0520` `UnknownPreparedStatement` | Prepare again on the current node or stream, then execute the operation again once. |
+| `CADB0520` `UnknownPreparedStatement` | Prepare again on the current stream, then execute the operation again once. |
 
 The gRPC status depends on the error code.
 

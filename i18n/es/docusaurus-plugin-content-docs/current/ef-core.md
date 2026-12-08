@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7.2
 description: "Usa CamusDB con Entity Framework Core. Define tus datos como clases de C#, consúltalos con LINQ, y deja que el proveedor CamusDB.EntityFrameworkCore escriba el SQL."
-translation_source: 26f69067acbbe6a0a5857285c4f6f22a02a5d8f8
+translation_source: 469309f2b37e0cfd53a4d2396c20b416a2aba893
 ---
 
 # Proveedor de EF Core
@@ -218,8 +218,8 @@ consultas sobre los elementos de un array no se admiten.
 
 | LINQ | SQL |
 | --- | --- |
-| `a.Length` / `a.Count()` | `array_length(a)` |
-| `a.Any()` | Una comprobación de la longitud |
+| `a.Length` / `a.Count()` | `cardinality(a)` |
+| `a.Any()` | `cardinality(a) > 0` |
 | `a.Contains(x)` | `array_contains(a, x)` |
 
 A partir de EF Core 11, puedes mapear un array con `Property(e => e.Tags)` o con
@@ -1126,8 +1126,8 @@ admite:
 El modelo tiene estas limitaciones:
 
 - Una clave debe ser una propiedad `string`, `Guid`, `short`, `int` o `long`.
-- `[ConcurrencyCheck]` es para columnas numéricas. Para una versión de fila
-  `byte[]`, usa `[Timestamp]` o `IsRowVersion()`.
+- `[ConcurrencyCheck]` es para propiedades `short`, `int` y `long`. Para una
+  versión de fila `byte[]`, usa `[Timestamp]` o `IsRowVersion()`.
 - Los embeddings vectoriales se guardan en columnas `BYTES`. No hay un tipo
   vectorial separado.
 - Un valor `NUMERIC` con más dígitos significativos que un `decimal` de .NET

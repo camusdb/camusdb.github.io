@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1.5
 description: "Mantén separadas las aplicaciones, los entornos o los clientes en un nodo o un clúster de CamusDB. Cada base de datos tiene sus propias tablas, objetos del esquema y privilegios."
-translation_source: 31183ea60dcf1e694eaeca0f6927c49064ec5d8c
+translation_source: f86f331b7769fc3c8cded81fd3abec8ebc9a0316
 ---
 
 # Bases de datos
@@ -105,7 +105,9 @@ que es de siete días por defecto. Para recuperarlos, usa
 `CREATE DATABASE ... RELINK TO`. Para más información, consulta
 [Recuperar objetos eliminados](/docs/recover-dropped-objects).
 
-`DROP DATABASE ... FORCE` elimina los datos, y no puedes recuperarlos.
+`DROP DATABASE ... FORCE` elimina los datos, y no puedes recuperarlos. La
+eliminación de una [rama](/docs/database-branching#drop-a-branch) también es
+permanente.
 
 Una base de datos que tiene una rama no se puede eliminar. Elimina primero las
 ramas.
@@ -119,9 +121,9 @@ RENAME DATABASE app TO app_prod;
 ALTER DATABASE app RENAME TO app_prod;
 ```
 
-Las claves de almacenamiento usan un ID interno de la base de datos. El nombre no
-forma parte de ninguna clave. Esto significa que un cambio de nombre no mueve ni
-copia datos. Para la disposición de las claves, consulta
+Las claves de almacenamiento de las tablas y de las filas usan un ID interno de
+la base de datos, y no contienen el nombre. Esto significa que un cambio de
+nombre no mueve ni copia datos. Para la disposición de las claves, consulta
 [Almacenamiento](/docs/storage#key-layout).
 
 Después de un cambio de nombre:

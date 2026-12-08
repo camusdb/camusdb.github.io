@@ -105,7 +105,7 @@ unexpected internal state. See
 | `CADB0508` | `DatabaseHasLiveDescendants` | `DROP DATABASE` of a database with live branches. Drop the branches first. |
 | `CADB0509` | `TransactionFinalizeUnresolved` | A `COMMIT` or `ROLLBACK` doesn't have a final answer after the internal retries. Send the same request again on the same transaction. Don't replay the work. |
 | `CADB0510` | `OrphanNotFound` | A `RELINK TO` or a reclamation names an orphan id that doesn't exist, or that was already recovered or reclaimed. |
-| `CADB0511` | `CommentTooLong` | A comment is longer than 65,535 characters. |
+| `CADB0511` | `CommentTooLong` | A comment is longer than 65,535 UTF-16 code units. |
 | `CADB0512` | `UserAlreadyExists` | `CREATE USER` names a user that exists, and the statement doesn't have `IF NOT EXISTS`. |
 | `CADB0513` | `UserDoesNotExist` | A user statement or a grant names a user that doesn't exist. `GRANT` doesn't create users. |
 | `CADB0514` | `UnsupportedAuthPlugin` | `IDENTIFIED WITH` names an unsupported plugin. Only `sha256_password` is supported. |
@@ -177,7 +177,7 @@ Only the backup and point-in-time recovery administration API raises
 | --- | --- | --- |
 | `CADB0700` | `BackupNotConfigured` | A backup or restore was requested but `kahuna.backup_dir` is unset. Backups are opt-in. |
 | `CADB0701` | `BackupChainInvalid` | A backup chain does not start at a full backup, has a gap or broken parent link, or contains a cycle. |
-| `CADB0702` | `BackupNeedsFullBackup` | An incremental backup's parent fell below the retention floor. A contiguous increment isn't possible. |
+| `CADB0702` | `BackupNeedsFullBackup` | Reserved, and not returned in practice. When an incremental backup isn't possible, CamusDB [takes a full backup](/docs/backup-and-restore#verification-and-a-fallback-for-an-incremental-backup). |
 | `CADB0703` | `RestorePointOutOfWindow` | The requested restore point lies outside the chain's recoverable coverage. |
 | `CADB0704` | `RestoreFailed` | A restore failed while copying the base image or replaying the [write-ahead log (WAL)](/docs/concepts#wal). |
 | `CADB0705` | `BackupParentMissing` | The parent backup named by an incremental request does not exist. |

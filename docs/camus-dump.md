@@ -259,9 +259,9 @@ Note the following:
   default, it is one hour. An instant older than the retained history returns
   `CADB0847`, and the dump prints a hint. For more information, see
   [Time-travel reads](/docs/time-travel-reads).
-- `--single-transaction` replaces the fixed instant. CamusDB doesn't accept
-  `AS OF SYSTEM TIME` in an explicit transaction, which already reads from one
-  snapshot. `--single-transaction` with `--as-of` is an error.
+- `--single-transaction` replaces the fixed instant. CamusDB doesn't accept a
+  `SELECT` with `AS OF SYSTEM TIME` in an explicit transaction, which already
+  reads from one snapshot. `--single-transaction` with `--as-of` is an error.
 - `--no-as-of` reads the latest committed data, and the tables don't share a
   snapshot.
 

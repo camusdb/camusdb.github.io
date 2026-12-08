@@ -1164,9 +1164,11 @@ candidates that `LIMIT` and `OFFSET` need, and no more. If a concurrent change
 moves a row in the sort order, the row can appear at its old position with its
 new value.
 
-Normal `SELECT` reads of these rows aren't blocked. Another writer or locking
-read of these rows gets a conflict. A later `UPDATE` or `DELETE` in the same
-transaction uses the locks that it already has.
+Normal `SELECT` reads of these rows aren't blocked. Another pessimistic write, or
+another plain `FOR UPDATE`, waits for the lock or returns `CADB0502`. The
+[row-lock wait rules](/docs/serializable-transactions#row-lock-waits) decide
+which. A later `UPDATE` or `DELETE` in the same transaction uses the locks that
+it already has.
 
 ### Restrictions and autocommit {#restrictions-and-autocommit}
 

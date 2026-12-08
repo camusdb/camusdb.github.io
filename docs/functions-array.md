@@ -43,7 +43,8 @@ SELECT array_length(ARRAY['a', 'b'], 2);
 - No match returns `NULL` when the array holds a `NULL` element, and `false`
   otherwise.
 - Numbers compare by value, so `array_contains(ARRAY[1, 2], 2.0)` is `true`.
-  A value of another type is a non-match, not an error.
+- A value that can't be compared with the elements returns `CADB0400`, as in
+  `array_contains(ARRAY[1, 2], 'a')`.
 
 ```camussql
 SELECT array_contains(ARRAY['paid', 'shipped'], 'paid');

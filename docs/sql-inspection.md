@@ -186,7 +186,7 @@ column shows one of the following values:
 | --- | --- |
 | `available` | The node has loaded the build, but this database doesn't use it. |
 | `installed` | The database uses the build, and it's ready. |
-| `missing` | The database uses a build that this node doesn't have. |
+| `missing` | The database uses a build that this node hasn't loaded. The node doesn't have the DLL of that version, or its files have a different hash. |
 
 To check a deployment, compare `version` and `sha256` on each node. For all
 columns, see [C# extensions](/docs/csharp-extensions#inspect-loaded-extensions).

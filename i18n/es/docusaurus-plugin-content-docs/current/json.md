@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2.21
 description: "Guarda, consulta e indexa documentos JSON en columnas JSONB de CamusDB, con los operadores, las funciones y los índices GIN de jsonb de PostgreSQL."
-translation_source: 3474d00299f129d511aac31059517f68118b9a74
+translation_source: d4e74b8689f39c89550c752cd44cdb7b3f5d00dd
 ---
 
 # Documentos JSON
@@ -213,7 +213,7 @@ Reglas:
 - `@>` es la **contención**: cada parte del documento derecho está en el
   documento izquierdo. Un array contiene otro array cuando contiene cada uno de
   sus elementos, en cualquier orden. `'[1, 2, 3]'::jsonb @> '[3, 1]'` es
-  verdadero. Por debajo del primer nivel, un escalar no contiene un array:
+  verdadero. Por debajo del primer nivel, un array no contiene un escalar:
   `'{"a": [1]}'::jsonb @> '{"a": 1}'` es falso.
 - `?` es verdadero cuando el texto es una clave de primer nivel de un objeto, un
   elemento de cadena de primer nivel de un array, o la propia cadena de primer

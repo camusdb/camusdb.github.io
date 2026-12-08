@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4.5
-translation_source: 2709d9fcd1c5f1c22e4fdd03e4a8603c83b8015f
+translation_source: 326b0136ca4b5f816a953c3cb7223ea329b3de57
 ---
 
 # Funciones de conversión
@@ -47,7 +47,9 @@ conviértelo a `NUMERIC`, como en `to_int64(CAST('2.5' AS NUMERIC))`.
 El texto de un datetime puede tener hasta siete dígitos fraccionarios, como en
 `2026-03-15T12:00:00.123Z`, o un desfase horario (*offset*), como en
 `2026-03-15T12:00:00+02:00`. El resultado se convierte a UTC. El texto que no
-tiene un desfase se lee como UTC. Ten en cuenta que, en la versión actual, el
+tiene un desfase se lee como UTC. Sin embargo, las
+[funciones de fecha y hora](/docs/functions-datetime), como `date_trunc`,
+devuelven `CADB0400` para ese texto. Ten en cuenta que, en la versión actual, el
 texto con fracciones de segundo debe terminar en `Z`. Otro texto con fracciones
 de segundo devuelve un error. Un desfase de solo horas, como `+00`, también
 devuelve un error. Escribe `+00:00` o `Z`. Un espacio en lugar de la `T` también
