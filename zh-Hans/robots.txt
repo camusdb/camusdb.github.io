@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://camusdb.github.io/sitemap.xml
+Sitemap: https://camusdb.github.io/es/sitemap.xml
+Sitemap: https://camusdb.github.io/pt-BR/sitemap.xml
+Sitemap: https://camusdb.github.io/zh-Hans/sitemap.xml
