@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/assets/css/styles.051f645c.css">
-<script src="/assets/js/runtime~main.85ed7b3c.js" defer="defer"></script>
-<script src="/assets/js/main.e4e63092.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.2306342d.js" defer="defer"></script>
+<script src="/assets/js/main.0d6462ca.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -36,8 +36,8 @@ and <a class="" href="/docs/explain/">EXPLAIN</a> to read a plan. This page foll
 into the implementation.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-planner-decides">What the planner decides<a href="#what-the-planner-decides" class="hash-link" aria-label="Direct link to What the planner decides" title="Direct link to What the planner decides" translate="no">​</a></h2>
 <p>The planner is between the SQL layer and the transactional KV store that
-<a class="" href="/docs/concepts/#kahuna">Kahuna</a> provides in each node. It answers these
-questions:</p>
+<a class="" href="/docs/concepts/#kahuna">Kahuna</a> provides in each node. It answers five questions
+about the query.</p>
 <ol>
 <li class="">Which scan does the query use?</li>
 <li class="">Which conditions can become bounds of that scan?</li>
@@ -46,10 +46,11 @@ questions:</p>
 <li class="">Where do the later stages go, such as aggregation and <code>DISTINCT</code>?</li>
 </ol>
 <p>CamusDB has a rule-based planner and cost-based optimizers. The cost model
-annotates each plan, and it drives some decisions in all cases. While their
-flags are on, it also drives the access-path and join-order searches. The flags
-are on by default.</p>
-<p>The optimizer has these levels:</p>
+annotates each plan, and it drives some decisions in all cases. It also drives
+the access-path search when <code>cost_based_access_path_enabled</code> is on, and the
+join-order search when <code>cost_based_join_order_enabled</code> is on. Both settings are
+on by default.</p>
+<p>The optimizer has four levels.</p>
 <ol>
 <li class="">Table statistics, from live DML and from <code>ANALYZE</code>.</li>
 <li class="">Cardinality estimates, from row counts and histograms.</li>
@@ -57,7 +58,7 @@ are on by default.</p>
 <li class="">A search over access paths and join orders.</li>
 </ol>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-pipeline">The pipeline<a href="#the-pipeline" class="hash-link" aria-label="Direct link to The pipeline" title="Direct link to The pipeline" translate="no">​</a></h2>
-<p>Each <code>SELECT</code> follows this pipeline:</p>
+<p>Each <code>SELECT</code> goes through five steps.</p>
 <ol>
 <li class="">CamusDB parses the SQL text into a <code>NodeAst</code>.</li>
 <li class="">It builds a typed logical model of the query.</li>
@@ -68,8 +69,8 @@ are on by default.</p>
 <!-- -->
 <table><thead><tr><th>Stage</th><th>Main type</th><th>Purpose</th></tr></thead><tbody><tr><td>Parse</td><td><code>NodeAst</code></td><td>The raw syntax tree.</td></tr><tr><td>Logical model</td><td><code>SelectQuery</code></td><td>A structured form of the query, such as its filters.</td></tr><tr><td>Bound model</td><td><code>BoundSelectQuery</code></td><td>The logical query, with the resolved tables and aliases.</td></tr><tr><td>Physical plan</td><td><code>QueryPlan</code> and <code>PhysicalPlanNode</code></td><td>The chosen operator tree, and a flat list of steps for the single-table path.</td></tr><tr><td>Results</td><td><code>QueryResultRow</code></td><td>The output rows.</td></tr></tbody></table>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="logical-plans-and-physical-plans">Logical plans and physical plans<a href="#logical-plans-and-physical-plans" class="hash-link" aria-label="Direct link to Logical plans and physical plans" title="Direct link to Logical plans and physical plans" translate="no">​</a></h2>
-<p>The logical model records what the query asks for. The physical plan records
-how CamusDB gets the result. For example:</p>
+<p>The logical model records what the query asks for. The physical plan records how
+CamusDB gets the result. A filter on <code>year = 2024</code> shows the difference.</p>
 <ul>
 <li class="">The logical form is &quot;the rows of <code>robots</code> where <code>year = 2024</code>&quot;.</li>
 <li class="">The physical form is &quot;a range scan of <code>year_idx</code>, from <code>2024</code> to the next key
@@ -83,7 +84,7 @@ describe the shape of the query and the relations between its sources.</p>
 recursively, and then it uses the shared post-scan pipeline for the later
 stages.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="parse-and-build">Parse and build<a href="#parse-and-build" class="hash-link" aria-label="Direct link to Parse and build" title="Direct link to Parse and build" translate="no">​</a></h2>
-<p>The parser supports these forms:</p>
+<p>The parser supports <code>SELECT</code> queries and <code>EXPLAIN</code>.</p>
 <ul>
 <li class=""><code>SELECT [DISTINCT]</code>, <code>WHERE</code>, <code>GROUP BY</code>, and <code>HAVING</code>.</li>
 <li class=""><code>ORDER BY</code>, <code>LIMIT</code>, and <code>OFFSET</code>.</li>
@@ -94,7 +95,7 @@ stages.</p>
 <p><code>SelectQueryCreator</code> turns the parsed tree into a <code>SelectQuery</code> record. The
 record has a field for each clause, such as <code>Where</code>, and an <code>IsDistinct</code> flag.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="binding">Binding<a href="#binding" class="hash-link" aria-label="Direct link to Binding" title="Direct link to Binding" translate="no">​</a></h2>
-<p><code>QueryBinder</code> does the following:</p>
+<p><code>QueryBinder</code> binds the query to the catalog.</p>
 <ul>
 <li class="">It resolves the source names and opens the table descriptors.</li>
 <li class="">It detects alias collisions.</li>
@@ -107,7 +108,7 @@ the projections.</li>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="single-table-planning">Single-table planning<a href="#single-table-planning" class="hash-link" aria-label="Direct link to Single-table planning" title="Direct link to Single-table planning" translate="no">​</a></h2>
 <p>The single-table planner works in phases.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="1-scan-selection">1. Scan selection<a href="#1-scan-selection" class="hash-link" aria-label="Direct link to 1. Scan selection" title="Direct link to 1. Scan selection" translate="no">​</a></h3>
-<p>The planner analyzes the condition, and it picks one of these scans:</p>
+<p>The planner analyzes the condition, and it picks one of six scans.</p>
 <ul>
 <li class="">A full table scan.</li>
 <li class="">A forced index scan.</li>
@@ -115,15 +116,16 @@ the projections.</li>
 <li class="">A range scan on an index.</li>
 <li class="">An index scan over an <code>IN</code> list, when repeated probes are cheaper than a wider
 scan.</li>
+<li class="">A GIN index scan, for a <code>JSONB</code> filter that a GIN index serves.</li>
 </ul>
-<p><code>PredicateAnalyzer</code> splits the conditions into three groups:</p>
+<p><code>PredicateAnalyzer</code> splits the conditions into three groups.</p>
 <ul>
 <li class="">Comparisons that an index can serve.</li>
 <li class="">Column-to-column comparisons.</li>
 <li class="">Residual conjuncts.</li>
 </ul>
 <p><code>IndexScanSelector</code> has two modes. The heuristic mode scores each usable index
-with rules such as these:</p>
+with a set of rules.</p>
 <ul>
 <li class="">A full equality on a unique index is better than all other candidates.</li>
 <li class="">An equality on a non-unique index, or an equality prefix, is a strong
@@ -152,7 +154,7 @@ are the residual filter.</p>
 and a scan over <code>(year DESC)</code> serves <code>ORDER BY year DESC</code>. A different direction
 needs a <code>SortNode</code>. A forward index scan isn&#x27;t inverted.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="4-distinct-strategy">4. DISTINCT strategy<a href="#4-distinct-strategy" class="hash-link" aria-label="Direct link to 4. DISTINCT strategy" title="Direct link to 4. DISTINCT strategy" translate="no">​</a></h3>
-<p>For <code>SELECT DISTINCT</code>, the planner chooses one of these:</p>
+<p>For <code>SELECT DISTINCT</code>, the planner chooses between two kinds of <code>DistinctNode</code>.</p>
 <ul>
 <li class="">A streaming <code>DistinctNode</code>. The projected columns must be
 simple <code>NOT NULL</code> identifiers in the scan order.</li>
@@ -164,7 +166,7 @@ need a <code>SortNode</code>.</p>
 <p>When the query is simple, the planner pushes the row limit into the scan, and
 the KV read can stop early.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="6-building-the-operator-chain">6. Building the operator chain<a href="#6-building-the-operator-chain" class="hash-link" aria-label="Direct link to 6. Building the operator chain" title="Direct link to 6. Building the operator chain" translate="no">​</a></h3>
-<p>The planner builds a chain of operators from the leaf to the root:</p>
+<p>The planner builds a chain of operators from the leaf to the root.</p>
 <table><thead><tr><th>Query shape</th><th>Operator chain</th></tr></thead><tbody><tr><td>A simple select</td><td><code>Scan -&gt; [Filter] -&gt; [Sort] -&gt; [Aggregate] -&gt; [Having] -&gt; [Project] -&gt; [Limit]</code></td></tr><tr><td>A grouped query</td><td><code>Scan -&gt; [Filter] -&gt; Aggregate -&gt; [Having] -&gt; [Sort] -&gt; [Project] -&gt; [Limit]</code></td></tr><tr><td>A distinct query</td><td><code>Scan -&gt; [Filter] -&gt; [Aggregate] -&gt; [Having] -&gt; [Project] -&gt; Distinct -&gt; [Sort] -&gt; [Limit]</code></td></tr></tbody></table>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="reading-fewer-columns">Reading fewer columns<a href="#reading-fewer-columns" class="hash-link" aria-label="Direct link to Reading fewer columns" title="Direct link to Reading fewer columns" translate="no">​</a></h3>
 <p><code>ProjectionPushdownPlanner</code> and <code>RequiredColumnAnalyzer</code> find the columns that
@@ -175,7 +177,7 @@ the other columns.</p>
 fetched row, and a covering index avoids the row fetch. Both must keep the
 columns that later stages need, also if those columns aren&#x27;t in the result.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="join-planning">Join planning<a href="#join-planning" class="hash-link" aria-label="Direct link to Join planning" title="Direct link to Join planning" translate="no">​</a></h2>
-<p><code>JoinQueryPlanner</code> plans queries with several sources:</p>
+<p><code>JoinQueryPlanner</code> plans queries with several sources.</p>
 <ul>
 <li class="">It can change the join order.</li>
 <li class="">It pushes down the conditions that belong to one source.</li>
@@ -187,7 +189,7 @@ columns that later stages need, also if those columns aren&#x27;t in the result.
 <p>For an inner equi-join, the planner extracts the join key pairs, also when no
 index is available. This means that hash and merge joins are possible, in
 addition to indexed nested-loop joins.</p>
-<p>The main selection rules are:</p>
+<p>The planner selects one of four join operators.</p>
 <ul>
 <li class="">An <code>IndexNestedLoopJoinNode</code>, when the join key of the right side has a good
 index, and the estimate makes repeated probes cheaper.</li>
@@ -226,7 +228,7 @@ constant, or a condition on the first source only, goes on the first join.
 Conditions keep their pool order. The <code>ON</code> conjuncts come before the adopted
 <code>WHERE</code> conjuncts. The builder checks that it attached each conjunct once.</p>
 <div class="language-camussql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-camussql codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token keyword" style="color:#c4b5fd;font-weight:500">SELECT</span><span class="token plain"> a</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token plain">id</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"> b</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token plain">id</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"> c</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token plain">id</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">FROM</span><span class="token plain"> a</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">JOIN</span><span class="token plain"> b </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">ON</span><span class="token plain"> a</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token plain">x </span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain"> b</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token plain">x</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">JOIN</span><span class="token plain"> c </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">ON</span><span class="token plain"> b</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token plain">y </span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain"> c</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token plain">y </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">AND</span><span class="token plain"> a</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token plain">z </span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain"> b</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token plain">z</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">WHERE</span><span class="token plain"> c</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token plain">kind </span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain"> </span><span class="token string" style="color:#86efac">&#x27;active&#x27;</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">AND</span><span class="token plain"> c</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token plain">code </span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain"> a</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token plain">code</span><span class="token punctuation" style="color:#94a3b8">;</span><br></div></code></pre></div></div>
-<p>For the order <code>a, b, c</code>, the placement is:</p>
+<p>For the order <code>a, b, c</code>, the conditions go to three places.</p>
 <table><thead><tr><th>Location</th><th>Conditions</th></tr></thead><tbody><tr><td>Input <code>c</code></td><td><code>c.kind = &#x27;active&#x27;</code>, if it can be pushed to the scan.</td></tr><tr><td>Join <code>a</code> with <code>b</code></td><td><code>a.x = b.x</code> and <code>a.z = b.z</code>. The second moved from the later <code>ON</code>.</td></tr><tr><td>Join the result with <code>c</code></td><td><code>b.y = c.y</code> and <code>c.code = a.code</code>. The second moved from <code>WHERE</code>.</td></tr></tbody></table>
 <p>The example shows placement. It doesn&#x27;t mean that the optimizer chooses this
 order. Another order attaches the same conditions at different joins.
@@ -234,8 +236,7 @@ order. Another order attaches the same conditions at different joins.
 filter. This means that a condition taken from <code>WHERE</code> isn&#x27;t evaluated again
 there.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="conditions-that-restrict-movement">Conditions that restrict movement<a href="#conditions-that-restrict-movement" class="hash-link" aria-label="Direct link to Conditions that restrict movement" title="Direct link to Conditions that restrict movement" translate="no">​</a></h3>
-<p>A cross-table <code>WHERE</code> conjunct enters the graph if all these conditions are
-true:</p>
+<p>A cross-table <code>WHERE</code> conjunct must pass three checks to enter the graph.</p>
 <ul>
 <li class="">Its column references resolve.</li>
 <li class="">It doesn&#x27;t contain a subquery.</li>
@@ -244,7 +245,7 @@ true:</p>
 <p>The last check protects <a class="" href="/docs/distributed-queries/">broadcast joins</a>: a moved condition must
 not add a condition that a peer can&#x27;t execute.</p>
 <p>A <code>WHERE</code> conjunct that can&#x27;t be shipped executes after the joins. An <code>ON</code>
-conjunct that can&#x27;t be shipped is pinned, and it doesn&#x27;t add a connection:</p>
+conjunct that can&#x27;t be shipped is pinned, and it doesn&#x27;t add a connection.</p>
 <ul>
 <li class="">A volatile condition, such as one with <code>random()</code>, is pinned to its original
 join scope. All the sources in that scope must join before a source outside it
@@ -265,7 +266,7 @@ conditions to guard an unsafe expression.</p>
 <p>There are two ways to select an order. Both keep the order of outer joins after
 normalization. A <code>RIGHT JOIN</code> is already a left join with swapped inputs.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="heuristic-order-and-cross-product-repair">Heuristic order and cross-product repair<a href="#heuristic-order-and-cross-product-repair" class="hash-link" aria-label="Direct link to Heuristic order and cross-product repair" title="Direct link to Heuristic order and cross-product repair" translate="no">​</a></h3>
-<p><code>JoinOrderOptimizer</code> gives each leaf a score:</p>
+<p><code>JoinOrderOptimizer</code> gives each leaf a score.</p>
 <table><thead><tr><th>Score</th><th>Filter opportunity</th></tr></thead><tbody><tr><td>0</td><td>An equality on a unique index.</td></tr><tr><td>1</td><td>Another indexed condition.</td></tr><tr><td>2</td><td>No indexed condition that can be pushed.</td></tr></tbody></table>
 <p>It tries lower scores first. On ties, the declared order wins. It
 rebuilds a left-deep tree from the full <code>ON</code> conditions, if it can. A volatile
@@ -295,7 +296,7 @@ rule.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="costing-one-join-step">Costing one join step<a href="#costing-one-join-step" class="hash-link" aria-label="Direct link to Costing one join step" title="Direct link to Costing one join step" translate="no">​</a></h3>
 <p>Let <code>L</code> be the estimated rows of the current left result, <code>R</code> the right rows
 after the pushed filter, and <code>S</code> the cost of scanning the right table. The
-<code>CostEstimator</code> step costs are relative work estimates:</p>
+<code>CostEstimator</code> step costs are relative work estimates.</p>
 <table><thead><tr><th>Candidate</th><th>Incremental cost</th><th>Eligibility</th></tr></thead><tbody><tr><td>Index nested loop</td><td><code>0.65 × L + P × (w + m)</code></td><td>A usable index on a right join key.</td></tr><tr><td>Hash join</td><td><code>S + L + 0.1 × min(L, R)</code></td><td>A usable equality key.</td></tr><tr><td>Nested loop</td><td><code>S + max(1, L) × max(1, R) × 0.1</code></td><td>The fallback when there is no equality key.</td></tr></tbody></table>
 <p>In the index nested-loop cost, <code>0.65</code> is the cost of a memo hit for each left
 row. <code>P</code> is the expected number of distinct probe keys in the left rows that
@@ -328,7 +329,7 @@ priced.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="one-cardinality-estimate-per-subset">One cardinality estimate per subset<a href="#one-cardinality-estimate-per-subset" class="hash-link" aria-label="Direct link to One cardinality estimate per subset" title="Direct link to One cardinality estimate per subset" translate="no">​</a></h3>
 <p>A cached best plan for <code>{A,B,C}</code> needs one row estimate, for any join tree of
 those sources. <code>EstimateSubsetRows</code> derives it from the set of tables and
-conditions:</p>
+conditions.</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">rows[subset] = product of filtered leaf row counts</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">             × selectivity factors for predicate groups in the subset</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">             × factors for classes of equal columns</span><br></div></code></pre></div></div>
 <p>For an equality between two keys, the selectivity is about
 <code>1 / max(NDV_left, NDV_right)</code>. <strong>NDV</strong> is the number of distinct values. A
@@ -340,13 +341,17 @@ fallback.</p>
 the estimate is <code>1000 × 100 / 100 = 1000</code> rows. If a filter passes ten
 customers, the estimate is 100 rows. This assumes a distribution. It doesn&#x27;t
 prove that each customer has ten orders.</p>
-<p>Equalities can be redundant:</p>
+<p>Equalities can be redundant.</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">a.key = b.key AND b.key = c.key AND a.key = c.key</span><br></div></code></pre></div></div>
 <p>The third condition adds no restriction. Three independent selectivities would
 underestimate the result. The estimator groups these columns into an
 equivalence class, and for <code>k</code> tables it uses <code>k - 1</code> factors. It omits the
-smallest distinct count from the denominators. Two-column classes between the same tables are grouped. Then composite-key
-statistics can account for their correlation.</p>
+smallest distinct count from the denominators.</p>
+<p>When a class has only two columns, such as <code>a.x = b.x</code>, its equality shares one
+selectivity with the other two-column equalities between the same two tables.
+This means that a composite join key, such as <code>a.x = b.x AND a.y = b.y</code>, can
+use the composite NDV of the column pair. That count accounts for the
+correlation of the two columns.</p>
 <p>These classes improve estimates, and they don&#x27;t add join edges.
 <code>a.key = b.key AND b.key = c.key</code> doesn&#x27;t connect <code>a</code> and <code>c</code> directly for the
 search.</p>
@@ -354,9 +359,9 @@ search.</p>
 <p><code>PlanCache</code> is an LRU cache in each process, and it is thread-safe. It is off by
 default, with a capacity of 512 entries when it is on. The key combines the
 database identity with the literal-independent <code>QueryShapeId</code>.</p>
-<p>The cache stores <strong>decisions</strong>, and not an executable tree with old values:</p>
+<p>The cache stores <strong>decisions</strong>, and not an executable tree with old values.</p>
 <table><thead><tr><th>Query kind</th><th>Cached decision</th><th>Work on a hit</th></tr></thead><tbody><tr><td>Single table</td><td>The index name and scan kind, or a table scan.</td><td>Rebuild the bounds from the current values, or restore an ordering or full-index scan after the index is validated.</td></tr><tr><td>Join</td><td>The alias order and the <code>JoinBuildMode</code>.</td><td>Rebuild the source tree and its conditions from the current bound query.</td></tr></tbody></table>
-<p>There are three join build modes:</p>
+<p>A cached join decision uses one of three build modes.</p>
 <ul>
 <li class=""><code>WholePredicate</code> replays the heuristic order through <code>ReorderByAliases</code>.</li>
 <li class=""><code>Conjunct</code> rebuilds the repaired order through <code>JoinGraph</code>.</li>
@@ -367,7 +372,7 @@ again for operator selection. It doesn&#x27;t search for a new order.</li>
 have moved to an earlier join in the same order, and a replay of the aliases
 alone would lose that decision. A rebuild from the current query also takes the
 literals in <code>ON</code> from this execution.</p>
-<p>A cached decision depends on these values:</p>
+<p>A cached decision depends on four values.</p>
 <ul>
 <li class="">The table identity.</li>
 <li class="">The schema version.</li>
@@ -387,15 +392,15 @@ checks the estimates that the mode needs.</p>
 cached index choice or join order can be valid, but less efficient for another
 value. New statistics invalidate the entry, but different literals don&#x27;t.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="physical-plan-nodes">Physical plan nodes<a href="#physical-plan-nodes" class="hash-link" aria-label="Direct link to Physical plan nodes" title="Direct link to Physical plan nodes" translate="no">​</a></h2>
-<table><thead><tr><th>Node</th><th>Meaning</th></tr></thead><tbody><tr><td><code>TableScanNode</code></td><td>A full table scan, or a forced index scan.</td></tr><tr><td><code>IndexLookupNode</code></td><td>A point lookup on a unique index.</td></tr><tr><td><code>IndexRangeScanNode</code></td><td>An index range. The bounds are optional.</td></tr><tr><td><code>IndexInListScanNode</code></td><td>Seeks for a literal <code>IN</code> list, with duplicate values removed.</td></tr><tr><td><code>FilterNode</code></td><td>A residual condition.</td></tr><tr><td><code>AggregateNode</code></td><td>The aggregation and grouping stage.</td></tr><tr><td><code>HavingFilterNode</code></td><td>A filter after aggregation.</td></tr><tr><td><code>SortNode</code></td><td>A sort, which can spill. A bounded sort renders as <code>topk</code>, and it stores the best <code>OFFSET + LIMIT</code> rows.</td></tr><tr><td><code>ProjectNode</code></td><td>The projection and the aliases.</td></tr><tr><td><code>DistinctNode</code></td><td>Duplicate removal.</td></tr><tr><td><code>LimitNode</code></td><td>The limit and offset stage.</td></tr><tr><td><code>SemiJoinNode</code></td><td>The rewrite of an indexed <code>IN</code> or <code>NOT IN</code> subquery.</td></tr><tr><td><code>NestedLoopJoinNode</code></td><td>A join that doesn&#x27;t probe an index on the right side.</td></tr><tr><td><code>IndexNestedLoopJoinNode</code></td><td>A join with an indexed probe on the right side.</td></tr><tr><td><code>HashJoinNode</code></td><td>An inner or left equi-join with a hash table, which can spill.</td></tr><tr><td><code>MergeJoinNode</code></td><td>An inner or left equi-join over ordered inputs.</td></tr><tr><td><code>DerivedTableScanNode</code></td><td>A scan of a derived table.</td></tr></tbody></table>
+<table><thead><tr><th>Node</th><th>Meaning</th></tr></thead><tbody><tr><td><code>TableScanNode</code></td><td>A full table scan, or a forced index scan.</td></tr><tr><td><code>IndexLookupNode</code></td><td>A point lookup on a unique index.</td></tr><tr><td><code>IndexRangeScanNode</code></td><td>An index range. The bounds are optional.</td></tr><tr><td><code>IndexInListScanNode</code></td><td>Seeks for a literal <code>IN</code> list, with duplicate values removed.</td></tr><tr><td><code>GinIndexScanNode</code></td><td>The candidate rows of a <code>JSONB</code> filter, read from a GIN index. A <code>FilterNode</code> above it checks each row.</td></tr><tr><td><code>FilterNode</code></td><td>A residual condition.</td></tr><tr><td><code>AggregateNode</code></td><td>The aggregation and grouping stage.</td></tr><tr><td><code>HavingFilterNode</code></td><td>A filter after aggregation.</td></tr><tr><td><code>SortNode</code></td><td>A sort, which can spill. A bounded sort renders as <code>topk</code>, and it stores the best <code>OFFSET + LIMIT</code> rows.</td></tr><tr><td><code>ProjectNode</code></td><td>The projection and the aliases.</td></tr><tr><td><code>DistinctNode</code></td><td>Duplicate removal.</td></tr><tr><td><code>LimitNode</code></td><td>The limit and offset stage.</td></tr><tr><td><code>SemiJoinNode</code></td><td>The rewrite of an indexed <code>IN</code> or <code>NOT IN</code> subquery.</td></tr><tr><td><code>NestedLoopJoinNode</code></td><td>A join that doesn&#x27;t probe an index on the right side.</td></tr><tr><td><code>IndexNestedLoopJoinNode</code></td><td>A join with an indexed probe on the right side.</td></tr><tr><td><code>HashJoinNode</code></td><td>An inner or left equi-join with a hash table, which can spill.</td></tr><tr><td><code>MergeJoinNode</code></td><td>An inner or left equi-join over ordered inputs.</td></tr><tr><td><code>DerivedTableScanNode</code></td><td>A scan of a derived table.</td></tr></tbody></table>
 <p><code>QueryPlan</code> also has a flat <code>Steps</code> view for the linear executor. The tree and
 the list reference the same node instances.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="execution">Execution<a href="#execution" class="hash-link" aria-label="Direct link to Execution" title="Direct link to Execution" translate="no">​</a></h2>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="single-table-path">Single-table path<a href="#single-table-path" class="hash-link" aria-label="Direct link to Single-table path" title="Direct link to Single-table path" translate="no">​</a></h3>
 <p><code>QueryExecutor</code> walks the flat list of steps, and it chains
-<code>IAsyncEnumerable&lt;QueryResultRow&gt;</code> operators. A scan reads rows from <code>KvTableStore</code>, and it decodes them with <code>RowEncoder</code>.
-Then it applies the inline filters and the scan row limits. The later stages
-are these operators:</p>
+<code>IAsyncEnumerable&lt;QueryResultRow&gt;</code> operators. A scan reads rows from
+<code>KvTableStore</code>, and it decodes them with <code>RowEncoder</code>. Then it applies the
+inline filters and the scan row limits. Each later stage is an operator.</p>
 <ul>
 <li class=""><code>QuerySorter</code></li>
 <li class=""><code>QueryAggregator</code></li>
@@ -405,7 +410,7 @@ are these operators:</p>
 <li class=""><code>QueryLimiter</code></li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="join-path">Join path<a href="#join-path" class="hash-link" aria-label="Direct link to Join path" title="Direct link to Join path" translate="no">​</a></h3>
-<p><code>QueryJoinExecutor</code> walks the plan tree recursively:</p>
+<p><code>QueryJoinExecutor</code> walks the plan tree recursively.</p>
 <ul>
 <li class="">A table scan reads a source, with the filter that the planner pushed down.</li>
 <li class="">A derived table materializes the inner query once.</li>
@@ -441,13 +446,13 @@ doesn&#x27;t have a separate row. A derived table on the right side gets a
 join-order estimate of the search.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="rendering-distributed-plan-properties">Rendering distributed plan properties<a href="#rendering-distributed-plan-properties" class="hash-link" aria-label="Direct link to Rendering distributed plan properties" title="Direct link to Rendering distributed plan properties" translate="no">​</a></h3>
 <p><code>PlanRenderer.Render(plan, includeDistributedProperties: true)</code> adds
-distributed-plan metadata to the line of each node:</p>
+distributed-plan metadata to the line of each node.</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">table-scan(table=robots) order=[year ASC] decomposable=true dist=partitioned(id)</span><br></div></code></pre></div></div>
 <table><thead><tr><th>Suffix</th><th>Meaning</th></tr></thead><tbody><tr><td><code>order=[...]</code></td><td>The order that the node guarantees on its output, such as an index scan that serves an <code>ORDER BY</code>. Absent when the order isn&#x27;t defined.</td></tr><tr><td><code>decomposable=true/false</code></td><td>Whether the work can split into a local computation for each <a class="" href="/docs/concepts/#partition">partition</a> and a merge on the coordinator. Sort and limit nodes are <code>false</code>. An <code>aggregate</code> is <code>true</code> for <code>COUNT</code>, <code>SUM</code>, <code>MIN</code>, and <code>MAX</code>, and <code>AVG</code> is <code>false</code>.</td></tr><tr><td><code>dist=...</code></td><td>How the output rows are distributed: <code>gathered</code> on one node (a point lookup, or <a class="" href="/docs/concepts/#hash-and-key-range-routing">key-range sharding</a> off), <code>partitioned(col1,col2)</code> for a scan sharded by ranges of those columns, or <code>replicated</code>. Only scan leaves have this suffix.</td></tr></tbody></table>
 <p>Internal tools and tests use this mode. The SQL <code>EXPLAIN</code> statement doesn&#x27;t show
 it.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="statistics-and-cost">Statistics and cost<a href="#statistics-and-cost" class="hash-link" aria-label="Direct link to Statistics and cost" title="Direct link to Statistics and cost" translate="no">​</a></h2>
-<p><code>StatisticsManager</code> stores advisory table statistics in Kahuna:</p>
+<p><code>StatisticsManager</code> stores advisory table statistics in Kahuna.</p>
 <ul>
 <li class="">The row count of each table, and the entry count of each index.</li>
 <li class="">Running minimum and maximum bounds of indexed columns.</li>
@@ -463,13 +468,16 @@ make a query fail.</p>
 <p>Automatic analyze uses the same publication path. It executes from a background
 scheduler, against a read-only snapshot that doesn&#x27;t take locks. It finds stale
 tables from the mutation count since the last analyze. It limits memory with a
-reservoir sketch and a HyperLogLog sketch, and it throttles the scan rate. It
-publishes the new statistics atomically after it confirms cluster ownership.</p>
+reservoir sketch and a HyperLogLog sketch, and it throttles the scan rate. One
+node runs it for the cluster: the leader of the database-registry partition.
+Before it publishes the new statistics atomically, the node confirms that it is
+still that leader. For more information, see
+<a class="" href="/docs/automatic-analyze/#in-a-cluster">Automatic analyze in a cluster</a>.</p>
 <p><code>CostEstimator</code> annotates each plan node with an estimated cardinality and cost,
 which <code>EXPLAIN</code> shows. The planner uses them to choose between an index range and
 a full scan, to choose between <code>IN (...)</code> seeks and a wider scan, and to choose
 the join algorithm. The cost-based searches use them too.</p>
-<p>The cost is a weighted sum of:</p>
+<p>The cost is a weighted sum of five terms.</p>
 <ol>
 <li class="">KV point lookups.</li>
 <li class="">Range entries.</li>
@@ -512,7 +520,7 @@ of the query, and it evaluates the filter of the leaf. The search then prices a 
 key in the fact column. The share comes from the column histogram. <code>EXPLAIN</code> does the same lookup.
 This means that it shows the plan that the query would use. The rows read count
 toward the rows read of the statement.</p>
-<p>A leaf qualifies when all of these conditions are true:</p>
+<p>A leaf qualifies when it meets three conditions.</p>
 <ul>
 <li class="">Its table has a one-column unique key.</li>
 <li class="">Its row-count estimate is at most <code>stats_plan_time_lookup_max_rows</code> (default

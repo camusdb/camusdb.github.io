@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/assets/css/styles.051f645c.css">
-<script src="/assets/js/runtime~main.85ed7b3c.js" defer="defer"></script>
-<script src="/assets/js/main.e4e63092.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.2306342d.js" defer="defer"></script>
+<script src="/assets/js/main.0d6462ca.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -105,8 +105,7 @@ It also works with the <code>OVERRIDING</code> clause of
 <p>The target sets which unique indexes decide whether to skip or update a row.</p>
 <table><thead><tr><th>Target</th><th>Conflicts handled</th></tr></thead><tbody><tr><td><code>ON CONFLICT (a, b)</code></td><td>Unique indexes with exactly those columns, in either order.</td></tr><tr><td><code>ON CONFLICT ON CONSTRAINT index_name</code></td><td>The named unique index. Use <code>&lt;table&gt;_pkey</code> for the primary key.</td></tr><tr><td><code>ON CONFLICT DO NOTHING</code></td><td>All unique indexes, including the primary key.</td></tr></tbody></table>
 <p><code>DO UPDATE</code> requires a target. If the target is missing, it returns <code>CADB0400</code>.
-The
-target must be a unique index that exists and is built. A <code>CHECK</code> or
+The target must be a unique index that exists and is built. A <code>CHECK</code> or
 foreign-key constraint can&#x27;t be a target. A duplicate on another unique index
 is an error as usual. Unique keys that contain <code>NULL</code> don&#x27;t conflict. These keys
 don&#x27;t have an index entry.</p>
@@ -212,7 +211,9 @@ of the subquery makes the <code>NOT IN</code> condition unknown. See
 The order in which rows are selected isn&#x27;t specified.</p>
 <p>For a large cleanup, repeat limited deletes and commit each batch separately.
 For batched updates, make the condition of each batch exclude the rows that are
-already done. A repeated <code>SET quantity = quantity + 1 WHERE quantity &gt; 0 LIMIT 100</code> can select rows that it changed before.</p>
+already done. A repeated
+<code>SET quantity = quantity + 1 WHERE quantity &gt; 0 LIMIT 100</code> can select rows that
+it changed before.</p>
 <p><code>LIMIT</code> doesn&#x27;t split a statement into transactions, and it doesn&#x27;t remove the
 <a class="" href="/docs/transaction-limits/">transaction mutation limit</a>. Several limited writes
 in one explicit transaction share that limit, including the writes of their
@@ -279,8 +280,9 @@ CamusDB changes them. Don&#x27;t depend on that order.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="transactions-and-retries">Transactions and retries<a href="#transactions-and-retries" class="hash-link" aria-label="Direct link to Transactions and retries" title="Direct link to Transactions and retries" translate="no">​</a></h3>
 <p>An autocommit write with <code>RETURNING</code> that is sent to a query endpoint uses a
 read-write transaction. CamusDB commits the write before it sends the schema or
-any rows. A client doesn&#x27;t get rows from an attempt that didn&#x27;t commit, and a
-Serializable conflict can retry in a new transaction before any rows are sent.</p>
+any rows. A client doesn&#x27;t get rows from an attempt that didn&#x27;t commit. After a
+serialization conflict, the server can retry in a new transaction before any
+rows are sent.</p>
 <p>In an explicit transaction, the rows are returned before the final <code>COMMIT</code>, as
 for any other statement. If the transaction rolls back, the writes are
 removed.</p>

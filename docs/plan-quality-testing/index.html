@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/assets/css/styles.051f645c.css">
-<script src="/assets/js/runtime~main.85ed7b3c.js" defer="defer"></script>
-<script src="/assets/js/main.e4e63092.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.2306342d.js" defer="defer"></script>
+<script src="/assets/js/main.0d6462ca.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -40,16 +40,17 @@ fails the gate.</p>
 including how to add a query</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-it-checks">What it checks<a href="#what-it-checks" class="hash-link" aria-label="Direct link to What it checks" title="Direct link to What it checks" translate="no">​</a></h2>
-<p>The harness executes each query with <code>EXPLAIN (ANALYZE)</code> and as a normal query. It
-records the following measurements:</p>
+<p>The harness executes each query with <code>EXPLAIN (ANALYZE)</code> and as a normal query.
+It records seven measurements.</p>
 <table><thead><tr><th>Measurement</th><th>What it catches</th></tr></thead><tbody><tr><td>Result hash</td><td>Wrong or missing rows. The hash doesn&#x27;t depend on row order or column order.</td></tr><tr><td>Work</td><td>Plans that read more data. Work is <code>rows_read + kv_lookups + kv_scan_entries</code>, summed over the plan nodes.</td></tr><tr><td>Statement rows read</td><td>Reads that no plan node shows, such as a materialized subquery.</td></tr><tr><td>Join steps costed</td><td>More work to choose a join order.</td></tr><tr><td>Plan fingerprint</td><td>Changes to the operators and the main plan details.</td></tr><tr><td>Cardinality error</td><td>Large differences between the estimated rows and the actual rows (q-error).</td></tr><tr><td>Planning and execution time</td><td>Slow queries, for investigation. Times aren&#x27;t graded. CI machines vary too much.</td></tr></tbody></table>
-<p>The gate fails in the following cases:</p>
+<p>The gate fails in five cases.</p>
 <ul>
 <li class="">A query returns an error, or it takes longer than the query timeout.</li>
 <li class="">A result changes. In the Join Order Benchmark suite, a result that differs
 from SQLite also fails.</li>
-<li class="">The work of a query grows by more than 1.5 times and by more than 100. The
-same limits apply to the statement rows read and to the join steps costed.</li>
+<li class="">The work of a query grows to more than 1.5 times its baseline value, and it
+grows by more than 100 over that value. The same two limits apply to the
+statement rows read and to the join steps costed.</li>
 <li class="">The geometric mean of the work ratios over all queries grows by more than 5%.
 This catches a small slowdown that is spread over many queries.</li>
 <li class="">The queries in the corpus don&#x27;t match the baseline, or the baseline is for a
@@ -58,35 +59,37 @@ different data set or scale.</li>
 <p>The limit of 100 is for small queries. For example, a query whose work goes
 from 3 to 6 doubles its work, and it passes.</p>
 <p>A new plan passes if it returns the same result and its work is in the limits.
-The report lists these changes as notes for review:</p>
+The report lists three kinds of change as notes for review.</p>
 <ul>
 <li class="">A changed plan fingerprint.</li>
 <li class="">Work that went down past the limits. Update the baseline to keep the gain.</li>
 <li class="">A maximum q-error that moved by more than 2 times.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="test-suites">Test suites<a href="#test-suites" class="hash-link" aria-label="Direct link to Test suites" title="Direct link to Test suites" translate="no">​</a></h2>
-<table><thead><tr><th>Suite</th><th>Coverage</th><th>When it&#x27;s tested</th></tr></thead><tbody><tr><td>Small retail</td><td>99 queries, from single-table access paths to joins of 17 tables. The data has skew, correlated columns, duplicate keys, and <code>NULL</code> values.</td><td>Pull requests and pushes.</td></tr><tr><td>Larger retail</td><td>The same queries at scale 4. The large tables have 4 times more rows, and the small tables keep their size. This shows plan choices that the small data hides.</td><td>Nightly.</td></tr><tr><td><a href="https://www.vldb.org/pvldb/vol9/p204-leis.pdf" target="_blank" rel="noopener noreferrer" class="">Join Order Benchmark</a></td><td>113 join queries on synthetic IMDB data. SQLite gets the same generated rows, and it checks the results independently.</td><td>Nightly.</td></tr></tbody></table>
+<table><thead><tr><th>Suite</th><th>Coverage</th><th>When it&#x27;s tested</th></tr></thead><tbody><tr><td>Small retail</td><td>99 queries, from single-table access paths to joins of 17 tables. The data has skew and correlated columns. It also has duplicate keys and <code>NULL</code> values.</td><td>Pull requests and pushes.</td></tr><tr><td>Larger retail</td><td>The same queries at scale 4. The large tables have 4 times more rows, and the small tables keep their size. This shows plan choices that the small data hides.</td><td>Nightly.</td></tr><tr><td><a href="https://www.vldb.org/pvldb/vol9/p204-leis.pdf" target="_blank" rel="noopener noreferrer" class="">Join Order Benchmark</a></td><td>113 join queries on synthetic IMDB data. SQLite gets the same generated rows, and it checks the results independently.</td><td>Nightly.</td></tr></tbody></table>
 <p>The counters must be the same on each run. For this reason, the data
 generators use fixed seeds and load the rows in a stable order. The harness also
 uses <code>ANALYZE</code> on each table. It turns off the background jobs and the caches
 that change the counters, such as automatic analyze and the plan cache.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="run-locally">Run locally<a href="#run-locally" class="hash-link" aria-label="Direct link to Run locally" title="Direct link to Run locally" translate="no">​</a></h2>
-<p>Run the small suite, as the pull request check does:</p>
+<p>This command executes the small suite, as the pull request check does.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">dotnet </span><span class="token builtin class-name" style="color:#5eead4">test</span><span class="token plain"> CamusDB.PlanQuality.Tests/CamusDB.PlanQuality.Tests.csproj </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token parameter variable" style="color:#60a5fa">--filter</span><span class="token plain"> </span><span class="token assign-left variable" style="color:#60a5fa">TestCategory</span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain">PlanQuality</span><br></div></code></pre></div></div>
-<p>Run the larger retail suite:</p>
+<p>This command executes the larger retail suite at scale 4.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token assign-left variable" style="color:#60a5fa">PLAN_QUALITY_SCALE</span><span class="token operator" style="color:#94a3b8">=</span><span class="token number" style="color:#fdba74">4</span><span class="token plain"> dotnet </span><span class="token builtin class-name" style="color:#5eead4">test</span><span class="token plain"> </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  CamusDB.PlanQuality.Tests/CamusDB.PlanQuality.Tests.csproj </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token parameter variable" style="color:#60a5fa">--filter</span><span class="token plain"> FullyQualifiedName~SmallTierGate</span><br></div></code></pre></div></div>
-<p>Prepare and run the Join Order Benchmark suite:</p>
+<p>These commands prepare the Join Order Benchmark data at scale <code>0.003</code>, and then
+execute the suite.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">scripts/plan-quality/job/prepare.sh /tmp/camusdb-job </span><span class="token number" style="color:#fdba74">0.003</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token assign-left variable" style="color:#60a5fa">JOB_DIR</span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain">/tmp/camusdb-job </span><span class="token assign-left variable" style="color:#60a5fa">JOB_SCALE</span><span class="token operator" style="color:#94a3b8">=</span><span class="token number" style="color:#fdba74">0.003</span><span class="token plain"> dotnet </span><span class="token builtin class-name" style="color:#5eead4">test</span><span class="token plain"> </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  CamusDB.PlanQuality.Tests/CamusDB.PlanQuality.Tests.csproj </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token parameter variable" style="color:#60a5fa">--filter</span><span class="token plain"> FullyQualifiedName~JobTierGate</span><br></div></code></pre></div></div>
 <p><code>JOB_SCALE</code> must be the scale that you passed to <code>prepare.sh</code>. A baseline exists
 for the scales <code>0.001</code> and <code>0.003</code>. The nightly job uses <code>0.003</code>.</p>
-<p>The following environment variables change a run:</p>
+<p>Five environment variables change a run.</p>
 <table><thead><tr><th>Variable</th><th>Default</th><th>Effect</th></tr></thead><tbody><tr><td><code>PLAN_QUALITY_SCALE</code></td><td><code>1</code></td><td>The scale of the retail data. Each scale has a separate baseline.</td></tr><tr><td><code>PLAN_QUALITY_ONLY</code></td><td>All queries</td><td>A comma-separated list of query IDs, to investigate a subset. A partial run can&#x27;t update a baseline.</td></tr><tr><td><code>PLAN_QUALITY_REPORT_DIR</code></td><td><code>plan-quality</code> in the test output directory</td><td>The directory for the Markdown and JSON reports.</td></tr><tr><td><code>PLAN_QUALITY_QUERY_TIMEOUT_SEC</code></td><td><code>60</code></td><td>The time limit for one query. The nightly Join Order Benchmark job uses <code>120</code>.</td></tr><tr><td><code>PLAN_QUALITY_UPDATE_BASELINE</code></td><td>Not set</td><td><code>1</code> writes a new baseline. See <a href="#update-a-baseline" class="">Update a baseline</a>.</td></tr></tbody></table>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="read-a-report">Read a report<a href="#read-a-report" class="hash-link" aria-label="Direct link to Read a report" title="Direct link to Read a report" translate="no">​</a></h2>
 <p>Each run writes a Markdown report and a JSON report, also when the gate fails.
 For the small suite at scale 1, the files are <code>small-sf1-report.md</code> and
 <code>small-sf1-run.json</code>. The nightly job uploads them.</p>
 <p>The Markdown report starts with the gate result and the totals, such as the
-geometric mean of the work ratios. Then look at these sections:</p>
+geometric mean of the work ratios. The sections after the totals give the
+details of the run.</p>
 <ul>
 <li class=""><strong>Failures</strong> lists the queries that failed the gate, with the reason. The
 section is shown when a query failed.</li>
@@ -101,7 +104,7 @@ after.</li>
 has the counters of each plan node, for automated comparison.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="update-a-baseline">Update a baseline<a href="#update-a-baseline" class="hash-link" aria-label="Direct link to Update a baseline" title="Direct link to Update a baseline" translate="no">​</a></h2>
 <p>Update a baseline when a planner change is intended, and you reviewed its
-results and work:</p>
+results and work.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token assign-left variable" style="color:#60a5fa">PLAN_QUALITY_UPDATE_BASELINE</span><span class="token operator" style="color:#94a3b8">=</span><span class="token number" style="color:#fdba74">1</span><span class="token plain"> dotnet </span><span class="token builtin class-name" style="color:#5eead4">test</span><span class="token plain"> </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  CamusDB.PlanQuality.Tests/CamusDB.PlanQuality.Tests.csproj </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token parameter variable" style="color:#60a5fa">--filter</span><span class="token plain"> FullyQualifiedName~SmallTierGate</span><br></div></code></pre></div></div>
 <p>The update needs all queries. Before it writes the file, the harness executes
 each query again on a reference planner configuration, with the cost-based choices
@@ -113,8 +116,8 @@ suite and scale.</p>
 <p><code>CamusDB.SqlFuzz.Tests</code> generates random SQL. It compares queries that must
 return the same rows, and it finds wrong results that no error shows. A second
 database isn&#x27;t needed.</p>
-<table><thead><tr><th>Check</th><th>What it compares</th></tr></thead><tbody><tr><td>Predicate partitioning (TLP)</td><td>A full result with the rows where a predicate is true, false, or <code>NULL</code>.</td></tr><tr><td>Count rewriting (NoREC)</td><td>Two equivalent ways of counting the matching rows.</td></tr><tr><td>Plan equivalence</td><td>The results under index or full-scan hints, planner settings, and forced join strategies.</td></tr><tr><td>Error classification</td><td>Expected SQL errors against internal errors, hangs, and invalid JSON from the HTTP API.</td></tr><tr><td>Write integrity</td><td>The expected effect of each write on rows, indexes, covering columns, and large values.</td></tr></tbody></table>
-<p>Run the five campaigns from a CamusDB checkout:</p>
+<table><thead><tr><th>Check</th><th>What it compares</th></tr></thead><tbody><tr><td>Predicate partitioning (TLP)</td><td>A full result with the rows where a predicate is true, false, or <code>NULL</code>.</td></tr><tr><td>Count rewriting (NoREC)</td><td>Two equivalent ways of counting the matching rows.</td></tr><tr><td>Plan equivalence</td><td>The results under index or full-scan hints, planner settings, and forced join strategies.</td></tr><tr><td>Error classification</td><td>Expected SQL errors against internal errors, hangs, and invalid JSON from the HTTP API.</td></tr><tr><td>Write integrity</td><td>The expected effect of each write on rows and indexes. Covering columns and large values are included.</td></tr></tbody></table>
+<p>This command executes the five campaigns from a CamusDB checkout.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token assign-left variable" style="color:#60a5fa">SQLFUZZ_SEED</span><span class="token operator" style="color:#94a3b8">=</span><span class="token number" style="color:#fdba74">42</span><span class="token plain"> </span><span class="token assign-left variable" style="color:#60a5fa">SQLFUZZ_BUDGET_SECONDS</span><span class="token operator" style="color:#94a3b8">=</span><span class="token number" style="color:#fdba74">30</span><span class="token plain"> </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  dotnet </span><span class="token builtin class-name" style="color:#5eead4">test</span><span class="token plain"> CamusDB.SqlFuzz.Tests/CamusDB.SqlFuzz.Tests.csproj </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token parameter variable" style="color:#60a5fa">--filter</span><span class="token plain"> </span><span class="token string" style="color:#86efac">&#x27;FullyQualifiedName~.FuzzCampaignTests.&#x27;</span><br></div></code></pre></div></div>
 <p><code>SQLFUZZ_BUDGET_SECONDS</code> is the time for each check. Without <code>SQLFUZZ_SEED</code>,
 the seed comes from the clock, or from the run number in CI. The seed is printed
@@ -123,14 +126,16 @@ at the start of the run.</p>
 to a smaller failing case, and it prints a regression test that you can paste
 into <code>CamusDB.Tests</code>. The files go to <code>sqlfuzz-findings</code> in the test output
 directory. <code>SQLFUZZ_OUTPUT_DIR</code> changes the location.</p>
-<p>To replay one finding, set the following variables:</p>
+<p>To replay one finding, set three variables.</p>
 <ul>
 <li class=""><code>SQLFUZZ_SEED</code> and <code>SQLFUZZ_ROUND</code> to the recorded values.</li>
 <li class=""><code>SQLFUZZ_ORACLE</code> to the check that found it: <code>tlp</code>, <code>norec</code>, <code>plan</code>, <code>error</code>,
 or <code>dml</code>.</li>
 </ul>
-<p>The <a href="https://github.com/camusdb/camusdb/actions/workflows/sql-fuzz-nightly.yml" target="_blank" rel="noopener noreferrer" class="">nightly workflow</a>
-uses a new seed each night and uploads the findings. Note the following limits:</p>
+<p>The <a href="https://github.com/camusdb/camusdb/actions/workflows/sql-fuzz-nightly.yml" target="_blank" rel="noopener noreferrer" class="">nightly
+workflow</a>
+uses a new seed each night and uploads the findings. The fuzzer has three
+limits.</p>
 <ul>
 <li class="">The fuzzer uses one session at a time. It doesn&#x27;t test concurrency or faults.
 For distributed fault testing, see <a class="" href="/docs/caraxes/">Caraxes</a>.</li>
@@ -146,7 +151,8 @@ PostgreSQL. The three databases get the same generated rows and indexes. Each
 analyzes the tables and executes the same 113 queries. They return the same results.</p>
 <table><thead><tr><th>Measurement</th><th style="text-align:right">CamusDB</th><th style="text-align:right">SQLite</th><th style="text-align:right">PostgreSQL</th></tr></thead><tbody><tr><td>Setup</td><td style="text-align:right">Embedded node in the test process</td><td style="text-align:right">In-process library</td><td style="text-align:right">Local server</td></tr><tr><td>Total execution time</td><td style="text-align:right">1.5 s</td><td style="text-align:right">7.2 s</td><td style="text-align:right">0.74 s</td></tr><tr><td>Total planning time</td><td style="text-align:right">0.09 s</td><td style="text-align:right">Not reported separately</td><td style="text-align:right">0.72 s</td></tr><tr><td>Median query</td><td style="text-align:right">2.8 ms</td><td style="text-align:right">0.4 ms</td><td style="text-align:right">0.7 ms</td></tr></tbody></table>
 <p>Each query is warmed up, and the best of several executions is used. The
-CamusDB times include the counters that <code>EXPLAIN (ANALYZE)</code> collects.</p>
+CamusDB times are measured with <code>EXPLAIN (ANALYZE)</code>. This means that they
+include the cost of collecting its counters for each plan node.</p>
 <p>The comparison is for reference. It isn&#x27;t part of the gate. The three databases
 have different storage and execution designs, and a few hard queries can
 decide the total time. This is why the gate grades work counters and result

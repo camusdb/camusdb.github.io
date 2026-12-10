@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/assets/css/styles.051f645c.css">
-<script src="/assets/js/runtime~main.85ed7b3c.js" defer="defer"></script>
-<script src="/assets/js/main.e4e63092.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.2306342d.js" defer="defer"></script>
+<script src="/assets/js/main.0d6462ca.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -93,9 +93,10 @@ need the count only, set <code>discard_returning_rows</code>.</li>
 </ul>
 <p>For more information, see <a class="" href="/docs/sql-writes/#returning">RETURNING</a>.</p>
 <p><code>DdlReply</code> and <code>NonQueryReply</code> have <code>affected_rows</code> and <code>warning</code>. A time-travel
-copy that reads no rows, with <code>CREATE TABLE ... AS SELECT</code> or <code>INSERT ... SELECT</code>, sets <code>warning</code>. As proto3 requires, an absent warning is an empty
-string. See <a class="" href="/docs/insert-select-and-ctas/#row-counts-and-empty-copy-warnings">Copying query
-results</a>.</p>
+copy that reads no rows, with <code>CREATE TABLE ... AS SELECT</code> or
+<code>INSERT ... SELECT</code>, sets <code>warning</code>. As proto3 requires, an absent warning is an
+empty string. See
+<a class="" href="/docs/insert-select-and-ctas/#row-counts-and-empty-copy-warnings">Copying query results</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="cancellation-and-backpressure">Cancellation and backpressure<a href="#cancellation-and-backpressure" class="hash-link" aria-label="Direct link to Cancellation and backpressure" title="Direct link to Cancellation and backpressure" translate="no">​</a></h2>
 <p>If a client cancels a call or reaches its deadline, CamusDB cancels the query. A
 closed stream has the same effect. The operators stop at their next storage read
@@ -122,7 +123,8 @@ This means that a client must send each map key once.</p>
 parameters and the result cells. It is a typed <code>oneof</code> that follows the CamusDB
 column types.</p>
 <table><thead><tr><th>Column type</th><th>Wire field</th><th>Encoding</th></tr></thead><tbody><tr><td><code>NULL</code></td><td><code>null_value</code></td><td>An explicit typed NULL.</td></tr><tr><td><code>ID</code> / <code>OID</code></td><td><code>id_value</code></td><td>24 lowercase hex characters.</td></tr><tr><td><code>INT64</code></td><td><code>int64_value</code></td><td>A signed 64-bit integer.</td></tr><tr><td><code>STRING</code></td><td><code>string_value</code></td><td>A UTF-8 string. A Protobuf client can replace invalid surrogate halves with U+FFFD before it sends a value. Validate text before you encode it. See <a class="" href="/docs/data-types/#characters-and-valid-unicode">Unicode validation</a>.</td></tr><tr><td><code>BOOL</code></td><td><code>bool_value</code></td><td>A boolean.</td></tr><tr><td><code>FLOAT64</code></td><td><code>float64_value</code></td><td>An IEEE 754 double, including infinity and NaN.</td></tr><tr><td><code>FLOAT32</code></td><td><code>float32_value</code></td><td>An IEEE 754 float, including infinity and NaN.</td></tr><tr><td><code>BYTES</code></td><td><code>bytes_value</code></td><td>Raw bytes.</td></tr><tr><td><code>DATE</code></td><td><code>date_value</code></td><td>UTC .NET ticks, at midnight.</td></tr><tr><td><code>DATETIME</code></td><td><code>datetime_value</code></td><td>UTC .NET ticks.</td></tr><tr><td><code>ARRAY</code></td><td><code>array_value</code></td><td>The element type, and the items as <code>Value</code> messages.</td></tr><tr><td><code>UUID</code> / <code>GUID</code></td><td><code>uuid_value</code></td><td>Exactly 16 bytes, in big-endian order.</td></tr><tr><td><code>NUMERIC</code></td><td><code>numeric_value</code></td><td>Canonical decimal text with at most 9 fractional digits, such as <code>&quot;-12.5&quot;</code>.</td></tr><tr><td><code>JSONB</code></td><td><code>json_value</code></td><td>The document text in the PostgreSQL form, such as <code>{&quot;a&quot;: [1, 2.50]}</code>. Numbers are exact. A client built before this field existed reads a <code>JSONB</code> cell as NULL. See <a class="" href="/docs/json/#client-apis">JSON documents</a>.</td></tr></tbody></table>
-<p>If you write a client.</p>
+<p>A client that you write must encode values in the same way as the official
+clients.</p>
 <ul>
 <li class="">Send an ObjectId in <code>id_value</code>, and not in <code>string_value</code>.</li>
 <li class="">Send a UUID as 16 bytes, and not as a string.</li>
@@ -133,7 +135,8 @@ see <a class="" href="/docs/vector-search/#how-a-vector-is-stored">Vector search
 <li class="">Include the element type of an array, also when the array is empty.</li>
 <li class="">When you decode, treat an unset <code>Value</code> and an explicit <code>null_value</code> as NULL.</li>
 </ul>
-<p>To convert Unix milliseconds to ticks.</p>
+<p>A tick is 100 nanoseconds, counted from January 1 of year 1, as in .NET
+<code>DateTime</code>. This formula converts Unix milliseconds to ticks.</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">ticks = 621355968000000000 + unix_millis * 10000</span><br></div></code></pre></div></div>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="query-streams">Query streams<a href="#query-streams" class="hash-link" aria-label="Direct link to Query streams" title="Direct link to Query streams" translate="no">​</a></h2>
 <p>The query RPCs of both services are server streams. They send the schema
@@ -169,8 +172,8 @@ ends. For <code>SKIP LOCKED</code>, set
 <p>Replies that advance the transaction state have a causal token. It is a
 <a class="" href="/docs/concepts/#hlc">hybrid logical clock (HLC)</a> timestamp in the
 <code>causal_token_*</code> fields. Send all three fields on the next request of the same
-client session. The <code>N</code> part is part of the HLC order. Don&#x27;t drop it. With the
-token, a client sees its earlier writes on any node of a cluster.</p>
+client session. <code>causal_token_n</code> is part of the HLC order. Don&#x27;t drop it. With
+the token, a client sees its earlier writes on any node of a cluster.</p>
 <p>Send the token of the last commit on <code>StartTxnRequest</code>, or on the <code>SqlRequest</code>
 of a batch <code>START</code>. The statement snapshots of a Read Committed transaction are
 then at least that token. This means that a node with a slower clock doesn&#x27;t
@@ -183,11 +186,12 @@ top-level tokens too.</p>
 its <code>SqlRequest</code>. Autocommit writes and DDL ignore that token. Writes lock
 rows and read the latest values. The replies of reads and writes have
 tokens for the next operation.</p>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="commit-timestamp">Commit timestamp<a href="#commit-timestamp" class="hash-link" aria-label="Direct link to Commit timestamp" title="Direct link to Commit timestamp" translate="no">  ​</a></h3>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="commit-timestamp">Commit timestamp<a href="#commit-timestamp" class="hash-link" aria-label="Direct link to Commit timestamp" title="Direct link to Commit timestamp" translate="no">​</a></h3>
 <p><code>CommitReply</code> also has the commit timestamp of the transaction, in the
 <code>commit_timestamp_*</code> fields. It is the
-HLC timestamp of all the writes of the transaction. Compare two values by <code>l</code>,
-then <code>c</code>, then <code>n</code>. The fields are all zero when the transaction didn&#x27;t write.
+HLC timestamp of all the writes of the transaction. Compare two values by
+<code>commit_timestamp_l</code>, then <code>commit_timestamp_c</code>, then <code>commit_timestamp_n</code>. The
+fields are all zero when the transaction didn&#x27;t write.
 A batched <code>COMMIT</code> or <code>COMMIT_IF_OK</code> reply has the same fields. Autocommit
 replies don&#x27;t have them. A retry of the commit after <code>CADB0509</code> returns the same
 value.</p>
@@ -200,7 +204,7 @@ commit.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="duplex-batching">Duplex batching<a href="#duplex-batching" class="hash-link" aria-label="Direct link to Duplex batching" title="Direct link to Duplex batching" translate="no">​</a></h2>
 <p><code>CamusSql.BatchExecute</code> lets a client send many operations on one bidirectional
 stream. It helps drivers and ORMs that would otherwise wait for one round trip
-for each statement. Group requests and match replies by request ID.</p>
+for each statement.</p>
 <table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>request_id</code></td><td>An id that the client assigns. Each response for that operation has it.</td></tr><tr><td><code>kind</code></td><td><code>QUERY</code>, <code>NON_QUERY</code>, <code>START</code>, <code>COMMIT</code>, <code>ROLLBACK</code>, <code>PREPARE</code>, or <code>CLOSE</code>. Negotiated clients can also use <code>FRAME</code>, and with frame version 2, <code>COMMIT_IF_OK</code>.</td></tr><tr><td><code>request</code></td><td>The <code>SqlRequest</code> of the unary calls. Absent on a frame.</td></tr><tr><td><code>items</code></td><td>On a frame, the list of complete <code>BatchExecuteRequest</code> items.</td></tr><tr><td><code>txn_start_ref</code></td><td>On an item in a version 2 frame, the <code>request_id</code> of an earlier <code>START</code> item in the same frame.</td></tr></tbody></table>
 <p>Responses for different <code>request_id</code> values can interleave, and they can
 arrive out of order. A client must separate them by <code>request_id</code>.</p>
@@ -280,7 +284,7 @@ each frame.</p>
 unary call returns an error for a prepared handle. It doesn&#x27;t have a stream to
 hold the handle.</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">PREPARE (database, sql)  -&gt; PrepareReply { statement_id, parameter_names[] }</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">QUERY | NON_QUERY (statement_id, positional_parameters[])</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">CLOSE (statement_id)     -&gt; CloseReply</span><br></div></code></pre></div></div>
-<p><code>PrepareReply</code> returns.</p>
+<p><code>PrepareReply</code> returns a handle and the placeholder names.</p>
 <ul>
 <li class=""><code>statement_id</code>: an <code>int32</code> handle for that batch stream.</li>
 <li class=""><code>parameter_names</code>: the distinct placeholder names in binding order, in the

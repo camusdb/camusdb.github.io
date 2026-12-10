@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/assets/css/styles.051f645c.css">
-<script src="/assets/js/runtime~main.85ed7b3c.js" defer="defer"></script>
-<script src="/assets/js/main.e4e63092.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.2306342d.js" defer="defer"></script>
+<script src="/assets/js/main.0d6462ca.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -40,7 +40,7 @@ related items close together. The distance between two vectors then measures
 how similar the items are.</p>
 <p>CamusDB stores vectors in <code>BYTES</code> columns and ranks them with distance
 functions. A nearest-neighbor query is a regular <code>SELECT</code> with <code>ORDER BY</code> and
-<code>LIMIT</code>:</p>
+<code>LIMIT</code>.</p>
 <div class="language-camussql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-camussql codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token keyword" style="color:#c4b5fd;font-weight:500">SELECT</span><span class="token plain"> id</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">FROM</span><span class="token plain"> docs</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">WHERE</span><span class="token plain"> tenant_id </span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain"> </span><span class="token variable" style="color:#60a5fa">@tenant</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">ORDER</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">BY</span><span class="token plain"> </span><span class="token function" style="color:#7dd3fc">l2_distance</span><span class="token punctuation" style="color:#94a3b8">(</span><span class="token plain">embedding</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"> </span><span class="token variable" style="color:#60a5fa">@q</span><span class="token punctuation" style="color:#94a3b8">)</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">LIMIT</span><span class="token plain"> </span><span class="token number" style="color:#fdba74">10</span><span class="token punctuation" style="color:#94a3b8">;</span><br></div></code></pre></div></div>
 <p>The search is exact. CamusDB reads each row that the <code>WHERE</code> clause allows and
 returns the true nearest rows. There is no approximation and no recall setting
@@ -51,7 +51,7 @@ before you use it on a very large table.</p>
 your embedding, then bind it as a parameter. The driver handles the encoding.
 In Python, bind the packed bytes. See
 <a href="#send-the-query-vector-as-a-parameter" class="">Send the query vector as a parameter</a>.</p>
-<details class="details_lb9f alert alert--info details_b_Ee" data-collapsed="true"><summary>Binary layout for custom vector producers</summary><div><div class="collapsibleContent_i85q"><p>A vector is a <code>BYTES</code> value with this layout:</p><ol>
+<details class="details_lb9f alert alert--info details_b_Ee" data-collapsed="true"><summary>Binary layout for custom vector producers</summary><div><div class="collapsibleContent_i85q"><p>A vector is a <code>BYTES</code> value in a fixed binary layout.</p><ol>
 <li class="">The elements are IEEE-754 float32 numbers.</li>
 <li class="">Each element is little-endian.</li>
 <li class="">The elements are packed together, with no header and no padding.</li>
@@ -59,7 +59,7 @@ In Python, bind the packed bytes. See
 uses 3,072 bytes. For example, the float32 value <code>1.0</code> is <code>0x3F800000</code>, which
 is stored as the four bytes <code>00 00 80 3F</code>, low byte first.</p><p>The schema doesn&#x27;t record this layout. Clients can read each other&#x27;s vectors
 because they all use it.</p></div></div></details>
-<p>Set the maximum size and the dimension in the schema:</p>
+<p>Set the maximum size and the dimension in the schema.</p>
 <div class="language-camussql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-camussql codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token keyword" style="color:#c4b5fd;font-weight:500">CREATE</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">TABLE</span><span class="token plain"> docs </span><span class="token punctuation" style="color:#94a3b8">(</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  id </span><span class="token builtin class-name" style="color:#5eead4">OID</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">PRIMARY</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">KEY</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">NOT</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">NULL</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  tenant_id </span><span class="token builtin class-name" style="color:#5eead4">INT64</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  embedding </span><span class="token builtin class-name" style="color:#5eead4">BYTES</span><span class="token punctuation" style="color:#94a3b8">(</span><span class="token number" style="color:#fdba74">3072</span><span class="token punctuation" style="color:#94a3b8">)</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">NOT</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">NULL</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">STORAGE</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">PLAIN</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">CONSTRAINT</span><span class="token plain"> embedding_is_768d </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">CHECK</span><span class="token plain"> </span><span class="token punctuation" style="color:#94a3b8">(</span><span class="token function" style="color:#7dd3fc">vector_dims</span><span class="token punctuation" style="color:#94a3b8">(</span><span class="token plain">embedding</span><span class="token punctuation" style="color:#94a3b8">)</span><span class="token plain"> </span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain"> </span><span class="token number" style="color:#fdba74">768</span><span class="token punctuation" style="color:#94a3b8">)</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token punctuation" style="color:#94a3b8">)</span><span class="token punctuation" style="color:#94a3b8">;</span><br></div></code></pre></div></div>
 <p><code>STORAGE PLAIN</code> stores each embedding in its row. See
 <a href="#storage-strategy-for-embeddings" class="">Storage strategy for embeddings</a>.</p>
@@ -72,7 +72,7 @@ default maximum for <code>BYTES</code> is 10,485,760 bytes. See
 dimension returns <code>CADB0303</code>. If you omit the check, CamusDB stores a short
 vector, and a later query that compares it with a full-length vector returns an
 error.</p>
-<p>These functions are useful in such a check:</p>
+<p><code>vector_dims</code> and <code>octet_length</code> are useful in such a check.</p>
 <table><thead><tr><th>Function</th><th>Returns</th></tr></thead><tbody><tr><td><code>octet_length(bytes or string)</code></td><td>The byte count. For a string, this is the UTF-8 byte count: <code>octet_length(&#x27;áé&#x27;)</code> is 4, and <code>length(&#x27;áé&#x27;)</code> is 2.</td></tr><tr><td><code>vector_dims(bytes)</code></td><td>The element count, which is <code>octet_length / 4</code>. A byte count that isn&#x27;t a multiple of four returns <code>CADB0410</code>.</td></tr></tbody></table>
 <p>A <code>NULL</code> embedding passes <code>CHECK (vector_dims(embedding) = 768)</code>, because
 <code>vector_dims(NULL)</code> is <code>NULL</code>, and a check fails only on <code>false</code>. Use <code>NOT NULL</code>
@@ -82,17 +82,16 @@ to require a vector. See <a class="" href="/docs/check-constraints/">Check const
 <a class="" href="/docs/storage-layout/">Large values</a> apply to it. A 768-dimension embedding is
 3,072 bytes. This is above the default threshold of 2,048 bytes, and with the
 default strategy, <code>EXTENDED</code>, each embedding is stored outside its row.</p>
-<p>An exact nearest-neighbor scan reads the embedding of each candidate row.
-Values stored outside the row add an extra fetch for each batch. Float32
-vectors also rarely compress well. Choose the strategy by the queries that read
-the column:</p>
+<p>An exact nearest-neighbor scan reads the embedding of each candidate row. Values
+stored outside the row add an extra fetch for each batch. Float32 vectors also
+rarely compress well. Choose the strategy by the queries that read the column.</p>
 <ul>
 <li class="">Use <code>PLAIN</code> when nearest-neighbor queries scan the embedding. The value is
 stored in the row and isn&#x27;t compressed.</li>
 <li class="">Use <code>EXTERNAL</code> when most queries don&#x27;t read the embedding. The value is
 stored outside the row, and CamusDB doesn&#x27;t try to compress it.</li>
 </ul>
-<p>To change an existing table, set the strategy and rewrite the stored rows:</p>
+<p>To change an existing table, set the strategy and rewrite the stored rows.</p>
 <div class="language-camussql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-camussql codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token keyword" style="color:#c4b5fd;font-weight:500">ALTER</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">TABLE</span><span class="token plain"> docs </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">ALTER</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">COLUMN</span><span class="token plain"> embedding </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">SET</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">STORAGE</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">PLAIN</span><span class="token punctuation" style="color:#94a3b8">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">ALTER</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">TABLE</span><span class="token plain"> docs </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">REWRITE</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">STORAGE</span><span class="token punctuation" style="color:#94a3b8">;</span><br></div></code></pre></div></div>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="distance-functions">Distance functions<a href="#distance-functions" class="hash-link" aria-label="Direct link to Distance functions" title="Direct link to Distance functions" translate="no">​</a></h2>
 <p>The three functions take two vectors of the same dimension and return <code>FLOAT64</code>.</p>
@@ -101,21 +100,21 @@ stored outside the row, and CamusDB doesn&#x27;t try to compress it.</li>
 ascending sort on <code>inner_product</code> returns the least similar rows. CamusDB
 doesn&#x27;t return an error for this, and the query looks correct.</p>
 <div class="language-camussql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-camussql codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token comment" style="color:#64748b;font-style:italic">-- Cosine distance: nearest row first.</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">SELECT</span><span class="token plain"> id </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">FROM</span><span class="token plain"> docs </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">ORDER</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">BY</span><span class="token plain"> </span><span class="token function" style="color:#7dd3fc">cosine_distance</span><span class="token punctuation" style="color:#94a3b8">(</span><span class="token plain">embedding</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"> </span><span class="token variable" style="color:#60a5fa">@q</span><span class="token punctuation" style="color:#94a3b8">)</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">LIMIT</span><span class="token plain"> </span><span class="token number" style="color:#fdba74">10</span><span class="token punctuation" style="color:#94a3b8">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token comment" style="color:#64748b;font-style:italic">-- Inner product: most similar row first.</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">SELECT</span><span class="token plain"> id </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">FROM</span><span class="token plain"> docs </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">ORDER</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">BY</span><span class="token plain"> </span><span class="token function" style="color:#7dd3fc">inner_product</span><span class="token punctuation" style="color:#94a3b8">(</span><span class="token plain">embedding</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"> </span><span class="token variable" style="color:#60a5fa">@q</span><span class="token punctuation" style="color:#94a3b8">)</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">DESC</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">LIMIT</span><span class="token plain"> </span><span class="token number" style="color:#fdba74">10</span><span class="token punctuation" style="color:#94a3b8">;</span><br></div></code></pre></div></div>
-<p>Results of the functions:</p>
+<p>CamusDB converts each element to <code>double</code> before the calculation. This
+preserves the order of close neighbors at high dimensions.</p>
 <ul>
 <li class=""><code>l2_distance</code> returns the true distance, with the square root applied.</li>
 <li class=""><code>cosine_distance</code> returns a value from 0, for the same direction, to 2, for
 opposite directions. Rounding can&#x27;t make it negative.</li>
-<li class="">CamusDB converts each element to <code>double</code> before the calculation. This
-preserves the order of close neighbors at high dimensions.</li>
 </ul>
 <p>The functions use SIMD instructions where the hardware supports them. SIMD
-applies one operation to several numbers at once. The results and the errors
-are the same as without SIMD, but the summation order can change the last bits
-of a result. Big-endian hosts, and vectors shorter than one SIMD group, use
-the regular loop.</p>
+applies one operation to several numbers at once. The SIMD form also computes
+in <code>double</code>, and it returns the same errors as the regular loop. However, it
+adds the terms in a different order. This means that a result can differ from
+the regular loop in its last digits. Big-endian hosts, and vectors shorter than
+one SIMD group, use the regular loop.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="return-the-distance-as-a-column">Return the distance as a column<a href="#return-the-distance-as-a-column" class="hash-link" aria-label="Direct link to Return the distance as a column" title="Direct link to Return the distance as a column" translate="no">​</a></h3>
-<p>To also return the distance, sort by an alias:</p>
+<p>To also return the distance, sort by an alias.</p>
 <div class="language-camussql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-camussql codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token keyword" style="color:#c4b5fd;font-weight:500">SELECT</span><span class="token plain"> id</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"> </span><span class="token function" style="color:#7dd3fc">l2_distance</span><span class="token punctuation" style="color:#94a3b8">(</span><span class="token plain">embedding</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"> </span><span class="token variable" style="color:#60a5fa">@q</span><span class="token punctuation" style="color:#94a3b8">)</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">AS</span><span class="token plain"> distance</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">FROM</span><span class="token plain"> docs</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">ORDER</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">BY</span><span class="token plain"> distance</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">LIMIT</span><span class="token plain"> </span><span class="token number" style="color:#fdba74">10</span><span class="token punctuation" style="color:#94a3b8">;</span><br></div></code></pre></div></div>
 <p>For how <code>ORDER BY</code> resolves an alias, see
 <a class="" href="/docs/sql-queries/#sort-the-rows-and-divide-them-into-pages">Sort the rows</a>.</p>
@@ -124,13 +123,13 @@ the regular loop.</p>
 768-dimension vector adds about 6 KB of text to each statement. Each query then
 has a different statement text, and CamusDB can&#x27;t reuse the plan.</p>
 <table><thead><tr><th>Driver</th><th>Bind an embedding</th></tr></thead><tbody><tr><td><a class="" href="/docs/dotnet-driver/">.NET</a></td><td><code>CamusVector.ToBytes(embedding)</code>, passed as a <code>ColumnType.Bytes</code> parameter. Dapper also has <code>CamusValue.Vector(embedding)</code>.</td></tr><tr><td><a class="" href="/docs/typescript-connector/">TypeScript</a></td><td><code>camus.vector(embedding)</code>, passed in the named parameter object.</td></tr><tr><td><a class="" href="/docs/python-driver/">Python</a></td><td>Bind packed float32 bytes as a Python <code>bytes</code> value. The Python driver doesn&#x27;t have a vector helper yet.</td></tr></tbody></table>
-<p>For example, with a TypeScript client and an embedding of the same dimension as
-the stored vectors:</p>
+<p>This TypeScript code binds an embedding of the same dimension as the stored
+vectors.</p>
 <div class="language-ts codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-ts codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token keyword" style="color:#c4b5fd;font-weight:500">const</span><span class="token plain"> rows </span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">await</span><span class="token plain"> client</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token function" style="color:#7dd3fc">query</span><span class="token punctuation" style="color:#94a3b8">(</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token string" style="color:#86efac">&#x27;SELECT id FROM docs ORDER BY l2_distance(embedding, @q) LIMIT 10&#x27;</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token punctuation" style="color:#94a3b8">{</span><span class="token plain"> q</span><span class="token operator" style="color:#94a3b8">:</span><span class="token plain"> camus</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token function" style="color:#7dd3fc">vector</span><span class="token punctuation" style="color:#94a3b8">(</span><span class="token plain">embedding</span><span class="token punctuation" style="color:#94a3b8">)</span><span class="token plain"> </span><span class="token punctuation" style="color:#94a3b8">}</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token punctuation" style="color:#94a3b8">)</span><span class="token punctuation" style="color:#94a3b8">;</span><br></div></code></pre></div></div>
 <p>The statement text doesn&#x27;t change, and a thousand different query vectors share
 one cached plan. The .NET and TypeScript drivers can prepare repeated statements
 automatically. See <a class="" href="/docs/prepared-statements/">Parameters and prepared statements</a>.</p>
-<p>Other notes:</p>
+<p>Parameters have other useful properties.</p>
 <ul>
 <li class="">The server logs the statement text but not the parameter values, and
 embeddings don&#x27;t appear in log files.</li>
@@ -141,8 +140,8 @@ plan, and a parameterized limit bounds the sort in the same way.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="bounded-topk-and-full-sort-plans">Bounded topk and full sort plans<a href="#bounded-topk-and-full-sort-plans" class="hash-link" aria-label="Direct link to Bounded topk and full sort plans" title="Direct link to Bounded topk and full sort plans" translate="no">​</a></h2>
 <p>Use <code>EXPLAIN</code> to see how CamusDB ranks a query. With a <code>LIMIT</code>, the sort is
-bounded, and the plan shows a <code>topk</code> node. For example, for a table <code>v</code> and a
-literal query vector:</p>
+bounded, and the plan shows a <code>topk</code> node. This plan is for a table <code>v</code> and a
+literal query vector.</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">physical  limit       10</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">physical  project</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">physical  topk        k: 10, l2_distance(emb, [BytesLiteral]) ASC</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">physical  table-scan  table=v</span><br></div></code></pre></div></div>
 <p>With no <code>LIMIT</code>, the plan shows a <code>sort</code> node, which ranks all matching rows. A
 <code>sort</code> node stores its full input and can spill to disk. A <code>topk</code> node stores at
@@ -154,7 +153,7 @@ rows pass the spill byte threshold, the <code>topk</code> node changes to an ext
 it read, and the <code>topk</code> node counts only the rows it kept.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="when-the-bound-applies">When the bound applies<a href="#when-the-bound-applies" class="hash-link" aria-label="Direct link to When the bound applies" title="Direct link to When the bound applies" translate="no">​</a></h3>
 <p>The bound <code>k</code> is <code>offset + limit</code> rows. CamusDB must rank the rows that <code>OFFSET</code>
-skips. CamusDB uses a full sort in these cases:</p>
+skips. Some queries use a full sort, even with a <code>LIMIT</code>.</p>
 <ul>
 <li class="">The <code>LIMIT</code> value is unknown or negative.</li>
 <li class="">The <code>OFFSET</code> value is negative.</li>
@@ -180,7 +179,7 @@ The column type doesn&#x27;t say that the bytes are a vector, and a write to a
 <code>BYTES</code> column doesn&#x27;t check for these values.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="transactions-and-time-travel">Transactions and time travel<a href="#transactions-and-time-travel" class="hash-link" aria-label="Direct link to Transactions and time travel" title="Direct link to Transactions and time travel" translate="no">​</a></h2>
 <p>A nearest-neighbor query is a regular read, and the usual visibility rules
-apply:</p>
+apply.</p>
 <ul>
 <li class="">It ranks the uncommitted rows of the current transaction.</li>
 <li class="">It ignores rows from transactions that rolled back.</li>
@@ -198,23 +197,24 @@ CamusDB doesn&#x27;t have a distributed top-k operator to limit this traffic. Se
 <a class="" href="/docs/distributed-queries/">Distributed queries</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="cost">Cost<a href="#cost" class="hash-link" aria-label="Direct link to Cost" title="Direct link to Cost" translate="no">​</a></h2>
 <p>These figures come from an Apple M3 with 10,000 rows, 768 dimensions, and the
-SIMD distance functions active:</p>
+SIMD distance functions active.</p>
 <table><thead><tr><th>Query</th><th style="text-align:right">Time</th></tr></thead><tbody><tr><td><code>ORDER BY l2_distance(...) LIMIT 10</code></td><td style="text-align:right">12 ms</td></tr><tr><td><code>ORDER BY l2_distance(...)</code> with no limit</td><td style="text-align:right">50 ms</td></tr><tr><td><code>SELECT id FROM docs</code> with no sort</td><td style="text-align:right">6 ms</td></tr></tbody></table>
 <p>The <code>LIMIT</code> cuts the time to about a quarter of the full sort. The value of <code>k</code>
 matters little: a limit of 10 and a limit of 100 take the same time, because
 the cost comes from reading and ranking all rows.</p>
-<p>One distance calculation on the same hardware costs:</p>
+<p>One distance calculation on the same hardware takes 50 to 607 ns, depending on
+the dimension and the function.</p>
 <table><thead><tr><th style="text-align:right">Dimensions</th><th style="text-align:right"><code>l2_distance</code></th><th style="text-align:right"><code>inner_product</code></th><th style="text-align:right"><code>cosine_distance</code></th></tr></thead><tbody><tr><td style="text-align:right">128</td><td style="text-align:right">53 ns</td><td style="text-align:right">50 ns</td><td style="text-align:right">67 ns</td></tr><tr><td style="text-align:right">768</td><td style="text-align:right">240 ns</td><td style="text-align:right">214 ns</td><td style="text-align:right">320 ns</td></tr><tr><td style="text-align:right">1536</td><td style="text-align:right">459 ns</td><td style="text-align:right">405 ns</td><td style="text-align:right">607 ns</td></tr></tbody></table>
 <p>The cost grows linearly with rows times dimensions. From these figures, the
 same query over one million rows takes about 1.2 s on the same hardware.</p>
-<p>To keep queries fast:</p>
+<p>A <code>LIMIT</code> and a selective filter keep queries fast.</p>
 <ol>
 <li class="">Use a <code>LIMIT</code> with each vector <code>ORDER BY</code>.</li>
 <li class="">Reduce the candidate rows with a <code>WHERE</code> clause. CamusDB applies the filter
 before the ranking, and a selective filter reduces the rows that it measures.</li>
 </ol>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="limits">Limits<a href="#limits" class="hash-link" aria-label="Direct link to Limits" title="Direct link to Limits" translate="no">​</a></h2>
-<p>CamusDB doesn&#x27;t support these features yet:</p>
+<p>Some vector search features aren&#x27;t available yet.</p>
 <ul>
 <li class="">An approximate index. There is no HNSW index, no IVF index, and no
 quantization. Each query is an exact scan.</li>

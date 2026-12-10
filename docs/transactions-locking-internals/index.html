@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/assets/css/styles.051f645c.css">
-<script src="/assets/js/runtime~main.85ed7b3c.js" defer="defer"></script>
-<script src="/assets/js/main.e4e63092.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.2306342d.js" defer="defer"></script>
+<script src="/assets/js/main.0d6462ca.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -32,14 +32,14 @@
 transactional SQL. It explains the implementation behind the guarantees in
 <a class="" href="/docs/serializable-transactions/">Transactions and isolation</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="camusdb-kahuna-and-kommander-layers">CamusDB, Kahuna, and Kommander layers<a href="#camusdb-kahuna-and-kommander-layers" class="hash-link" aria-label="Direct link to CamusDB, Kahuna, and Kommander layers" title="Direct link to CamusDB, Kahuna, and Kommander layers" translate="no">​</a></h2>
-<p>CamusDB builds on two libraries for storage, <a class="" href="/docs/concepts/#mvcc">MVCC</a>
-(multi-version concurrency control, where a write adds a new version of a row),
-and replication. The data path has three layers:</p>
+<p>CamusDB builds on two libraries, Kahuna and Kommander. The data path has three
+layers.</p>
 <ul>
 <li class="">CamusDB parses and plans SQL, maps rows and index entries to keys, and pins
 the schema.</li>
 <li class=""><a class="" href="/docs/concepts/#kahuna">Kahuna</a> is the transactional key/value store. It
-provides the MVCC versions, the locks,
+provides the <a class="" href="/docs/concepts/#mvcc">MVCC</a> versions (multi-version concurrency
+control, where a write adds a new version of a row), the locks,
 <a class="" href="/docs/concepts/#write-intent">write intents</a> (uncommitted provisional
 writes), transaction coordination, and
 <a class="" href="/docs/concepts/#two-phase-commit">two-phase commit</a>.</li>
@@ -49,7 +49,7 @@ replication, with ordered and durable commits across nodes.</li>
 <p>This means that the isolation of CamusDB depends mostly on how each SQL
 operation maps onto a Kahuna transaction.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-kv-key-model">The KV key model<a href="#the-kv-key-model" class="hash-link" aria-label="Direct link to The KV key model" title="Direct link to The KV key model" translate="no">​</a></h2>
-<p>Each row and index entry has a deterministic key:</p>
+<p>Each row and index entry has a deterministic key.</p>
 <ul>
 <li class="">A primary row is <code>{databaseId}:{tableId}|r/{rowId}</code>.</li>
 <li class="">A unique index entry is <code>{databaseId}:{tableId}|i:{indexId}/{value}</code>.</li>
@@ -63,7 +63,7 @@ rename doesn&#x27;t rewrite rows or index entries.</p>
 one prefix), the part of each key before the first <code>|</code> is the placement group.
 With <a class="" href="/docs/concepts/#hash-and-key-range-routing">hash routing</a>, Kahuna hashes
 that group. Then the rows and the indexes of a table are on the same
-<a class="" href="/docs/concepts/#partition">partition</a>. The layout decides the following:</p>
+<a class="" href="/docs/concepts/#partition">partition</a>. The layout decides five things.</p>
 <ol>
 <li class="">The partition that a key routes to.</li>
 <li class="">The partition of each write intent.</li>
@@ -72,7 +72,7 @@ that group. Then the rows and the indexes of a table are on the same
 <li class="">The schema version that the commit validates.</li>
 </ol>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="coordinator-owned-transactions">Coordinator-owned transactions<a href="#coordinator-owned-transactions" class="hash-link" aria-label="Direct link to Coordinator-owned transactions" title="Direct link to Coordinator-owned transactions" translate="no">​</a></h2>
-<p>Each read-write transaction has a Kahuna transaction handle with two parts:</p>
+<p>Each read-write transaction has a Kahuna transaction handle with two parts.</p>
 <ul>
 <li class=""><code>TransactionId</code>, a <a class="" href="/docs/concepts/#hlc">hybrid logical clock</a> (HLC)
 timestamp that Kahuna allocates.</li>
@@ -95,7 +95,7 @@ also the cleanup of an abandoned session. Two concurrent callers see the same
 attempt. A retryable <code>MustRetry</code> result doesn&#x27;t reopen the
 session for new data operations.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-folds-into-the-working-set">What folds into the working set<a href="#what-folds-into-the-working-set" class="hash-link" aria-label="Direct link to What folds into the working set" title="Direct link to What folds into the working set" translate="no">​</a></h2>
-<p>The coordinator folds each successful operation into the working set:</p>
+<p>The coordinator folds each successful operation into the working set.</p>
 <table><thead><tr><th>Operation</th><th>What the coordinator records</th></tr></thead><tbody><tr><td>A write or delete</td><td>The modified key, and its implicit point lock.</td></tr><tr><td>An explicit point lock</td><td>The descriptor of the point lock.</td></tr><tr><td>A range lock</td><td>The descriptor of the range lock, with its bounds and mode.</td></tr><tr><td>A read of the latest committed value, with read tracking</td><td>Whether the key exists, and its base revision.</td></tr><tr><td>A registered scan</td><td>Read observations for the rows that the scan returned.</td></tr></tbody></table>
 <p>Commit and rollback finalize from this state on the server. CamusDB doesn&#x27;t send
 a list of keys or locks at the end of the transaction. A rollback uses the same
@@ -128,7 +128,7 @@ rollback don&#x27;t do any work for this identity.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="locking-modes">Locking modes<a href="#locking-modes" class="hash-link" aria-label="Direct link to Locking modes" title="Direct link to Locking modes" translate="no">​</a></h2>
 <p>Kahuna supports two locking modes. The default is pessimistic locking.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="pessimistic-locking">Pessimistic locking<a href="#pessimistic-locking" class="hash-link" aria-label="Direct link to Pessimistic locking" title="Direct link to Pessimistic locking" translate="no">​</a></h3>
-<p>A pessimistic transaction takes a lock before conflicting work continues:</p>
+<p>A pessimistic transaction takes a lock before conflicting work continues.</p>
 <ul>
 <li class="">A write takes an exclusive point lock before it changes a key.</li>
 <li class="">Under contention, the conflict rules of Kahuna decide whether a write waits
@@ -142,18 +142,19 @@ of the read decides.</li>
 <code>default_transaction_locking: pessimistic</code>.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="optimistic-locking">Optimistic locking<a href="#optimistic-locking" class="hash-link" aria-label="Direct link to Optimistic locking" title="Direct link to Optimistic locking" translate="no">​</a></h3>
 <p>An optimistic transaction doesn&#x27;t take exclusive write locks while it executes.
-It validates at commit:</p>
+It validates its reads and writes at commit.</p>
 <ul>
 <li class="">A write registers the modified key and an implicit point lock.</li>
 <li class="">A read records an observation of each key that it touched.</li>
 <li class="">Write-write conflicts are detected in the prepare step.</li>
 <li class="">Read-write conflicts are detected when the read observations are validated.</li>
 </ul>
-<p>An observation is the revision of the row. This means that a committed write to
-any column of a row that the transaction read invalidates it. A scan records
-each row that it visited, also rows that its <code>WHERE</code> clause rejected. An
-optimistic transaction that scans a table under constant writes can then fail
-to commit, at both isolation levels.</p>
+<p>An observation is the revision of the row. This means that if another
+transaction commits a write to any column of the row after the read, the
+validation fails, and the transaction can&#x27;t commit. A scan records each row
+that it visited, also rows that its <code>WHERE</code> clause rejected. An optimistic
+transaction that scans a table under constant writes can then fail to commit,
+at both isolation levels.</p>
 <p>Read Committed with optimistic locking takes no locks. It doesn&#x27;t protect
 against a new row that matches an earlier predicate.</p>
 <p>Serializable with optimistic locking is a hybrid. Writes are optimistic, and
@@ -167,8 +168,8 @@ coordinator session opens. In an explicit transaction, <code>SET TRANSACTION LOC
 must be the first statement, and later it returns <code>CADB0400</code>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="read-tracking-and-validation">Read tracking and validation<a href="#read-tracking-and-validation" class="hash-link" aria-label="Direct link to Read tracking and validation" title="Direct link to Read tracking and validation" translate="no">​</a></h2>
 <p>When the coordinator tracks the reads of a transaction, it can check at commit
-that the rows that the transaction read didn&#x27;t change. Reads are tracked in
-these cases:</p>
+that the rows that the transaction read didn&#x27;t change. Reads are tracked in two
+cases.</p>
 <ul>
 <li class="">Optimistic transactions.</li>
 <li class="">Transactions that ask for read validation.</li>
@@ -179,7 +180,7 @@ key, for example point reads and index scans. Otherwise, the coordinator doesn&#
 know which committed revisions the transaction depends on.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="range-locks">Range locks<a href="#range-locks" class="hash-link" aria-label="Direct link to Range locks" title="Direct link to Range locks" translate="no">​</a></h2>
 <p>A serializable scan in a read-write transaction takes a range lock to protect
-its predicate. The coordinator owns range locks:</p>
+its predicate. The coordinator owns range locks.</p>
 <ul>
 <li class="">A new range lock is registered with the coordinator.</li>
 <li class="">The coordinator renews live range locks at each tick of its collection
@@ -192,7 +193,7 @@ At startup, a positive value must be at least twice the collection interval of
 Kahuna (default <code>60000</code>), and the server doesn&#x27;t start otherwise.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="point-read-locks">Point read locks<a href="#point-read-locks" class="hash-link" aria-label="Direct link to Point read locks" title="Direct link to Point read locks" translate="no">​</a></h2>
 <p>A serializable read-write transaction can protect point reads, such as a lookup
-by row id or on a unique index:</p>
+by row id or on a unique index.</p>
 <ul>
 <li class="">Shared point locks allow concurrent readers.</li>
 <li class="">A writer that conflicts with a read lock waits or aborts.</li>
@@ -205,7 +206,7 @@ bucket with one shared lock on the bucket. A bucket is the key space of the rows
 of one table, or of the entries of one index. The threshold is
 <code>lock_escalation_threshold</code> (default <code>1000</code>).</p>
 <p>The row locks of a scan page are requested as a batch, with one escalation
-decision for the page. This means that:</p>
+decision for the page. Escalation has four effects.</p>
 <ul>
 <li class="">Small reads keep precise point locks.</li>
 <li class="">Large reads don&#x27;t need unlimited lock bookkeeping.</li>
@@ -221,7 +222,7 @@ in-memory (ephemeral) keys: <code>durable</code> returns an error for a transact
 changed one. CamusDB doesn&#x27;t write ephemeral keys.</p>
 <p>The decision record is on the partition of an anchor key: the first confirmed
 persistent key that the transaction changed. The anchor isn&#x27;t a row that users
-see. A commit has these steps:</p>
+see. A commit has four steps.</p>
 <ol>
 <li class="">On the anchor partition, one replicated proposal initializes the record and
 prepares the intents of that partition. The other participants
@@ -248,9 +249,11 @@ the coordinator session durable from <code>BEGIN</code>.</p>
 committed versions, and they skip uncommitted data. Writers coordinate through
 locks and write intents.</p>
 <p>Each read-write transaction starts with an HLC transaction id. At commit, Kahuna
-gives it a commit timestamp. The commit timestamp is above the timestamps of
-the values that the transaction wrote, and of the reads that it registered with
-the coordinator. Clients don&#x27;t assign timestamps. For the ordering guarantees,
+gives it a commit timestamp. The commit timestamp is above the commit timestamp
+of each key version that the transaction&#x27;s writes replace. It is also above the
+read timestamp of each read that the transaction registered with the
+coordinator, and above the commit timestamps of the values that those reads
+returned. Clients don&#x27;t assign timestamps. For the ordering guarantees,
 see <a class="" href="/docs/grpc-api/#commit-timestamp">Commit timestamp</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-lifetime-and-an-abandoned-transaction">Transaction lifetime and abandoned transactions<a href="#the-lifetime-and-an-abandoned-transaction" class="hash-link" aria-label="Direct link to Transaction lifetime and abandoned transactions" title="Direct link to Transaction lifetime and abandoned transactions" translate="no">​</a></h2>
 <p>A serializable read-write transaction has a lifetime limit,
@@ -258,9 +261,9 @@ see <a class="" href="/docs/grpc-api/#commit-timestamp">Commit timestamp</a>.</p
 checked when the transaction takes a range lock, and at commit. After the limit, the transaction returns
 <code>CADB0505 TransactionLifetimeExceeded</code>. The application must retry it from
 <code>BEGIN</code>.</p>
-<p>The same value is the timeout of the Kahuna coordinator session. This limits
-the cleanup of an abandoned session on the server, for example when a client
-opens a transaction and disappears.</p>
+<p>The same value is the timeout of the Kahuna coordinator session. If a client
+opens a transaction and disappears, the server reclaims the session and its
+locks after this timeout and a grace period.</p>
 <p>CamusDB also rolls back an explicit transaction that is idle for
 <code>transaction_idle_timeout_ms</code>. See
 <a class="" href="/docs/transaction-limits/#idle-timeout">Transaction limits</a>. The session timeout
@@ -273,7 +276,7 @@ You can change them with
 <a class="" href="/docs/runtime-cluster-settings/"><code>SET CLUSTER SETTING</code></a>. A new default applies
 to transactions that begin after the change.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="behavior-in-a-cluster">Behavior in a cluster<a href="#behavior-in-a-cluster" class="hash-link" aria-label="Direct link to Behavior in a cluster" title="Direct link to Behavior in a cluster" translate="no">​</a></h2>
-<p>Cluster mode uses the same SQL transaction model:</p>
+<p>Cluster mode uses the same SQL transaction model.</p>
 <ul>
 <li class="">Each partition has a Raft leader.</li>
 <li class="">Each write is routed to the leader of its partition.</li>
@@ -292,7 +295,7 @@ transaction ends, the next statement that uses it or the commit returns
 <code>CADB0502</code>, and the transaction doesn&#x27;t commit. This means that a DML statement can&#x27;t commit against a table
 definition that a DDL statement changed.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="code-map">Code map<a href="#code-map" class="hash-link" aria-label="Direct link to Code map" title="Direct link to Code map" translate="no">​</a></h2>
-<p>To contribute, start in these areas:</p>
+<p>The code for this page is in five areas.</p>
 <ul>
 <li class=""><code>CamusDB.Core/Transactions/</code></li>
 <li class=""><code>CamusDB.Core/Storage/Kv/KvTableStore.cs</code></li>

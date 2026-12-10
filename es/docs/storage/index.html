@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/es/assets/css/styles.32d88ace.css">
-<script src="/es/assets/js/runtime~main.db920638.js" defer="defer"></script>
-<script src="/es/assets/js/main.73247210.js" defer="defer"></script>
+<script src="/es/assets/js/runtime~main.f33c4106.js" defer="defer"></script>
+<script src="/es/assets/js/main.acb70372.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -39,7 +39,7 @@ de ellas en transacciones.</p>
 <p>Para los controles de los valores grandes, como la compresión y el
 almacenamiento fuera de la fila, consulta <a class="" href="/es/docs/storage-layout/">Valores grandes</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-storage-stack">La pila de almacenamiento<a href="#the-storage-stack" class="hash-link" aria-label="Enlace directo al La pila de almacenamiento" title="Enlace directo al La pila de almacenamiento" translate="no">​</a></h2>
-<p>El siguiente diagrama muestra las capas por las que pasa una escritura:</p>
+<p>Una escritura baja por las capas de la pila, desde el motor SQL hasta el disco.</p>
 <!-- -->
 <p><a class="" href="/es/docs/concepts/#kommander">Kommander</a> replica las entradas a través del log de
 <a class="" href="/es/docs/concepts/#raft">Raft</a>. <a class="" href="/es/docs/concepts/#rocksdb">RocksDB</a>, u otro backend
@@ -48,8 +48,8 @@ consulta <a class="" href="/es/docs/architecture/#storage-components">Arquitectu
 Para el camino de recuperación, consulta <a class="" href="/es/docs/wal-recovery/">WAL y recuperación</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-rocksdb-backend">Backend de RocksDB<a href="#the-rocksdb-backend" class="hash-link" aria-label="Enlace directo al Backend de RocksDB" title="Enlace directo al Backend de RocksDB" translate="no">​</a></h2>
 <p>RocksDB es el backend por defecto del estado de clave/valor y del log de Raft,
-en modo standalone y en modo clúster. Puedes seleccionar uno de los siguientes
-backends para cada capa:</p>
+en modo standalone y en modo clúster. Puedes seleccionar uno de cuatro backends
+para cada capa.</p>
 <table><thead><tr><th>Backend</th><th>Uso</th></tr></thead><tbody><tr><td><code>rocksdb</code></td><td>El valor por defecto.</td></tr><tr><td><code>sqlite</code></td><td>Una alternativa embebida. Ten en cuenta que SQLite no tiene checksums de página.</td></tr><tr><td><code>solarium</code></td><td>Un motor de código administrado, sin biblioteca nativa. Consulta <a href="#solarium-backend" class="">Backend de Solarium</a>.</td></tr><tr><td><code>memory</code></td><td>Solo para desarrollo y pruebas. Los datos se pierden cuando el nodo se detiene.</td></tr></tbody></table>
 <p>RocksDB es una base de datos de clave/valor embebida y ordenada. Es un árbol LSM
 (<em>log-structured merge-tree</em>). Cada escritura va a un archivo de log durable y a
@@ -57,7 +57,8 @@ un buffer en memoria, llamado memtable. Más tarde, RocksDB escribe la memtable
 en archivos ordenados en disco, llamados archivos SST. La compactación en
 segundo plano combina estos archivos. Esto hace que las lecturas sean más
 rápidas.</p>
-<p>Estos son los ajustes principales del almacenamiento:</p>
+<p>Los ajustes principales del almacenamiento están en la sección <code>kahuna</code> de la
+configuración.</p>
 <div class="language-yaml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-yaml codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token key atrule" style="color:#c4b5fd;font-weight:500">kahuna</span><span class="token punctuation" style="color:#94a3b8">:</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token key atrule" style="color:#c4b5fd;font-weight:500">storage</span><span class="token punctuation" style="color:#94a3b8">:</span><span class="token plain"> rocksdb</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token key atrule" style="color:#c4b5fd;font-weight:500">wal_storage</span><span class="token punctuation" style="color:#94a3b8">:</span><span class="token plain"> rocksdb</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token key atrule" style="color:#c4b5fd;font-weight:500">wal_sync_writes</span><span class="token punctuation" style="color:#94a3b8">:</span><span class="token plain"> </span><span class="token boolean important" style="color:#c4b5fd;font-weight:500">true</span><br></div></code></pre></div></div>
 <p><code>storage</code> selecciona el backend del estado de clave/valor. <code>wal_storage</code>
 selecciona el backend del write-ahead log (WAL) de Raft. Con
@@ -77,7 +78,7 @@ Solarium y sus presupuestos de memoria, consulta
 <a class="" href="/es/docs/configuration/#solarium-storage-engine">Motor de almacenamiento Solarium</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="shared-rocksdb-memory">Memoria compartida de RocksDB<a href="#shared-rocksdb-memory" class="hash-link" aria-label="Enlace directo al Memoria compartida de RocksDB" title="Enlace directo al Memoria compartida de RocksDB" translate="no">​</a></h2>
 <p>Cuando RocksDB es el backend de las dos capas, el proceso de CamusDB tiene dos
-bases de datos de RocksDB:</p>
+bases de datos de RocksDB.</p>
 <ul>
 <li class="">La base de datos de clave/valor de Kahuna. Tiene los datos SQL y el estado de
 las transacciones.</li>
@@ -86,7 +87,7 @@ consenso.</li>
 </ul>
 <p>Las dos bases de datos están separadas en disco. Esto significa que la
 recuperación del WAL y la compactación no dependen de los archivos de datos.</p>
-<p>Dos estructuras usan la mayor parte de la memoria de RocksDB:</p>
+<p>Dos estructuras usan la mayor parte de la memoria de RocksDB.</p>
 <ul>
 <li class="">La caché de bloques (<em>block cache</em>), que tiene los bloques de datos que
 RocksDB leyó de los archivos SST.</li>
@@ -94,13 +95,12 @@ RocksDB leyó de los archivos SST.</li>
 </ul>
 <p>Por defecto, Kahuna crea una caché de bloques y un administrador de buffers de
 escritura (<em>write buffer manager</em>), y se los da a las dos bases de datos de
-RocksDB. Puedes definir los presupuestos explícitamente:</p>
+RocksDB. Puedes definir los presupuestos explícitamente.</p>
 <div class="language-yaml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-yaml codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token key atrule" style="color:#c4b5fd;font-weight:500">kahuna</span><span class="token punctuation" style="color:#94a3b8">:</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token key atrule" style="color:#c4b5fd;font-weight:500">rocksdb_shared_memory</span><span class="token punctuation" style="color:#94a3b8">:</span><span class="token plain"> </span><span class="token boolean important" style="color:#c4b5fd;font-weight:500">true</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token key atrule" style="color:#c4b5fd;font-weight:500">rocksdb_shared_memory_budget_mb</span><span class="token punctuation" style="color:#94a3b8">:</span><span class="token plain"> </span><span class="token number" style="color:#fdba74">320</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token key atrule" style="color:#c4b5fd;font-weight:500">rocksdb_shared_memtable_budget_mb</span><span class="token punctuation" style="color:#94a3b8">:</span><span class="token plain"> </span><span class="token number" style="color:#fdba74">128</span><br></div></code></pre></div></div>
 <p>El presupuesto total limita la caché de bloques compartida. El presupuesto de
 memtables es parte del presupuesto total. Esto significa que un solo objetivo de
 memoria cubre las lecturas y las escrituras de las dos bases de datos.</p>
 <!-- -->
-<p>Ten en cuenta lo siguiente:</p>
 <ul>
 <li class="">El uso compartido está activado si <code>storage</code> y <code>wal_storage</code> son los dos
 <code>rocksdb</code>.</li>
@@ -112,7 +112,7 @@ máquina o del contenedor. Para las reglas, consulta
 presupuestos de memoria separados.</li>
 <li class="">El uso compartido no cambia el formato de los datos ni la recuperación.</li>
 </ul>
-<p>Al arrancar, el nodo escribe en el log los presupuestos que usa:</p>
+<p>Al arrancar, el nodo escribe en el log los presupuestos que usa.</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">RocksDB shared memory: block cache 64 MiB, memtable budget 16 MiB; Raft-log flush unit plus headroom 192 MiB (NOT covered: Raft-log flushes will be budget-forced).</span><br></div></code></pre></div></div>
 <p><code>NOT covered</code> significa que el presupuesto de memtables es más pequeño que una
 unidad de flush del log de Raft. Entonces el log de Raft hace flush cuando el
@@ -172,7 +172,7 @@ mover datos de una revisión de almacenamiento a la siguiente, usa un
 <a class="" href="/es/docs/logical-dump-and-reimport/">dump lógico y una reimportación</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="row-values">Valores de las filas<a href="#row-values" class="hash-link" aria-label="Enlace directo al Valores de las filas" title="Enlace directo al Valores de las filas" translate="no">​</a></h2>
 <p>CamusDB guarda cada fila como un valor binario. El ID de la fila no está en el
-valor, porque ya está en la clave. El valor tiene las siguientes partes:</p>
+valor, porque ya está en la clave. El valor tiene seis partes.</p>
 <ol>
 <li class="">La versión del esquema de la fila, en 4 bytes.</li>
 <li class="">Un mapa de bits de nulos, con un bit por cada columna.</li>
@@ -194,7 +194,7 @@ desplazamientos que se calculan a partir de la versión del esquema.</p>
 <p>Las claves de índice deben ordenarse en el mismo orden que los valores SQL que
 contienen. Cada valor de una clave de índice compuesta empieza con <code>0</code> para
 <code>NULL</code> o con <code>1</code> para un valor. Esto significa que <code>NULL</code> se ordena antes que
-todos los valores. El valor se codifica así:</p>
+todos los valores. La codificación del valor depende de su tipo.</p>
 <table><thead><tr><th>Tipo</th><th>Codificación de la clave</th></tr></thead><tbody><tr><td><code>INT64</code>, <code>DATE</code>, <code>DATETIME</code></td><td>16 caracteres hexadecimales del valor de 64 bits, con el bit de signo invertido.</td></tr><tr><td><code>FLOAT64</code>, <code>FLOAT32</code></td><td>16 u 8 caracteres hexadecimales de una transformación de los bits IEEE 754 que conserva el orden. <code>-0</code> se guarda como <code>0</code>.</td></tr><tr><td><code>NUMERIC</code></td><td>19 caracteres, de ancho fijo, del valor de 128 bits con el bit de signo invertido.</td></tr><tr><td><code>UUID</code></td><td>19 caracteres, de ancho fijo.</td></tr><tr><td><code>OID</code></td><td>14 caracteres, de ancho fijo.</td></tr><tr><td><code>BOOL</code></td><td><code>0</code> o <code>1</code>.</td></tr><tr><td><code>STRING</code></td><td>Un código ASCII de las unidades de código UTF-16, con un terminador.</td></tr><tr><td><code>BYTES</code></td><td>2 caracteres hexadecimales por cada byte, con un terminador.</td></tr></tbody></table>
 <p>La capa de clave/valor hace un scan de las claves en orden lexicográfico. Este
 orden es el orden SQL de las columnas indexadas. Las claves <code>STRING</code> se ordenan
@@ -208,7 +208,7 @@ consulta <a class="" href="/es/docs/sql-indexes/">Índices</a>.</p>
 <code>UUID</code> usa 16 bytes en la fila y 19 caracteres en una clave de índice. La forma
 de texto usa 36 bytes en la fila y más en cada clave de índice.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="writes-and-locks">Escrituras y locks<a href="#writes-and-locks" class="hash-link" aria-label="Enlace directo al Escrituras y locks" title="Enlace directo al Escrituras y locks" translate="no">​</a></h2>
-<p>Una escritura se ejecuta así:</p>
+<p>Una escritura tiene cinco pasos.</p>
 <ol>
 <li class="">Se inicia una transacción.</li>
 <li class="">Se toma un lock sobre cada clave que la transacción va a escribir. Con el
@@ -227,9 +227,9 @@ el commit, sus escrituras son <a class="" href="/es/docs/concepts/#write-intent"
 más información, consulta
 <a class="" href="/es/docs/sql-transactions/#locking-strategy">Estrategia de locking</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="scans">Scans<a href="#scans" class="hash-link" aria-label="Enlace directo al Scans" title="Enlace directo al Scans" translate="no">​</a></h2>
-<p>Un scan completo de la tabla lee el bucket de las filas:</p>
+<p>Un scan completo de la tabla lee el bucket de las filas.</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">{databaseId}:{tableId}|r</span><br></div></code></pre></div></div>
-<p>Un scan de índice lee el bucket del índice:</p>
+<p>Un scan de índice lee el bucket del índice.</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">{databaseId}:{tableId}|i:{indexId}</span><br></div></code></pre></div></div>
 <p>Los IDs de fila y las claves de índice codificadas están ordenados. Esto
 significa que CamusDB lee las filas y las entradas de índice del almacenamiento

@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/assets/css/styles.051f645c.css">
-<script src="/assets/js/runtime~main.85ed7b3c.js" defer="defer"></script>
-<script src="/assets/js/main.e4e63092.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.2306342d.js" defer="defer"></script>
+<script src="/assets/js/main.0d6462ca.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -49,7 +49,7 @@ slow commit across partitions.</p>
 each transaction a timestamp that all nodes order in the same way, even when
 their clocks differ a little. See
 <a href="#how-hlc-timestamps-fit-in" class="">How HLC timestamps fit in</a>.</p>
-<p>Two components do this work:</p>
+<p>Two storage components do the transactional work.</p>
 <ul>
 <li class=""><a class="" href="/docs/concepts/#kahuna">Kahuna</a> executes the transactional key/value work.</li>
 <li class=""><a class="" href="/docs/concepts/#kommander">Kommander</a> replicates each partition with the
@@ -57,7 +57,7 @@ their clocks differ a little. See
 <a class="" href="/docs/concepts/#majority">majority</a> of the copies of the partition have it.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="guarantees-across-partitions">Guarantees across partitions<a href="#guarantees-across-partitions" class="hash-link" aria-label="Direct link to Guarantees across partitions" title="Direct link to Guarantees across partitions" translate="no">​</a></h2>
-<p>A distributed transaction has the guarantees of a local SQL transaction:</p>
+<p>A distributed transaction has the guarantees of a local SQL transaction.</p>
 <ul>
 <li class=""><code>BEGIN</code> and <code>COMMIT</code> can include many statements.</li>
 <li class="">Writes are atomic, also when the rows are on different partitions. If a
@@ -80,7 +80,7 @@ of a partition. No single node can mark the transaction committed until all
 the partitions that it changed are ready. Two-phase commit solves this. First,
 each participant prepares. Then all the participants commit, or all of them
 roll back.</p>
-<p>A read-write transaction follows this path:</p>
+<p>A read-write transaction goes through nine steps.</p>
 <ol>
 <li class=""><code>BEGIN</code> asks Kahuna to start a transaction. Kahuna returns an HLC
 transaction id, which is the start timestamp. It also returns a handle to a
@@ -114,7 +114,7 @@ which Kahuna commits the participants and makes the decision durable, see
 writes: the <a class="" href="/docs/concepts/#wal">write-ahead log</a> of the partition. A
 participant is durably committed when its partition accepted the commit through
 Kommander, and Kahuna can restore the committed entry.</p>
-<p>This protects commits during failures:</p>
+<p>This protects commits during failures.</p>
 <ul>
 <li class="">If a node restarts after a commit was acknowledged, the node restores the
 committed log entries and applies them to the key/value store.</li>
@@ -139,7 +139,7 @@ rollback can also be retried with the same transaction handle.</p>
 application must execute it again from <code>BEGIN</code>. The next attempt can see
 different data.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="conflict-detection">Conflict detection<a href="#conflict-detection" class="hash-link" aria-label="Direct link to Conflict detection" title="Direct link to Conflict detection" translate="no">​</a></h2>
-<p>The current implementation uses the following mechanisms:</p>
+<p>Five mechanisms detect conflicts.</p>
 <ul>
 <li class="">Exclusive key locks for writes, with the default pessimistic locking.</li>
 <li class="">Range locks that protect the scans of serializable read-write transactions.</li>
@@ -151,8 +151,12 @@ the commit.</li>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="write-write-conflicts">Write-write conflicts<a href="#write-write-conflicts" class="hash-link" aria-label="Direct link to Write-write conflicts" title="Direct link to Write-write conflicts" translate="no">​</a></h3>
 <p>When two transactions update the same key, one of them must wait, abort, or
 fail to prepare. They can&#x27;t both commit conflicting writes to the same key.
-With the default pessimistic locking, the second update waits until the first
-transaction commits or rolls back. Then it applies its change to the new value.</p>
+With the default pessimistic locking, the second update can wait for the first
+transaction to commit or roll back, and then it applies its change to the new
+value. If the wait reaches <code>lock_wait_deadline_ms</code> (500 ms by default), the
+update returns <code>CADB0502</code>. A younger transaction that already holds a lock or
+has staged a write returns <code>CADB0502</code> at once. For more information, see
+<a class="" href="/docs/serializable-transactions/#row-lock-waits">Row-lock waits</a>.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="phantom-protection">Phantom protection<a href="#phantom-protection" class="hash-link" aria-label="Direct link to Phantom protection" title="Direct link to Phantom protection" translate="no">​</a></h3>
 <p>Each scan in a serializable read-write transaction takes a shared range lock
 over the <a class="" href="/docs/concepts/#ranges-and-spans">span</a> that it reads. A span is a
@@ -174,7 +178,7 @@ the <code>default_transaction_locking</code> setting. For more information, see
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-hlc-timestamps-fit-in">How HLC timestamps fit in<a href="#how-hlc-timestamps-fit-in" class="hash-link" aria-label="Direct link to How HLC timestamps fit in" title="Direct link to How HLC timestamps fit in" translate="no">​</a></h2>
 <p>A distributed transaction needs an order that is the same on all nodes. CamusDB
 gets this order from Hybrid Logical Clock (HLC) timestamps, through Kahuna.</p>
-<p>The wall clock alone isn&#x27;t enough:</p>
+<p>The wall clock alone isn&#x27;t enough.</p>
 <ul>
 <li class="">Clocks on different nodes differ a little.</li>
 <li class="">Several events can happen in one clock tick.</li>
@@ -183,7 +187,7 @@ gets this order from Hybrid Logical Clock (HLC) timestamps, through Kahuna.</p>
 <p>An HLC combines the physical time with a
 logical counter. The result is close to real time, and it gives a stable causal
 order across nodes.</p>
-<p>An HLC timestamp has three parts:</p>
+<p>An HLC timestamp has three parts.</p>
 <table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td><code>L</code></td><td>The physical time in milliseconds.</td></tr><tr><td><code>C</code></td><td>A counter for events that physical time alone can&#x27;t order.</td></tr><tr><td><code>N</code></td><td>The id of the node that issued the timestamp.</td></tr></tbody></table>
 <p>Timestamps sort by <code>L</code>, then <code>C</code>, then <code>N</code>. The node id breaks ties. This means
 that timestamps from two nodes can&#x27;t be equal. The HTTP API returns a

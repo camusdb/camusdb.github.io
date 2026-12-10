@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/es/assets/css/styles.32d88ace.css">
-<script src="/es/assets/js/runtime~main.db920638.js" defer="defer"></script>
-<script src="/es/assets/js/main.73247210.js" defer="defer"></script>
+<script src="/es/assets/js/runtime~main.f33c4106.js" defer="defer"></script>
+<script src="/es/assets/js/main.acb70372.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -42,16 +42,16 @@ que incluye cómo agregar una consulta</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-it-checks">Qué comprueba<a href="#what-it-checks" class="hash-link" aria-label="Enlace directo al Qué comprueba" title="Enlace directo al Qué comprueba" translate="no">​</a></h2>
 <p>El arnés ejecuta cada consulta con <code>EXPLAIN (ANALYZE)</code> y como una consulta
-normal. Registra las siguientes mediciones:</p>
+normal. Registra siete mediciones.</p>
 <table><thead><tr><th>Medición</th><th>Qué detecta</th></tr></thead><tbody><tr><td>Hash del resultado</td><td>Filas incorrectas o que faltan. El hash no depende del orden de las filas ni del orden de las columnas.</td></tr><tr><td>Trabajo</td><td>Planes que leen más datos. El trabajo es <code>rows_read + kv_lookups + kv_scan_entries</code>, sumado entre los nodos del plan.</td></tr><tr><td>Filas leídas por la sentencia</td><td>Lecturas que no muestra ningún nodo del plan, como una subconsulta materializada.</td></tr><tr><td>Pasos de join con costo calculado</td><td>Más trabajo para elegir un orden de joins.</td></tr><tr><td>Huella del plan</td><td>Cambios en los operadores y en los detalles principales del plan.</td></tr><tr><td>Error de cardinalidad</td><td>Diferencias grandes entre las filas estimadas y las filas reales (q-error).</td></tr><tr><td>Tiempo de planificación y de ejecución</td><td>Consultas lentas, para investigar. Los tiempos no se califican. Las máquinas de CI varían demasiado.</td></tr></tbody></table>
-<p>La compuerta falla en los siguientes casos:</p>
+<p>La compuerta falla en cinco casos.</p>
 <ul>
 <li class="">Una consulta devuelve un error, o tarda más que el timeout de las consultas.</li>
 <li class="">Un resultado cambia. En la suite del Join Order Benchmark, un resultado
 diferente del de SQLite también falla.</li>
-<li class="">El trabajo de una consulta crece más de 1.5 veces y en más de 100. Los mismos
-límites se aplican a las filas leídas por la sentencia y a los pasos de join
-con costo calculado.</li>
+<li class="">El trabajo de una consulta crece a más de 1.5 veces su valor de la línea
+base, y crece en más de 100 sobre ese valor. Los mismos dos límites se aplican
+a las filas leídas por la sentencia y a los pasos de join con costo calculado.</li>
 <li class="">La media geométrica de las proporciones de trabajo de todas las consultas crece
 más del 5%. Esto detecta una pequeña pérdida de velocidad repartida entre
 muchas consultas.</li>
@@ -60,8 +60,8 @@ conjunto de datos o de otra escala.</li>
 </ul>
 <p>El límite de 100 es para las consultas pequeñas. Por ejemplo, una consulta cuyo
 trabajo pasa de 3 a 6 duplica su trabajo, y pasa.</p>
-<p>Un plan nuevo pasa si devuelve el mismo resultado y su trabajo está dentro de los
-límites. El reporte lista estos cambios como notas para revisar:</p>
+<p>Un plan nuevo pasa si devuelve el mismo resultado y su trabajo está dentro de
+los límites. El reporte lista tres tipos de cambio como notas para revisar.</p>
 <ul>
 <li class="">Una huella de plan que cambió.</li>
 <li class="">Trabajo que bajó más allá de los límites. Actualiza la línea base para conservar
@@ -69,30 +69,32 @@ la mejora.</li>
 <li class="">Un q-error máximo que se movió más de 2 veces.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="test-suites">Suites de pruebas<a href="#test-suites" class="hash-link" aria-label="Enlace directo al Suites de pruebas" title="Enlace directo al Suites de pruebas" translate="no">​</a></h2>
-<table><thead><tr><th>Suite</th><th>Cobertura</th><th>Cuándo se prueba</th></tr></thead><tbody><tr><td>Comercio minorista, pequeña</td><td>99 consultas, desde caminos de acceso de una sola tabla hasta joins de 17 tablas. Los datos tienen sesgo, columnas correlacionadas, claves duplicadas y valores <code>NULL</code>.</td><td>En pull requests y pushes.</td></tr><tr><td>Comercio minorista, más grande</td><td>Las mismas consultas con la escala 4. Las tablas grandes tienen 4 veces más filas, y las tablas pequeñas conservan su tamaño. Esto muestra elecciones de planes que los datos pequeños ocultan.</td><td>Cada noche.</td></tr><tr><td><a href="https://www.vldb.org/pvldb/vol9/p204-leis.pdf" target="_blank" rel="noopener noreferrer" class="">Join Order Benchmark</a></td><td>113 consultas con joins sobre datos sintéticos de IMDB. SQLite recibe las mismas filas generadas, y comprueba los resultados de forma independiente.</td><td>Cada noche.</td></tr></tbody></table>
+<table><thead><tr><th>Suite</th><th>Cobertura</th><th>Cuándo se prueba</th></tr></thead><tbody><tr><td>Comercio minorista, pequeña</td><td>99 consultas, desde caminos de acceso de una sola tabla hasta joins de 17 tablas. Los datos tienen sesgo y columnas correlacionadas. También tienen claves duplicadas y valores <code>NULL</code>.</td><td>En pull requests y pushes.</td></tr><tr><td>Comercio minorista, más grande</td><td>Las mismas consultas con la escala 4. Las tablas grandes tienen 4 veces más filas, y las tablas pequeñas conservan su tamaño. Esto muestra elecciones de planes que los datos pequeños ocultan.</td><td>Cada noche.</td></tr><tr><td><a href="https://www.vldb.org/pvldb/vol9/p204-leis.pdf" target="_blank" rel="noopener noreferrer" class="">Join Order Benchmark</a></td><td>113 consultas con joins sobre datos sintéticos de IMDB. SQLite recibe las mismas filas generadas, y comprueba los resultados de forma independiente.</td><td>Cada noche.</td></tr></tbody></table>
 <p>Los contadores deben ser iguales en cada ejecución. Por esta razón, los
 generadores de datos usan semillas fijas y cargan las filas en un orden estable.
 El arnés también usa <code>ANALYZE</code> en cada tabla. Desactiva las tareas en segundo
 plano y las cachés que cambian los contadores, como el ANALYZE automático y la
 caché de planes.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="run-locally">Ejecuta las pruebas localmente<a href="#run-locally" class="hash-link" aria-label="Enlace directo al Ejecuta las pruebas localmente" title="Enlace directo al Ejecuta las pruebas localmente" translate="no">​</a></h2>
-<p>Ejecuta la suite pequeña, como lo hace la comprobación de los pull requests:</p>
+<p>Este comando ejecuta la suite pequeña, como lo hace la comprobación de los pull
+requests.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">dotnet </span><span class="token builtin class-name" style="color:#5eead4">test</span><span class="token plain"> CamusDB.PlanQuality.Tests/CamusDB.PlanQuality.Tests.csproj </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token parameter variable" style="color:#60a5fa">--filter</span><span class="token plain"> </span><span class="token assign-left variable" style="color:#60a5fa">TestCategory</span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain">PlanQuality</span><br></div></code></pre></div></div>
-<p>Ejecuta la suite más grande de comercio minorista:</p>
+<p>Este comando ejecuta la suite más grande de comercio minorista, con la escala 4.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token assign-left variable" style="color:#60a5fa">PLAN_QUALITY_SCALE</span><span class="token operator" style="color:#94a3b8">=</span><span class="token number" style="color:#fdba74">4</span><span class="token plain"> dotnet </span><span class="token builtin class-name" style="color:#5eead4">test</span><span class="token plain"> </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  CamusDB.PlanQuality.Tests/CamusDB.PlanQuality.Tests.csproj </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token parameter variable" style="color:#60a5fa">--filter</span><span class="token plain"> FullyQualifiedName~SmallTierGate</span><br></div></code></pre></div></div>
-<p>Prepara y ejecuta la suite del Join Order Benchmark:</p>
+<p>Estos comandos preparan los datos del Join Order Benchmark con la escala
+<code>0.003</code>, y después ejecutan la suite.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">scripts/plan-quality/job/prepare.sh /tmp/camusdb-job </span><span class="token number" style="color:#fdba74">0.003</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token assign-left variable" style="color:#60a5fa">JOB_DIR</span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain">/tmp/camusdb-job </span><span class="token assign-left variable" style="color:#60a5fa">JOB_SCALE</span><span class="token operator" style="color:#94a3b8">=</span><span class="token number" style="color:#fdba74">0.003</span><span class="token plain"> dotnet </span><span class="token builtin class-name" style="color:#5eead4">test</span><span class="token plain"> </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  CamusDB.PlanQuality.Tests/CamusDB.PlanQuality.Tests.csproj </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token parameter variable" style="color:#60a5fa">--filter</span><span class="token plain"> FullyQualifiedName~JobTierGate</span><br></div></code></pre></div></div>
 <p><code>JOB_SCALE</code> debe ser la escala que le pasaste a <code>prepare.sh</code>. Existe una línea base
 para las escalas <code>0.001</code> y <code>0.003</code>. La tarea nocturna usa <code>0.003</code>.</p>
-<p>Las siguientes variables de entorno cambian una ejecución:</p>
+<p>Cinco variables de entorno cambian una ejecución.</p>
 <table><thead><tr><th>Variable</th><th>Valor por defecto</th><th>Efecto</th></tr></thead><tbody><tr><td><code>PLAN_QUALITY_SCALE</code></td><td><code>1</code></td><td>La escala de los datos de comercio minorista. Cada escala tiene una línea base separada.</td></tr><tr><td><code>PLAN_QUALITY_ONLY</code></td><td>Todas las consultas</td><td>Una lista de IDs de consultas separados por comas, para investigar un subconjunto. Una ejecución parcial no puede actualizar una línea base.</td></tr><tr><td><code>PLAN_QUALITY_REPORT_DIR</code></td><td><code>plan-quality</code> en el directorio de salida de las pruebas</td><td>El directorio de los reportes en Markdown y JSON.</td></tr><tr><td><code>PLAN_QUALITY_QUERY_TIMEOUT_SEC</code></td><td><code>60</code></td><td>El límite de tiempo de una consulta. La tarea nocturna del Join Order Benchmark usa <code>120</code>.</td></tr><tr><td><code>PLAN_QUALITY_UPDATE_BASELINE</code></td><td>Sin definir</td><td><code>1</code> escribe una línea base nueva. Consulta <a href="#update-a-baseline" class="">Actualiza una línea base</a>.</td></tr></tbody></table>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="read-a-report">Lee un reporte<a href="#read-a-report" class="hash-link" aria-label="Enlace directo al Lee un reporte" title="Enlace directo al Lee un reporte" translate="no">​</a></h2>
 <p>Cada ejecución escribe un reporte en Markdown y un reporte en JSON, también
 cuando la compuerta falla. Para la suite pequeña con la escala 1, los archivos
 son <code>small-sf1-report.md</code> y <code>small-sf1-run.json</code>. La tarea nocturna los sube.</p>
 <p>El reporte en Markdown empieza con el resultado de la compuerta y los totales,
-como la media geométrica de las proporciones de trabajo. Después revisa estas
-secciones:</p>
+como la media geométrica de las proporciones de trabajo. Las secciones después
+de los totales dan los detalles de la ejecución.</p>
 <ul>
 <li class=""><strong>Failures</strong> lista las consultas que no pasaron la compuerta, con el motivo. La
 sección se muestra cuando falló una consulta.</li>
@@ -108,7 +110,7 @@ JSON tiene los contadores de cada nodo del plan, para una comparación
 automatizada.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="update-a-baseline">Actualiza una línea base<a href="#update-a-baseline" class="hash-link" aria-label="Enlace directo al Actualiza una línea base" title="Enlace directo al Actualiza una línea base" translate="no">​</a></h2>
 <p>Actualiza una línea base cuando un cambio del planificador es intencional, y
-revisaste sus resultados y su trabajo:</p>
+revisaste sus resultados y su trabajo.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token assign-left variable" style="color:#60a5fa">PLAN_QUALITY_UPDATE_BASELINE</span><span class="token operator" style="color:#94a3b8">=</span><span class="token number" style="color:#fdba74">1</span><span class="token plain"> dotnet </span><span class="token builtin class-name" style="color:#5eead4">test</span><span class="token plain"> </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  CamusDB.PlanQuality.Tests/CamusDB.PlanQuality.Tests.csproj </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token parameter variable" style="color:#60a5fa">--filter</span><span class="token plain"> FullyQualifiedName~SmallTierGate</span><br></div></code></pre></div></div>
 <p>La actualización necesita todas las consultas. Antes de escribir el archivo, el
 arnés vuelve a ejecutar cada consulta con una configuración de referencia del
@@ -121,8 +123,8 @@ cambiaron los planes. Las líneas base están en
 <p><code>CamusDB.SqlFuzz.Tests</code> genera SQL aleatorio. Compara consultas que deben
 devolver las mismas filas, y encuentra resultados incorrectos que ningún error
 muestra. No se necesita una segunda base de datos.</p>
-<table><thead><tr><th>Comprobación</th><th>Qué compara</th></tr></thead><tbody><tr><td>Particionamiento de predicados (TLP)</td><td>Un resultado completo con las filas en las que un predicado es verdadero, falso o <code>NULL</code>.</td></tr><tr><td>Reescritura de conteos (NoREC)</td><td>Dos formas equivalentes de contar las filas que coinciden.</td></tr><tr><td>Equivalencia de planes</td><td>Los resultados con hints de índice o de scan completo, ajustes del planificador y estrategias de join forzadas.</td></tr><tr><td>Clasificación de errores</td><td>Los errores de SQL esperados frente a errores internos, cuelgues y JSON no válido de la API HTTP.</td></tr><tr><td>Integridad de las escrituras</td><td>El efecto esperado de cada escritura sobre las filas, los índices, las columnas de cobertura y los valores grandes.</td></tr></tbody></table>
-<p>Ejecuta las cinco campañas desde un checkout de CamusDB:</p>
+<table><thead><tr><th>Comprobación</th><th>Qué compara</th></tr></thead><tbody><tr><td>Particionamiento de predicados (TLP)</td><td>Un resultado completo con las filas en las que un predicado es verdadero, falso o <code>NULL</code>.</td></tr><tr><td>Reescritura de conteos (NoREC)</td><td>Dos formas equivalentes de contar las filas que coinciden.</td></tr><tr><td>Equivalencia de planes</td><td>Los resultados con hints de índice o de scan completo, ajustes del planificador y estrategias de join forzadas.</td></tr><tr><td>Clasificación de errores</td><td>Los errores de SQL esperados frente a errores internos, cuelgues y JSON no válido de la API HTTP.</td></tr><tr><td>Integridad de las escrituras</td><td>El efecto esperado de cada escritura sobre las filas y los índices. Incluye las columnas de cobertura y los valores grandes.</td></tr></tbody></table>
+<p>Este comando ejecuta las cinco campañas desde un checkout de CamusDB.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token assign-left variable" style="color:#60a5fa">SQLFUZZ_SEED</span><span class="token operator" style="color:#94a3b8">=</span><span class="token number" style="color:#fdba74">42</span><span class="token plain"> </span><span class="token assign-left variable" style="color:#60a5fa">SQLFUZZ_BUDGET_SECONDS</span><span class="token operator" style="color:#94a3b8">=</span><span class="token number" style="color:#fdba74">30</span><span class="token plain"> </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  dotnet </span><span class="token builtin class-name" style="color:#5eead4">test</span><span class="token plain"> CamusDB.SqlFuzz.Tests/CamusDB.SqlFuzz.Tests.csproj </span><span class="token punctuation" style="color:#94a3b8">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">  </span><span class="token parameter variable" style="color:#60a5fa">--filter</span><span class="token plain"> </span><span class="token string" style="color:#86efac">&#x27;FullyQualifiedName~.FuzzCampaignTests.&#x27;</span><br></div></code></pre></div></div>
 <p><code>SQLFUZZ_BUDGET_SECONDS</code> es el tiempo de cada comprobación. Sin <code>SQLFUZZ_SEED</code>,
 la semilla viene del reloj, o del número de la ejecución en CI. La semilla se
@@ -131,15 +133,16 @@ imprime al inicio de la ejecución.</p>
 caso más pequeño que falla, e imprime una prueba de regresión que puedes pegar en
 <code>CamusDB.Tests</code>. Los archivos van a <code>sqlfuzz-findings</code> en el directorio de salida
 de las pruebas. <code>SQLFUZZ_OUTPUT_DIR</code> cambia la ubicación.</p>
-<p>Para reproducir un hallazgo, define las siguientes variables:</p>
+<p>Para reproducir un hallazgo, define tres variables.</p>
 <ul>
 <li class=""><code>SQLFUZZ_SEED</code> y <code>SQLFUZZ_ROUND</code> con los valores registrados.</li>
 <li class=""><code>SQLFUZZ_ORACLE</code> con la comprobación que lo encontró: <code>tlp</code>, <code>norec</code>, <code>plan</code>,
 <code>error</code> o <code>dml</code>.</li>
 </ul>
-<p>El <a href="https://github.com/camusdb/camusdb/actions/workflows/sql-fuzz-nightly.yml" target="_blank" rel="noopener noreferrer" class="">workflow nocturno</a>
-usa una semilla nueva cada noche y sube los hallazgos. Ten en cuenta los
-siguientes límites:</p>
+<p>El <a href="https://github.com/camusdb/camusdb/actions/workflows/sql-fuzz-nightly.yml" target="_blank" rel="noopener noreferrer" class="">workflow
+nocturno</a>
+usa una semilla nueva cada noche y sube los hallazgos. El fuzzer tiene tres
+limitaciones.</p>
 <ul>
 <li class="">El fuzzer usa una sesión a la vez. No prueba la concurrencia ni los fallos.
 Para las pruebas de fallos distribuidos, consulta <a class="" href="/es/docs/caraxes/">Caraxes</a>.</li>
@@ -158,7 +161,8 @@ mismos índices. Cada una analiza las tablas y ejecuta las mismas 113 consultas.
 Devuelven los mismos resultados.</p>
 <table><thead><tr><th>Medición</th><th style="text-align:right">CamusDB</th><th style="text-align:right">SQLite</th><th style="text-align:right">PostgreSQL</th></tr></thead><tbody><tr><td>Configuración</td><td style="text-align:right">Nodo embebido en el proceso de la prueba</td><td style="text-align:right">Biblioteca dentro del proceso</td><td style="text-align:right">Servidor local</td></tr><tr><td>Tiempo total de ejecución</td><td style="text-align:right">1.5 s</td><td style="text-align:right">7.2 s</td><td style="text-align:right">0.74 s</td></tr><tr><td>Tiempo total de planificación</td><td style="text-align:right">0.09 s</td><td style="text-align:right">No se reporta por separado</td><td style="text-align:right">0.72 s</td></tr><tr><td>Consulta mediana</td><td style="text-align:right">2.8 ms</td><td style="text-align:right">0.4 ms</td><td style="text-align:right">0.7 ms</td></tr></tbody></table>
 <p>Cada consulta tiene un calentamiento, y se usa la mejor de varias ejecuciones.
-Los tiempos de CamusDB incluyen los contadores que recopila <code>EXPLAIN (ANALYZE)</code>.</p>
+Los tiempos de CamusDB se miden con <code>EXPLAIN (ANALYZE)</code>. Esto significa que
+incluyen el costo de recopilar sus contadores para cada nodo del plan.</p>
 <p>La comparación es de referencia. No forma parte de la compuerta. Las tres bases
 de datos tienen diseños diferentes de almacenamiento y de ejecución, y unas pocas
 consultas difíciles pueden decidir el tiempo total. Por eso la compuerta califica

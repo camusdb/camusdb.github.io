@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/es/assets/css/styles.32d88ace.css">
-<script src="/es/assets/js/runtime~main.db920638.js" defer="defer"></script>
-<script src="/es/assets/js/main.73247210.js" defer="defer"></script>
+<script src="/es/assets/js/runtime~main.f33c4106.js" defer="defer"></script>
+<script src="/es/assets/js/main.acb70372.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -50,7 +50,7 @@ diagnostiques un commit lento entre particiones.</p>
 cada transacción un timestamp que todos los nodos ordenan de la misma manera,
 aunque sus relojes difieran un poco. Consulta
 <a href="#how-hlc-timestamps-fit-in" class="">Cómo encajan los timestamps HLC</a>.</p>
-<p>Dos componentes hacen este trabajo:</p>
+<p>Dos componentes de almacenamiento hacen el trabajo transaccional.</p>
 <ul>
 <li class=""><a class="" href="/es/docs/concepts/#kahuna">Kahuna</a> ejecuta el trabajo transaccional de
 clave/valor.</li>
@@ -60,7 +60,7 @@ cuando una <a class="" href="/es/docs/concepts/#majority">mayoría</a> de las co
 la tiene.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="guarantees-across-partitions">Garantías entre particiones<a href="#guarantees-across-partitions" class="hash-link" aria-label="Enlace directo al Garantías entre particiones" title="Enlace directo al Garantías entre particiones" translate="no">​</a></h2>
-<p>Una transacción distribuida tiene las garantías de una transacción SQL local:</p>
+<p>Una transacción distribuida tiene las garantías de una transacción SQL local.</p>
 <ul>
 <li class=""><code>BEGIN</code> y <code>COMMIT</code> pueden incluir muchas sentencias.</li>
 <li class="">Las escrituras son atómicas, también cuando las filas están en particiones
@@ -86,7 +86,7 @@ escrituras de una partición. Ningún nodo puede marcar por sí solo que la
 transacción hizo commit hasta que todas las particiones que cambió estén
 listas. El commit en dos fases resuelve esto. Primero, cada participante
 prepara. Después, todos los participantes hacen commit, o todos hacen rollback.</p>
-<p>Una transacción de lectura y escritura sigue este camino:</p>
+<p>Una transacción de lectura y escritura sigue nueve pasos.</p>
 <ol>
 <li class=""><code>BEGIN</code> le pide a Kahuna que inicie una transacción. Kahuna devuelve un ID
 de transacción HLC, que es el timestamp de inicio. También devuelve un
@@ -125,7 +125,7 @@ replicado que las demás escrituras: el <a class="" href="/es/docs/concepts/#wal
 la partición. Un participante hizo commit de forma durable cuando su partición
 aceptó el commit mediante Kommander, y Kahuna puede restaurar la entrada con
 commit confirmado.</p>
-<p>Esto protege los commits durante los fallos:</p>
+<p>Esto protege los commits durante los fallos.</p>
 <ul>
 <li class="">Si un nodo se reinicia después de que se respondió a un commit, el nodo
 restaura las entradas del log con commit confirmado y las aplica al
@@ -152,7 +152,7 @@ con el mismo handle de transacción.</p>
 tu aplicación debe ejecutarla de nuevo desde <code>BEGIN</code>. El siguiente intento
 puede ver datos diferentes.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="conflict-detection">Detección de conflictos<a href="#conflict-detection" class="hash-link" aria-label="Enlace directo al Detección de conflictos" title="Enlace directo al Detección de conflictos" translate="no">​</a></h2>
-<p>La implementación actual usa los siguientes mecanismos:</p>
+<p>Cinco mecanismos detectan los conflictos.</p>
 <ul>
 <li class="">Locks exclusivos de clave para las escrituras, con el locking pesimista por
 defecto.</li>
@@ -168,8 +168,12 @@ coordinador de Kahuna.</li>
 <p>Cuando dos transacciones actualizan la misma clave, una de ellas debe esperar,
 abortar o fallar al preparar. Las dos no pueden hacer commit de escrituras en
 conflicto en la misma clave. Con el locking pesimista por defecto, la segunda
-actualización espera hasta que la primera transacción hace commit o rollback.
-Después, aplica su cambio sobre el valor nuevo.</p>
+actualización puede esperar a que la primera transacción haga commit o
+rollback, y después aplica su cambio sobre el valor nuevo. Si la espera llega a
+<code>lock_wait_deadline_ms</code> (500 ms por defecto), la actualización devuelve
+<code>CADB0502</code>. Una transacción más nueva que ya tiene un lock o una escritura
+pendiente devuelve <code>CADB0502</code> de inmediato. Para más información, consulta
+<a class="" href="/es/docs/serializable-transactions/#row-lock-waits">Esperas por locks de fila</a>.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="phantom-protection">Protección contra fantasmas<a href="#phantom-protection" class="hash-link" aria-label="Enlace directo al Protección contra fantasmas" title="Enlace directo al Protección contra fantasmas" translate="no">​</a></h3>
 <p>Cada scan de una transacción serializable de lectura y escritura toma un lock
 de rango compartido sobre el <a class="" href="/es/docs/concepts/#ranges-and-spans">span</a> que lee. Un
@@ -194,7 +198,7 @@ transacción.</p>
 <p>Una transacción distribuida necesita un orden que sea el mismo en todos los
 nodos. CamusDB obtiene este orden de los timestamps del reloj lógico híbrido
 (HLC), mediante Kahuna.</p>
-<p>El reloj de pared por sí solo no basta:</p>
+<p>El reloj de pared por sí solo no basta.</p>
 <ul>
 <li class="">Los relojes de nodos diferentes difieren un poco.</li>
 <li class="">Varios eventos pueden ocurrir en un mismo tic del reloj.</li>
@@ -202,7 +206,7 @@ nodos. CamusDB obtiene este orden de los timestamps del reloj lógico híbrido
 </ul>
 <p>Un HLC combina el tiempo físico con un contador lógico. El resultado está cerca
 del tiempo real, y da un orden causal estable entre nodos.</p>
-<p>Un timestamp HLC tiene tres partes:</p>
+<p>Un timestamp HLC tiene tres partes.</p>
 <table><thead><tr><th>Parte</th><th>Significado</th></tr></thead><tbody><tr><td><code>L</code></td><td>El tiempo físico en milisegundos.</td></tr><tr><td><code>C</code></td><td>Un contador para los eventos que el tiempo físico por sí solo no puede ordenar.</td></tr><tr><td><code>N</code></td><td>El ID del nodo que emitió el timestamp.</td></tr></tbody></table>
 <p>Los timestamps se ordenan por <code>L</code>, luego por <code>C</code> y luego por <code>N</code>. El ID del
 nodo desempata. Esto significa que los timestamps de dos nodos no pueden ser

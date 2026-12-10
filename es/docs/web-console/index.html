@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/es/assets/css/styles.32d88ace.css">
-<script src="/es/assets/js/runtime~main.db920638.js" defer="defer"></script>
-<script src="/es/assets/js/main.73247210.js" defer="defer"></script>
+<script src="/es/assets/js/runtime~main.f33c4106.js" defer="defer"></script>
+<script src="/es/assets/js/main.acb70372.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -38,7 +38,7 @@ necesitas un cliente SQL en cada máquina.</p>
 puerto <code>5095</code> y gRPC en el puerto <code>5096</code>. La consola puede usar cualquiera de
 los dos protocolos.</p>
 <p>Instala la consola como herramienta de .NET. Necesita el runtime de .NET 10 o
-posterior:</p>
+posterior.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">dotnet tool </span><span class="token function" style="color:#7dd3fc">install</span><span class="token plain"> </span><span class="token parameter variable" style="color:#60a5fa">-g</span><span class="token plain"> CamusDB.WebConsole</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">camusdb-webconsole </span><span class="token parameter variable" style="color:#60a5fa">--endpoint</span><span class="token plain"> http://localhost:5095 </span><span class="token parameter variable" style="color:#60a5fa">--database</span><span class="token plain"> demo</span><br></div></code></pre></div></div>
 <p>La consola se inicia en <code>http://127.0.0.1:5164</code> y abre tu navegador. Para
 cambiar la conexión de tu sesión del navegador, haz clic en <strong>Configure</strong> en la
@@ -64,8 +64,8 @@ hasta que haya delante una puerta de acceso con autenticación. Consulta
 <a href="#deploy-on-a-network" class="">Despliega en una red</a>.</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="run-from-source">Ejecútala desde el código fuente<a href="#run-from-source" class="hash-link" aria-label="Enlace directo al Ejecútala desde el código fuente" title="Enlace directo al Ejecútala desde el código fuente" translate="no">​</a></h3>
-<p>Con el SDK de .NET 10, desde una copia local de
-<a href="https://github.com/camusdb/camusdb-webconsole" target="_blank" rel="noopener noreferrer" class="">camusdb-webconsole</a>:</p>
+<p>Con el SDK de .NET 10, puedes ejecutar la consola desde una copia local de
+<a href="https://github.com/camusdb/camusdb-webconsole" target="_blank" rel="noopener noreferrer" class="">camusdb-webconsole</a>.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token builtin class-name" style="color:#5eead4">cd</span><span class="token plain"> src/CamusDB.WebConsole</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">dotnet run</span><br></div></code></pre></div></div>
 <p>Abre la dirección que imprime la aplicación.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="run-sql">Ejecuta SQL<a href="#run-sql" class="hash-link" aria-label="Enlace directo al Ejecuta SQL" title="Enlace directo al Ejecuta SQL" translate="no">​</a></h2>
@@ -111,7 +111,7 @@ de datos.</li>
 <li class=""><strong>Connect</strong> en <strong>Configure</strong> hace rollback de la transacción abierta. Un
 cierre de sesión y el fin de la sesión tienen el mismo efecto.</li>
 </ul>
-<p>Algunas sentencias se comportan de otra forma en una transacción:</p>
+<p>Algunas sentencias se comportan de otra forma en una transacción.</p>
 <table><thead><tr><th>Sentencia</th><th>Resultado</th></tr></thead><tbody><tr><td><code>TRUNCATE</code>, <code>ALTER TABLE … REWRITE STORAGE</code>, <code>ALTER SEQUENCE … RESTART</code></td><td><code>CADB0538</code>. Se hace rollback de la transacción.</td></tr><tr><td><code>CREATE</code>, <code>DROP</code>, <code>ALTER</code> o <code>RENAME DATABASE</code></td><td>La consola no la envía. La transacción no se cierra.</td></tr><tr><td>Otro DDL, como <code>CREATE TABLE</code> o <code>GRANT</code></td><td>Hace commit de inmediato. Un <code>ROLLBACK</code> no lo deshace.</td></tr><tr><td>DDL de esquema sobre una tabla en la que escribió la transacción</td><td>El <code>COMMIT</code> devuelve <code>CADB0502</code>, y las escrituras se pierden.</td></tr></tbody></table>
 <p>Para más información, consulta <a class="" href="/es/docs/sql-transactions/">Transacciones en SQL</a>.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="query-history">Historial de consultas<a href="#query-history" class="hash-link" aria-label="Enlace directo al Historial de consultas" title="Enlace directo al Historial de consultas" translate="no">​</a></h3>
@@ -123,7 +123,7 @@ en una pestaña nueva.</p>
 literal de cadena de <code>CREATE USER</code> y <code>ALTER USER</code> por <code>&#x27;********&#x27;</code>. Esto
 significa que el historial no contiene contraseñas.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="work-with-results">Trabaja con los resultados<a href="#work-with-results" class="hash-link" aria-label="Enlace directo al Trabaja con los resultados" title="Enlace directo al Trabaja con los resultados" translate="no">​</a></h2>
-<p>Cómo muestra una sentencia su resultado:</p>
+<p>El tipo de sentencia decide cómo muestra la consola su resultado.</p>
 <ul>
 <li class="">Una consulta, como <code>SELECT</code> o <code>SHOW</code>, llena la cuadrícula.</li>
 <li class="">Una escritura con <code>RETURNING</code> muestra las filas devueltas y el número de filas
@@ -161,7 +161,7 @@ el orden. <code>NUMERIC</code> se ordena por su valor exacto, y <code>NULL</code
 seleccionar un rectángulo. Ctrl/Cmd+A selecciona todas las filas cargadas, y
 Esc borra la selección.</p>
 <p>Ctrl/Cmd+C copia la selección como texto separado por tabulaciones, que una hoja
-de cálculo pega como celdas. Haz clic derecho en una celda para otros formatos:</p>
+de cálculo pega como celdas. Haz clic derecho en una celda para otros formatos.</p>
 <table><thead><tr><th>Elemento</th><th>Copia</th></tr></thead><tbody><tr><td><strong>Copy with headers</strong></td><td>Texto separado por tabulaciones, con los nombres de las columnas en la primera línea.</td></tr><tr><td><strong>Copy as CSV</strong> / <strong>Copy as JSON</strong></td><td>El mismo formato que <strong>Export</strong>.</td></tr><tr><td><strong>Copy as Markdown</strong></td><td>Una tabla de Markdown.</td></tr><tr><td><strong>Copy as SQL INSERT</strong></td><td>Un <code>INSERT</code> por cada fila. En una pestaña de datos, nombra la tabla.</td></tr></tbody></table>
 <p>Una copia contiene solo las filas cargadas. Un nuevo orden o filtro borra la
 selección. <strong>Fetch more</strong> también la borra.</p>
@@ -174,10 +174,9 @@ primero <strong>Fetch more</strong> para incluir más filas.</p>
 valores <code>NUMERIC</code> son cadenas, para que no se pierda ningún dígito. Los valores
 <code>JSONB</code> son documentos JSON. Un nombre de columna duplicado recibe un sufijo,
 como <code>id_2</code>.</p>
-<p>Para exportar todas las filas de una tabla, haz clic derecho en ella y elige
-<strong>Export Table</strong>. La exportación se detiene en <code>MaxRows</code> filas, y avisa cuando
-corta el resultado. Para un backup lógico completo, usa
-<a class="" href="/es/docs/camus-dump/">camus-dump</a>.</p>
+<p>Para exportar las filas de una tabla, haz clic derecho en ella y elige <strong>Export
+Table</strong>. La exportación se detiene en <code>MaxRows</code> filas, y avisa cuando corta el
+resultado. Para un backup lógico completo, usa <a class="" href="/es/docs/camus-dump/">camus-dump</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="query-plans">Planes de consulta<a href="#query-plans" class="hash-link" aria-label="Enlace directo al Planes de consulta" title="Enlace directo al Planes de consulta" translate="no">​</a></h2>
 <p>Ejecuta <code>EXPLAIN</code> o una de sus formas, como <code>EXPLAIN (ANALYZE)</code>. Después, la
 barra de herramientas de los resultados muestra un selector
@@ -185,7 +184,7 @@ barra de herramientas de los resultados muestra un selector
 usaste por última vez.</p>
 <img src="/es/img/screenshots/webconsole-plan-light.webp" alt="Grafo de un plan de consulta en la Web Console de CamusDB" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="/es/img/screenshots/webconsole-plan-dark.webp" alt="Grafo de un plan de consulta en la Web Console de CamusDB" class="themedComponent_mlkZ themedComponent--dark_xIcU">
 <table><thead><tr><th>Vista</th><th>Muestra</th></tr></thead><tbody><tr><td><strong>Table</strong></td><td>Las filas del plan que devuelve CamusDB.</td></tr><tr><td><strong>Steps</strong></td><td>Una tarjeta por cada operador, desde el origen arriba hasta el resultado abajo. Una tarjeta muestra el operador y su parte del costo estimado.</td></tr><tr><td><strong>Graph</strong></td><td>Las filas que fluyen desde las tablas a la izquierda hasta el resultado a la derecha. El ancho de una banda sigue el número de filas en una escala logarítmica. Una banda roja marca un scan o un filtro que descartó más de la mitad de las filas que leyó. <strong>Fit</strong> reduce un diagrama ancho al tamaño del panel.</td></tr></tbody></table>
-<p>Las vistas muestran la forma completa del plan:</p>
+<p>Las vistas muestran la forma completa del plan.</p>
 <ul>
 <li class="">La entrada derecha de un join es un cuadro con borde discontinuo junto al
 join.</li>
@@ -198,8 +197,9 @@ aparecen debajo del diagrama.</li>
 </ul>
 <p>Con <code>ANALYZE</code>, cada operador también muestra las filas medidas y sus contadores,
 como las búsquedas KV. El resumen muestra el tiempo de ejecución y el de
-planificación. <em>Estimate off N×</em> marca un operador cuyas filas medidas difieren
-de la estimación en diez veces o más.</p>
+planificación. <em>Estimate off N×</em> marca un operador cuyas filas medidas son N
+veces la estimación, o N veces menos. La tabla de <strong>Findings</strong> más abajo da la
+condición.</p>
 <p>Para abrir el inspector, haz clic en un operador. Con el teclado, selecciónalo
 con Tab y presiona Enter. El inspector muestra los detalles del operador, como
 los conteos de filas y el costo. Con <code>ANALYZE</code>, compara las filas medidas y las
@@ -207,7 +207,7 @@ estimadas. Si el servidor envía <code>estimate_trace</code>, también muestra c
 estimación el planificador.</p>
 <p><strong>Findings</strong> lista las partes del plan que necesitan atención. Haz clic en un
 hallazgo para seleccionar su operador.</p>
-<table><thead><tr><th>Hallazgo</th><th>Condición</th></tr></thead><tbody><tr><td><em>Hash join spilled to disk</em></td><td>El join se ejecutó como <code>grace-hash</code> (solo con <code>ANALYZE</code>).</td></tr><tr><td><em>Hash join fell back to a nested loop</em></td><td>El join se ejecutó como <code>nested-loop-fallback</code> (solo con <code>ANALYZE</code>).</td></tr><tr><td><em>Right side read for each left row</em></td><td>El join se ejecutó como <code>nested-loop-rescan</code> (solo con <code>ANALYZE</code>).</td></tr><tr><td><em>Window spilled to disk</em></td><td>El operador de ventana hizo spill de filas a disco (solo con <code>ANALYZE</code>).</td></tr><tr><td><em>Full scan of table</em></td><td>Un <code>table-scan</code> lee 10,000 filas o más, y después del filtro queda el 20% o menos de ellas.</td></tr><tr><td><em>Estimate off N×</em></td><td>Las filas medidas y las estimadas difieren en diez veces o más, con 100 filas o más.</td></tr><tr><td><em>Nested loop without an index</em></td><td>Un <code>nested-loop-join</code> lee 1,000 filas o más del lado izquierdo, y su lado derecho no usa un índice. Una búsqueda por rango o una lista <code>IN</code> cuentan como uso de índice.</td></tr><tr><td><em>Most of the cost</em></td><td>Un operador tiene la mitad del costo estimado o más.</td></tr></tbody></table>
+<table><thead><tr><th>Hallazgo</th><th>Condición</th></tr></thead><tbody><tr><td><em>Hash join spilled to disk</em></td><td>El join se ejecutó como <code>grace-hash</code> (solo con <code>ANALYZE</code>).</td></tr><tr><td><em>Hash join fell back to a nested loop</em></td><td>El join se ejecutó como <code>nested-loop-fallback</code> (solo con <code>ANALYZE</code>).</td></tr><tr><td><em>Right side read for each left row</em></td><td>El join se ejecutó como <code>nested-loop-rescan</code> (solo con <code>ANALYZE</code>).</td></tr><tr><td><em>Window spilled to disk</em></td><td>El operador de ventana hizo spill de filas a disco (solo con <code>ANALYZE</code>).</td></tr><tr><td><em>Full scan of table</em></td><td>Un <code>table-scan</code> lee 10,000 filas o más, y después del filtro queda el 20% o menos de ellas.</td></tr><tr><td><em>Estimate off N×</em></td><td>Las filas medidas son diez veces la estimación o más, o una décima parte de ella o menos. El mayor de los dos conteos es de 100 filas o más.</td></tr><tr><td><em>Nested loop without an index</em></td><td>Un <code>nested-loop-join</code> lee 1,000 filas o más del lado izquierdo, y su lado derecho no usa un índice. Una búsqueda por rango o una lista <code>IN</code> cuentan como uso de índice.</td></tr><tr><td><em>Most of the cost</em></td><td>Un operador tiene la mitad del costo estimado o más.</td></tr></tbody></table>
 <p>Para los nombres de los operadores y los campos del plan, consulta
 <a class="" href="/es/docs/explain/">EXPLAIN</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="browse-and-change-the-schema">Explora y cambia el esquema<a href="#browse-and-change-the-schema" class="hash-link" aria-label="Enlace directo al Explora y cambia el esquema" title="Enlace directo al Explora y cambia el esquema" translate="no">​</a></h2>
@@ -215,7 +215,7 @@ hallazgo para seleccionar su operador.</p>
 tablas y funciones. Debajo de cada tabla, puedes ver objetos como sus columnas e
 índices. Para filtrar por nombre, escribe en el cuadro de filtro. Haz clic en
 una base de datos para que sea la base de datos de la sesión.</p>
-<p>Haz doble clic en un objeto para poner una sentencia en la pestaña activa:</p>
+<p>Haz doble clic en un objeto para poner una sentencia en la pestaña activa.</p>
 <table><thead><tr><th>Objeto</th><th>Inserta</th></tr></thead><tbody><tr><td>Tabla</td><td><code>SELECT * FROM table LIMIT 100</code></td></tr><tr><td>Secuencia</td><td><code>SHOW CREATE SEQUENCE sequence</code></td></tr><tr><td>Función</td><td><code>SHOW CREATE FUNCTION function</code></td></tr><tr><td>Trigger</td><td><code>SHOW CREATE TRIGGER trigger ON table</code></td></tr></tbody></table>
 <p>Pasa el cursor sobre un objeto para ver sus detalles. Por ejemplo, una clave
 foránea muestra su tabla padre y sus acciones. Una función muestra su estado de
@@ -276,7 +276,7 @@ consulta.</p>
 que respondió a la conexión de la consola.</p>
 <table><thead><tr><th>Panel</th><th>Muestra o hace</th><th>Acceso con la autenticación activada</th></tr></thead><tbody><tr><td>Node</td><td>El espacio en disco, la CPU y la memoria. Puedes seleccionar un nodo de un pool de endpoints.</td><td>Superusuario o <code>MONITOR</code></td></tr><tr><td>Engine stats</td><td><code>SHOW ENGINE STATS</code></td><td>Superusuario</td></tr><tr><td>Statements</td><td><code>SHOW STATEMENT STATS</code>: los conteos y los tiempos de cada sentencia.</td><td>Superusuario</td></tr><tr><td>Index usage</td><td><code>SHOW INDEX USAGE</code> para la base de datos actual: las lecturas y las escrituras de cada índice.</td><td>Superusuario</td></tr><tr><td>Variables</td><td><code>SHOW VARIABLES</code>: los ajustes efectivos del nodo.</td><td>Superusuario</td></tr><tr><td>Backups</td><td>Los backups y el catálogo de backups. Consulta <a href="#manage-backups" class="">Administra los backups</a>.</td><td>Superusuario</td></tr></tbody></table>
 <p>Otorga <code>MONITOR</code> para comprobaciones de estado de solo lectura, y después vuelve
-a conectarte:</p>
+a conectarte.</p>
 <div class="language-camussql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-camussql codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token keyword" style="color:#c4b5fd;font-weight:500">GRANT</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">MONITOR</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">ON</span><span class="token plain"> </span><span class="token operator" style="color:#94a3b8">*</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token operator" style="color:#94a3b8">*</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">TO</span><span class="token plain"> ops_user</span><span class="token punctuation" style="color:#94a3b8">;</span><br></div></code></pre></div></div>
 <p>Los otros paneles necesitan un superusuario. Las estadísticas de sentencias
 contienen el SQL de otros usuarios, y los backups cubren todas las bases de
@@ -291,7 +291,7 @@ segundos. Para más información, consulta
 <a class="" href="/es/docs/node-stats/">Estadísticas de recursos del nodo</a>.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="find-expensive-statements">Encuentra las sentencias costosas<a href="#find-expensive-statements" class="hash-link" aria-label="Enlace directo al Encuentra las sentencias costosas" title="Enlace directo al Encuentra las sentencias costosas" translate="no">​</a></h3>
 <p>Las <a class="" href="/es/docs/statement-stats/">estadísticas de sentencias</a> están desactivadas por
-defecto. Actívalas para el nodo:</p>
+defecto. Este ajuste del clúster las activa en todos los nodos.</p>
 <div class="language-camussql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-camussql codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token keyword" style="color:#c4b5fd;font-weight:500">SET</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">CLUSTER</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">SETTING</span><span class="token plain"> statement_stats_enabled </span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">true</span><span class="token punctuation" style="color:#94a3b8">;</span><br></div></code></pre></div></div>
 <p>En <strong>Statements</strong>, toma dos mediciones para comparar un intervalo, o activa la
 actualización cada 10 segundos. Puedes filtrar por texto SQL o por base de
@@ -341,7 +341,7 @@ revoca.</li>
 el token expira.</li>
 </ul>
 <p>Administra los usuarios y los privilegios con SQL desde una sesión de
-superusuario:</p>
+superusuario.</p>
 <div class="language-camussql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-camussql codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token keyword" style="color:#c4b5fd;font-weight:500">CREATE</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">USER</span><span class="token plain"> app </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">IDENTIFIED</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">BY</span><span class="token plain"> </span><span class="token string" style="color:#86efac">&#x27;app-password&#x27;</span><span class="token punctuation" style="color:#94a3b8">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">GRANT</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">SELECT</span><span class="token punctuation" style="color:#94a3b8">,</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">INSERT</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">ON</span><span class="token plain"> app_db</span><span class="token punctuation" style="color:#94a3b8">.</span><span class="token operator" style="color:#94a3b8">*</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">TO</span><span class="token plain"> app</span><span class="token punctuation" style="color:#94a3b8">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain"></span><span class="token keyword" style="color:#c4b5fd;font-weight:500">SHOW</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">GRANTS</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">FOR</span><span class="token plain"> app</span><span class="token punctuation" style="color:#94a3b8">;</span><br></div></code></pre></div></div>
 <p>Un usuario sin <code>SELECT</code> sobre una tabla ve el nombre de la tabla en el árbol del
 esquema, y <code>Columns (no privilege)</code> cuando la expande. Para los privilegios,
@@ -369,12 +369,15 @@ dentro de tu límite de confianza. Inicia el servidor con
 <code>--require-tls-when-auth-enabled false</code>.</li>
 <li class="">La consola tampoco envía credenciales a un endpoint <code>http://</code> que no es
 loopback. Define <code>CamusDB__AllowInsecureCredentials=true</code> solo cuando otra
-capa, como una VPN, protege ese enlace.</li>
+capa, como una VPN, protege ese enlace. La comprobación del servidor también
+se aplica, así que inicia también el servidor con
+<code>--require-tls-when-auth-enabled false</code>.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="deploy-on-a-network">Despliega en una red<a href="#deploy-on-a-network" class="hash-link" aria-label="Enlace directo al Despliega en una red" title="Enlace directo al Despliega en una red" translate="no">​</a></h2>
 <p>La consola no tiene un inicio de sesión propio. Cualquiera que pueda llegar a
 ella puede usar su conexión a CamusDB con todos sus privilegios, también para
-DDL y backups. Antes de abrir el puerto a otras máquinas:</p>
+DDL y backups. Completa estos cuatro pasos antes de abrir el puerto a otras
+máquinas.</p>
 <ol>
 <li class="">Pon delante un proxy inverso con autenticación o una VPN, con límites de
 conexiones y de solicitudes.</li>
@@ -396,7 +399,8 @@ firewall de Docker se saltan <code>ufw</code>.</p>
 <p><strong>Configure</strong> y los payloads de los lanzamientos desde un proveedor pueden
 cambiar el endpoint de CamusDB. El proceso de la consola abre esa URL. Esto
 significa que un visitante podría hacer que llegue a hosts internos, como los
-servicios de metadatos de la nube. Define uno de estos controles:</p>
+servicios de metadatos de la nube. Dos ajustes limitan los cambios de endpoint,
+y deberías definir uno de ellos.</p>
 <ul>
 <li class=""><code>CamusDB__LockEndpoint=true</code> bloquea todos los cambios de endpoint.</li>
 <li class=""><code>ConsoleLaunch__AllowedEndpoints</code> permite solo los endpoints de la lista. Se
@@ -411,9 +415,9 @@ arranque. El <code>CamusDB:Endpoint</code> configurado siempre se acepta. Si no 
 ninguno de los dos controles, la consola escribe una advertencia en el log al
 arrancar.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-controls">Controles de seguridad<a href="#security-controls" class="hash-link" aria-label="Enlace directo al Controles de seguridad" title="Enlace directo al Controles de seguridad" translate="no">​</a></h3>
-<p>La consola limita los inicios de sesión fallidos y las solicitudes de
-lanzamiento desde un proveedor, y las conexiones abiertas del navegador de cada
-dirección de cliente. Todos estos controles están activados por defecto.
+<p>Para cada dirección de cliente, la consola limita los inicios de sesión
+fallidos, las solicitudes de lanzamiento desde un proveedor y las conexiones
+abiertas del navegador. Todos estos controles están activados por defecto.
 Defínelos en la sección <code>Security</code>, o con variables de entorno <code>Security__</code>.</p>
 <table><thead><tr><th>Clave</th><th>Por defecto</th><th>Descripción</th></tr></thead><tbody><tr><td><code>LoginThrottleEnabled</code></td><td><code>true</code></td><td>Cuenta y ralentiza los inicios de sesión fallidos desde <strong>Configure</strong>.</td></tr><tr><td><code>LoginFreeAttempts</code></td><td><code>3</code></td><td>Los fallos que no agregan retraso.</td></tr><tr><td><code>LoginMaxAttempts</code></td><td><code>10</code></td><td>Los fallos de una dirección y un nombre de usuario antes de que los inicios de sesión se bloqueen durante el periodo de suspensión.</td></tr><tr><td><code>LoginSprayMultiplier</code></td><td><code>5</code></td><td>Multiplica <code>LoginMaxAttempts</code> para limitar una dirección entre todos los nombres de usuario.</td></tr><tr><td><code>LoginWindowSeconds</code></td><td><code>300</code></td><td>Cuánto tiempo se recuerdan los fallos.</td></tr><tr><td><code>LoginLockoutSeconds</code></td><td><code>300</code></td><td>Cuánto dura un rechazo.</td></tr><tr><td><code>LoginMaxDelaySeconds</code></td><td><code>8</code></td><td>El retraso más largo antes de un intento.</td></tr><tr><td><code>MaxTrackedClients</code></td><td><code>20000</code></td><td>El máximo de direcciones de cliente que se guardan en memoria.</td></tr><tr><td><code>RateLimitEnabled</code></td><td><code>true</code></td><td>Aplica un rate limit a los endpoints de lanzamiento desde un proveedor, para cada dirección.</td></tr><tr><td><code>LaunchPermitLimit</code></td><td><code>30</code></td><td>Las solicitudes de una dirección a cada endpoint de lanzamiento en una ventana.</td></tr><tr><td><code>LaunchWindowSeconds</code></td><td><code>60</code></td><td>La duración de la ventana del rate limit de los lanzamientos.</td></tr><tr><td><code>MaxConnectionsPerClient</code></td><td><code>20</code></td><td>Las conexiones abiertas del navegador para cada dirección. Las conexiones adicionales reciben HTTP <code>429</code>. <code>0</code> desactiva el límite.</td></tr></tbody></table>
 <p>Estos controles usan la dirección remota del socket, e ignoran

@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/es/assets/css/styles.32d88ace.css">
-<script src="/es/assets/js/runtime~main.db920638.js" defer="defer"></script>
-<script src="/es/assets/js/main.73247210.js" defer="defer"></script>
+<script src="/es/assets/js/runtime~main.f33c4106.js" defer="defer"></script>
+<script src="/es/assets/js/main.acb70372.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -32,14 +32,14 @@
 quieras razonar sobre la latencia o los fallos, o antes de contribuir a CamusDB.
 No la necesitas para usar CamusDB.</p>
 <p>En PostgreSQL o MySQL, un servidor analiza tu SQL y tiene todas las filas en su
-disco. CamusDB divide ese trabajo en dos capas:</p>
+disco. CamusDB divide ese trabajo en dos capas.</p>
 <ul>
 <li class="">La capa SQL planifica cada sentencia contra un esquema relacional, y convierte
 las filas y los índices en entradas de clave/valor.</li>
 <li class="">Una capa de almacenamiento distribuida y transaccional guarda esas entradas.
-Se encarga del <a class="" href="/es/docs/concepts/#partition">particionado</a>, del
-<a class="" href="/es/docs/concepts/#raft">consenso</a>, de la reproducción del
-<a class="" href="/es/docs/concepts/#wal">WAL</a> y de la persistencia.</li>
+Se encarga del <a class="" href="/es/docs/concepts/#partition">particionado</a> y del
+<a class="" href="/es/docs/concepts/#raft">consenso</a>. También escribe las entradas en el disco, y
+reproduce el <a class="" href="/es/docs/concepts/#wal">WAL</a> al reiniciar.</li>
 </ul>
 <p>La capa SQL no sabe a qué nodo pertenece una clave, y la capa de almacenamiento
 no sabe qué es una tabla. Por eso el mismo SQL funciona en un nodo o en un
@@ -59,7 +59,7 @@ partición, y replica las escrituras a través de
 <a class="" href="/es/docs/concepts/#kommander">Kommander</a>. Cuando un nodo recibe una solicitud de
 datos que pertenecen al líder de otra partición, la capa de almacenamiento
 enruta el trabajo al nodo que puede coordinarlo.</p>
-<p>Cada solicitud SQL sigue este camino:</p>
+<p>Cada solicitud SQL sigue siete pasos.</p>
 <ol>
 <li class="">El cliente envía SQL a cualquier nodo de CamusDB, a través de una API o de un
 driver.</li>
@@ -78,14 +78,13 @@ clave/valor. Después de una caída, se reproducen desde el WAL.</li>
 </ol>
 <!-- -->
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="layers">Capas<a href="#layers" class="hash-link" aria-label="Enlace directo al Capas" title="Enlace directo al Capas" translate="no">​</a></h2>
-<p>Cada capa le da a la capa de arriba una interfaz más pequeña:</p>
+<p>Cada capa le da a la capa de arriba una interfaz más pequeña.</p>
 <table><thead><tr><th>Capa</th><th>Propósito</th></tr></thead><tbody><tr><td>Interfaces de cliente</td><td>Aceptar SQL y operaciones de filas sobre REST con JSON y sobre gRPC.</td></tr><tr><td>Analizador y validador</td><td>Comprobar la sintaxis de las sentencias, y rechazar la entrada que no es válida.</td></tr><tr><td>Catálogo</td><td>Hacer seguimiento de los objetos del esquema y de sus versiones.</td></tr><tr><td>Ejecución de consultas y escrituras</td><td>Planificar y ejecutar las lecturas y las escrituras, incluido el mantenimiento de los índices.</td></tr><tr><td>Coordinación de transacciones</td><td>Abrir transacciones, y hacer commit y rollback de ellas. Coordinar las escrituras entre particiones con el <a class="" href="/es/docs/concepts/#two-phase-commit">commit en dos fases</a>.</td></tr><tr><td>Mapeo de clave/valor</td><td>Codificar las filas, las entradas de índice y otros datos de estado como entradas de clave/valor.</td></tr><tr><td>Almacenamiento de clave/valor distribuido</td><td>Ejecutar operaciones transaccionales de clave/valor con <a href="https://kahunakv.github.io/" target="_blank" rel="noopener noreferrer" class="">Kahuna</a>.</td></tr><tr><td>Consenso y WAL</td><td>Ordenar las entradas replicadas del log de cada partición con <a href="https://kahunakv.github.io/kommander.github.io/" target="_blank" rel="noopener noreferrer" class="">Kommander</a>, y recuperar el estado con commit.</td></tr><tr><td>Almacenamiento persistente</td><td>Guardar en disco el estado de clave/valor y el WAL de las particiones.</td></tr></tbody></table>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="sql-and-query-layer">Capa SQL y de consultas<a href="#sql-and-query-layer" class="hash-link" aria-label="Enlace directo al Capa SQL y de consultas" title="Enlace directo al Capa SQL y de consultas" translate="no">​</a></h2>
 <p>La capa SQL les da a las aplicaciones un modelo relacional, y las capas de abajo
 trabajan con entradas de clave/valor. El planificador y el ejecutor admiten las
-funcionalidades relacionales habituales, por ejemplo los joins internos y
-externos, las subconsultas, las CTE, las funciones de ventana y las operaciones
-de conjuntos. Para la sintaxis admitida y sus límites, consulta
+funcionalidades relacionales habituales, como los joins y las subconsultas.
+Para la sintaxis admitida y sus límites, consulta
 <a class="" href="/es/docs/sql-queries/">SELECT</a> y
 <a class="" href="/es/docs/joins-and-subqueries/">Joins y subconsultas</a>. Para las etapas del
 planificador y del ejecutor, consulta
@@ -107,7 +106,7 @@ puede hacer trabajo normal en una tabla hasta que tenga el esquema con commit.
 Para más información, consulta
 <a class="" href="/es/docs/distributed-schema/">Cambios de esquema distribuidos</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="storage-layer">Capa de almacenamiento<a href="#storage-layer" class="hash-link" aria-label="Enlace directo al Capa de almacenamiento" title="Enlace directo al Capa de almacenamiento" translate="no">​</a></h2>
-<p>CamusDB convierte cada objeto relacional en una clave de clave/valor:</p>
+<p>CamusDB convierte cada objeto relacional en una clave de clave/valor.</p>
 <ul>
 <li class="">Las filas de las tablas se guardan bajo un prefijo de fila.</li>
 <li class="">Las entradas de índices únicos y no únicos se guardan bajo un prefijo de
@@ -123,13 +122,13 @@ replicación de las claves.</p>
 <p>Para la estructura de las claves y la codificación de los valores, consulta
 <a class="" href="/es/docs/storage/">Almacenamiento</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="storage-components">Componentes de almacenamiento<a href="#storage-components" class="hash-link" aria-label="Enlace directo al Componentes de almacenamiento" title="Enlace directo al Componentes de almacenamiento" translate="no">​</a></h2>
-<p>Tres componentes embebidos guardan las entradas de clave/valor:</p>
-<table><thead><tr><th>Componente</th><th>Función</th></tr></thead><tbody><tr><td><a href="https://kahunakv.github.io/" target="_blank" rel="noopener noreferrer" class="">Kahuna</a></td><td>La capa transaccional de clave/valor, embebida en cada nodo. Ofrece transacciones, locks, lecturas <a class="" href="/es/docs/concepts/#mvcc">MVCC</a> y scans de rango ordenados, y hace seguimiento de a qué partición pertenece cada clave.</td></tr><tr><td><a href="https://kahunakv.github.io/kommander.github.io/" target="_blank" rel="noopener noreferrer" class="">Kommander</a></td><td>La biblioteca de Raft. Elige un líder para cada partición, replica el log de la partición y da el orden que reproduce la recuperación.</td></tr><tr><td><a href="https://rocksdb.org/" target="_blank" rel="noopener noreferrer" class="">RocksDB</a></td><td>El motor de clave/valor embebido en disco. Por defecto, guarda el estado de clave/valor de Kahuna y el log de Raft de Kommander, como dos bases de datos separadas.</td></tr></tbody></table>
+<p>Tres componentes embebidos guardan las entradas de clave/valor.</p>
+<table><thead><tr><th>Componente</th><th>Función</th></tr></thead><tbody><tr><td><a href="https://kahunakv.github.io/" target="_blank" rel="noopener noreferrer" class="">Kahuna</a></td><td>La capa transaccional de clave/valor, embebida en cada nodo. Ofrece transacciones, locks, lecturas <a class="" href="/es/docs/concepts/#mvcc">MVCC</a> y scans de rango ordenados, y hace seguimiento de a qué partición pertenece cada clave.</td></tr><tr><td><a href="https://kahunakv.github.io/kommander.github.io/" target="_blank" rel="noopener noreferrer" class="">Kommander</a></td><td>La biblioteca de Raft. Elige un líder para cada partición y replica el log de la partición. La recuperación reproduce las entradas en el orden del log.</td></tr><tr><td><a href="https://rocksdb.org/" target="_blank" rel="noopener noreferrer" class="">RocksDB</a></td><td>El motor de clave/valor embebido en disco. Por defecto, guarda el estado de clave/valor de Kahuna y el log de Raft de Kommander, como dos bases de datos separadas.</td></tr></tbody></table>
 <p>RocksDB guarda las claves en orden, y esto permite hacer scans ordenados de
 tablas y de índices. Recupera sus archivos después de una caída.</p>
-<p>RocksDB hace durable el estado de un nodo. Kahuna y Kommander agregan la
-replicación, los commits por <a class="" href="/es/docs/concepts/#majority">mayoría</a>, el liderazgo de
-las particiones, la coordinación de transacciones y la reproducción del WAL.</p>
+<p>RocksDB hace durable el estado de un nodo. Kahuna y Kommander agregan las partes
+distribuidas, como la replicación y los commits por
+<a class="" href="/es/docs/concepts/#majority">mayoría</a>.</p>
 <p>Kahuna también puede usar SQLite o <a href="https://solariumdb.github.io/" target="_blank" rel="noopener noreferrer" class="">Solarium</a>
 para el estado de clave/valor o para el WAL de Raft, y un backend en memoria
 para el desarrollo y las pruebas. Solarium no necesita la biblioteca nativa de

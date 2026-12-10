@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/assets/css/styles.051f645c.css">
-<script src="/assets/js/runtime~main.85ed7b3c.js" defer="defer"></script>
-<script src="/assets/js/main.e4e63092.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.2306342d.js" defer="defer"></script>
+<script src="/assets/js/main.0d6462ca.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -44,15 +44,17 @@ lists the other input types of each function.</p>
 <code>CADB0400</code>. To round the text, convert it to <code>NUMERIC</code> first, as in
 <code>to_int64(CAST(&#x27;2.5&#x27; AS NUMERIC))</code>.</p>
 <p>Datetime text can have up to seven fractional digits, as in
-<code>2026-03-15T12:00:00.123Z</code>, or an offset, as in <code>2026-03-15T12:00:00+02:00</code>.
-The result is converted to UTC. Text that doesn&#x27;t have an offset is read as
-UTC. However, the <a class="" href="/docs/functions-datetime/">date and time functions</a>, such as
-<code>date_trunc</code>, return <code>CADB0400</code> for such text. Note that in the current release, text with fractional seconds must end in
-<code>Z</code>. Other text with fractional seconds returns an error. An hour-only offset, such
-as <code>+00</code>, also returns an error. Write <code>+00:00</code> or <code>Z</code>. A space in place of the
-<code>T</code> also returns an error. To
-read other formats, use <code>to_timestamp(text, pattern)</code> or
-<code>to_date(text, pattern)</code>. For more information, see
+<code>2026-03-15T12:00:00.123Z</code>, or an offset, as in <code>2026-03-15T12:00:00+02:00</code>. The
+result is converted to UTC. Text that doesn&#x27;t have an offset is read as UTC.
+However, the <a class="" href="/docs/functions-datetime/">date and time functions</a>, such as
+<code>date_trunc</code>, return <code>CADB0400</code> for text that doesn&#x27;t have an offset.</p>
+<div class="theme-admonition theme-admonition-note admonition_xJq3 alert alert--secondary"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"></path></svg></span>note</div><div class="admonitionContent_BuS1"><p>In the current release, datetime text can&#x27;t have both fractional seconds and an
+offset. For example, <code>2026-03-15T12:00:00.123+02:00</code> returns <code>CADB0400</code>. Write
+the value in UTC with <code>Z</code>, as in <code>2026-03-15T10:00:00.123Z</code>.</p></div></div>
+<p>An hour-only offset, such as <code>+00</code>, returns an error. Write <code>+00:00</code> or <code>Z</code>. A
+space in place of the <code>T</code> also returns an error. To read other formats, use
+<code>to_timestamp(text, pattern)</code> or <code>to_date(text, pattern)</code>. For more information,
+see
 <a class="" href="/docs/functions-datetime/#pattern-formatting-and-parsing">Pattern formatting and parsing</a>.</p>
 <p>Bytes text must have an even number of hex digits. Base64 text isn&#x27;t accepted.
 To write a bytes value in SQL, you can also use a literal such as <code>X&#x27;DEADBEEF&#x27;</code>.</p>

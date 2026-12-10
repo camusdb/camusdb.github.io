@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/assets/css/styles.051f645c.css">
-<script src="/assets/js/runtime~main.85ed7b3c.js" defer="defer"></script>
-<script src="/assets/js/main.e4e63092.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.2306342d.js" defer="defer"></script>
+<script src="/assets/js/main.0d6462ca.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -83,7 +83,7 @@ CamusDB assumes that all nodes use the HTTP port of the current node. This is
 true for the Docker Compose setup, but it is often false for a cluster that you
 set up by hand. See <a class="" href="/docs/cluster/">Cluster mode</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="which-queries-are-distributed">Which queries are distributed<a href="#which-queries-are-distributed" class="hash-link" aria-label="Direct link to Which queries are distributed" title="Direct link to Which queries are distributed" translate="no">​</a></h2>
-<p>A <code>gather</code> splits an eligible scan into spans.</p>
+<p>A <code>gather</code> splits a scan into spans when all these conditions are true.</p>
 <ul>
 <li class="">The statement is a full scan of the primary rows. Index scans and lookups
 stay on the coordinator.</li>
@@ -234,8 +234,8 @@ distributed execution is on.</p>
 <table><thead><tr><th>Metric</th><th>Meaning</th></tr></thead><tbody><tr><td><code>distributed.fragments_dispatched</code></td><td>Remote fragments that this node started as a coordinator.</td></tr><tr><td><code>distributed.fragment_fallbacks</code></td><td>Remote fragments that failed and that this node finished locally.</td></tr><tr><td><code>distributed.fragments_served</code></td><td>Fragments that this node ran for a peer.</td></tr><tr><td><code>distributed.partial_aggregate_gathers</code></td><td>Aggregations that ran as partial results for each span, merged on the coordinator.</td></tr><tr><td><code>distributed.rows_shipped_in</code></td><td>Rows that this node received from peers: matching rows, plus the groups of partial aggregates.</td></tr><tr><td><code>distributed.rows_shipped_out</code></td><td>Rows that this node sent to peers.</td></tr></tbody></table>
 <p>Each node is both a coordinator and a server for its peers. Collect the
 counters from all nodes and compare them. A large difference between
-dispatched and served fragments shows two patterns: one node that serves all
-others, and fallbacks that occur on one peer.</p>
+dispatched and served fragments can mean that one node serves the fragments of
+all the other nodes, or that most fallbacks occur on one peer.</p>
 <p>The counters only grow. To get a rate, run the statement twice and subtract.
 With the feature off, the rows don&#x27;t appear at all. An empty result means that
 distribution is off.</p>
@@ -263,8 +263,8 @@ key-range sharding.</p>
 them in fixed-size chunks on the thread pool. The consumer takes the chunks in
 the order they were dispatched.</p>
 <div class="language-camussql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-camussql codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token keyword" style="color:#c4b5fd;font-weight:500">SET</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">CLUSTER</span><span class="token plain"> </span><span class="token keyword" style="color:#c4b5fd;font-weight:500">SETTING</span><span class="token plain"> max_query_parallelism </span><span class="token operator" style="color:#94a3b8">=</span><span class="token plain"> </span><span class="token number" style="color:#fdba74">4</span><span class="token punctuation" style="color:#94a3b8">;</span><br></div></code></pre></div></div>
-<p>The row order is the same as in a sequential scan for all plan shapes. The
-filter and the records stay on one consumer thread.</p>
+<p>The row order is the same as in a sequential scan for all plan shapes. Only the
+decoding is parallel. The filter runs on one thread.</p>
 <p>The setting increases decode throughput on wide rows. It uses one bounded
 buffer per worker and more concurrent storage reads. The default, <code>1</code>, uses the
 sequential scan.</p>
