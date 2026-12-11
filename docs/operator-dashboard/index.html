@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/assets/css/styles.051f645c.css">
-<script src="/assets/js/runtime~main.2306342d.js" defer="defer"></script>
-<script src="/assets/js/main.c4e30e81.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.93080135.js" defer="defer"></script>
+<script src="/assets/js/main.61512dc0.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -41,7 +41,7 @@ marked in the list.</p>
 <p><strong>This node</strong> refreshes at five-second intervals. Select <strong>Cluster</strong> to query
 all nodes. The cluster list also updates after an action. To update it on
 demand, click <strong>Refresh</strong>. If a peer doesn&#x27;t answer, its error appears in the list.
-Superusers see all activity. Other authenticated users see their own rows.</p>
+Superusers and accounts with <code>MONITOR</code> see all activity. Other authenticated users see their own rows.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="cancel-a-query-or-kill-a-transaction">Cancel a query or kill a transaction<a href="#cancel-a-query-or-kill-a-transaction" class="hash-link" aria-label="Direct link to Cancel a query or kill a transaction" title="Direct link to Cancel a query or kill a transaction" translate="no">​</a></h3>
 <ol>
 <li class="">Select the statement or transaction in <strong>Activity</strong>.</li>
@@ -56,7 +56,7 @@ Killing a transaction rolls back its writes and releases its locks. If the
 rollback is pending, you may see <code>CADB0568</code>. For more information, see
 <a class="" href="/docs/query-activity/#kill-a-transaction">Query activity</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-it-shows">Dashboard views<a href="#what-it-shows" class="hash-link" aria-label="Direct link to Dashboard views" title="Direct link to Dashboard views" translate="no">​</a></h2>
-<table><thead><tr><th>View</th><th>What it shows</th><th>Refresh</th></tr></thead><tbody><tr><td>Overview</td><td>Node health and load, with summaries of activity and slow queries</td><td>Activity: 5 seconds. Slow queries: 15 seconds.</td></tr><tr><td>Activity</td><td>Open transactions and running statements</td><td>5 seconds for this node. On demand for the cluster.</td></tr><tr><td>Slow queries</td><td>Recent entries in the <a class="" href="/docs/slow-query-log/">slow query log</a></td><td>15 seconds</td></tr><tr><td>Metrics</td><td>Request rates and engine metrics</td><td>5 seconds</td></tr><tr><td>Cluster</td><td>The cluster membership roster</td><td>10 seconds</td></tr><tr><td>Databases</td><td>Databases and branch parents, plus relations for the selected database</td><td>Databases: 30 seconds. Relations: on selection.</td></tr><tr><td>Backups</td><td>The backups visible to this node</td><td>60 seconds</td></tr><tr><td>Settings</td><td>Node settings and the cluster settings overlay</td><td>When opened</td></tr></tbody></table>
+<table><thead><tr><th>View</th><th>What it shows</th><th>Refresh</th></tr></thead><tbody><tr><td>Overview</td><td>Node health and load, with summaries of activity and slow queries</td><td>Activity: 5 seconds. Slow queries: 15 seconds.</td></tr><tr><td>Activity</td><td>Open transactions, running statements and connections</td><td>5 seconds for this node. On demand for the cluster.</td></tr><tr><td>Slow queries</td><td>Recent entries in the <a class="" href="/docs/slow-query-log/">slow query log</a></td><td>15 seconds</td></tr><tr><td>Metrics</td><td>Request rates and engine metrics</td><td>5 seconds</td></tr><tr><td>Top statements</td><td>Statement shapes ranked by total time</td><td>15 seconds</td></tr><tr><td>Indexes</td><td>Index counters for the selected database, with a <strong>This node</strong> or <strong>Cluster</strong> scope</td><td>On selection and on demand</td></tr><tr><td>Cluster</td><td>Member roster and resources, plus Raft partitions as seen from this node</td><td>Roster every 10 seconds, member resources on open and on demand</td></tr><tr><td>Databases</td><td>Databases and branch parents, plus relations for the selected database</td><td>Databases: 30 seconds. Relations: on selection.</td></tr><tr><td>Backups</td><td>The backups visible to this node</td><td>60 seconds</td></tr><tr><td>Settings</td><td>Node settings and the cluster settings overlay</td><td>When opened</td></tr></tbody></table>
 <p>The top bar and the open view poll while the browser tab is visible. The list
 views support search and column sorting. Metrics and slow-query entries are
 node-local. Use the Prometheus or OpenTelemetry export for history and alerts.</p>
@@ -80,9 +80,14 @@ revokes the token. The SQL and row APIs use bearer tokens.</p>
 <p>With authentication off, connect from the node itself using <code>localhost</code> or a
 loopback address. Remote callers and requests with a different host name
 receive HTTP 403.</p>
-<p>The <strong>Databases</strong> view applies your database grants. A superuser can also open
-<strong>Metrics</strong> and <strong>Settings</strong>. <strong>Slow queries</strong> and <strong>Cluster</strong> also need a
-superuser.</p>
+<p>A superuser or an account with <a class="" href="/docs/sql-authentication/#monitor-the-cluster"><code>MONITOR</code></a>
+can open <strong>Metrics</strong>, <strong>Slow queries</strong>, <strong>Top statements</strong>, <strong>Indexes</strong> and
+<strong>Cluster</strong>. The same privilege opens the disk, CPU and memory tiles on the
+<strong>Overview</strong>. <strong>Settings</strong> requires a superuser. Other authenticated users
+see their own activity and the databases their grants cover.</p>
+<p>In <strong>Indexes</strong>, the cluster scope sums each index&#x27;s counts. Select an index to
+see the per-node breakdown. The no-reads mark requires counts from all members
+in this scope. For more information, see <a class="" href="/docs/index-usage/#cluster-index-usage">Index usage</a>.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="browser-security-headers">Browser security headers<a href="#browser-security-headers" class="hash-link" aria-label="Direct link to Browser security headers" title="Direct link to Browser security headers" translate="no">​</a></h3>
 <p>Dashboard pages send <code>X-Frame-Options: DENY</code> and
 <code>X-Content-Type-Options: nosniff</code>. The content security policy requires a

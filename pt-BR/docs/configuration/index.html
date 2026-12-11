@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/pt-BR/assets/css/styles.887f5eae.css">
-<script src="/pt-BR/assets/js/runtime~main.2f2ce076.js" defer="defer"></script>
-<script src="/pt-BR/assets/js/main.5222e801.js" defer="defer"></script>
+<script src="/pt-BR/assets/js/runtime~main.ccba0bec.js" defer="defer"></script>
+<script src="/pt-BR/assets/js/main.54964d34.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -52,6 +52,10 @@ Para ver os valores que um nó em execução usa, execute
 Para um nó instalado, execute <code>camusdb init</code> para gravar um arquivo inicial que
 pertence a você.</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">camusdb init</span><br></div></code></pre></div></div>
+<p>Use <code>camusdb init --help</code> para ver as opções e os caminhos antes de criar o
+arquivo e o diretório. Um argumento desconhecido encerra o comando com status
+1 e deixa os dois caminhos intactos. Use <code>--force</code> ou <code>-f</code> para substituir um
+arquivo existente.</p>
 <p>O arquivo é <code>~/.camusdb/config.yml</code> no macOS e no Linux, ou
 <code>%APPDATA%\camusdb\config.yml</code> no Windows. Para mudar o local da configuração do
 usuário e do diretório de dados padrão, defina <code>CAMUS_HOME</code>.</p>
@@ -264,7 +268,7 @@ define a frequência dela, <code>compact_number_entries</code> define quantas en
 recentes permanecem, e <code>max_entries_per_compaction</code> limita uma passagem.
 <code>compact_every_operations</code> conta os lotes persistidos do WAL, e um lote pode ter
 muitas entradas. Com o log do Raft no RocksDB, uma passagem também remove os
-arquivos abaixo do piso de compactação persistido. Isso significa que ela pode
+arquivos abaixo do piso de compactaç  ão persistido. Isso significa que ela pode
 liberar mais espaço em disco do que <code>max_entries_per_compaction</code> sugere.</p>
 <p>Os backends de armazenamento são <code>memory</code>, <code>sqlite</code>, <code>rocksdb</code> e <code>solarium</code>. O
 RocksDB mantém as gravações recentes em buffers na memória (memtables) e faz o
@@ -459,7 +463,7 @@ grandes pode levar a memória residente muito acima do total dos caches.
 Alocações gerenciadas transitórias e o garbage collector do .NET causam a maior
 parte desse pico. O garbage collector de servidor é o padrão, com um heap para
 cada núcleo. <code>DOTNET_gcServer=0</code> muda essa parte do uso de memória. Essa é uma
-configuração do runtime, e não do CamusDB.</p>
+configuraç ão do runtime, e não do CamusDB.</p>
 <p><code>CAMUS_THREADPOOL_MIN_THREADS</code> substitui o número mínimo de worker threads do
 .NET. O padrão é <code>1024</code> worker threads e <code>512</code> threads de completion port. Use
 essa variável em testes de carga ou diagnósticos, quando as métricas do runtime

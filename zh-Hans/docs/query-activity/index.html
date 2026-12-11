@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/zh-Hans/assets/css/styles.2906f4cf.css">
-<script src="/zh-Hans/assets/js/runtime~main.d661cb8f.js" defer="defer"></script>
-<script src="/zh-Hans/assets/js/main.1be1afc0.js" defer="defer"></script>
+<script src="/zh-Hans/assets/js/runtime~main.3c232c80.js" defer="defer"></script>
+<script src="/zh-Hans/assets/js/main.e2238d1f.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -92,10 +92,11 @@
 <p>启用身份验证后，可见性和控制权取决于用户的角色。</p>
 <ul>
 <li class="">超级用户能看到所有行，可以取消任何可取消的查询，也可以终止任何事务。</li>
-<li class="">普通用户  只能看到自己的行。</li>
+<li class="">具有全局 <code>MONITOR</code> 权限的账号可查看所有行。其他用户 SQL 中的字面量会被遮盖，注释会被移除。取消或终止其他用户的任务会返回 <code>CADB0517</code>。</li>
+<li class="">普通用户只能看到自己的行。</li>
 <li class="">普通用户只能取消自己的查询，终止自己的事务。</li>
 </ul>
-<p>取消其他用户的查询会返回 <code>CADB0551</code>，终止其他用户的事务会返回 <code>CADB0566</code>，与未知 id 的错误相同。这意味着 id 不会泄露其他用户的活动。</p>
+<p>普通用户取消其他用户的查询会返回 <code>CADB0551</code>，终止其他用户的事务会返回 <code>CADB0566</code>，与未知 id 的错误相同。这意味着 id 不会泄露其他用户的活动。</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="cluster-forms">集群形式<a href="#cluster-forms" class="hash-link" aria-label="集群形式的直接链接" title="集群形式的直接链接" translate="no">​</a></h2>
 <p><code>SHOW CLUSTER</code> 形式会向每个集群成员请求其本地的行。如果某个节点在 <code>cluster_activity_peer_timeout_ms</code> 之前没有应答，该节点会显示为一行，其中设置了 <code>node</code> 和 <code>error</code>，其他列为 <code>NULL</code>。这意味着一个无法访问的节点不会导致活动查询失败。</p>
 <p>集群请求会联系所有成员。一个节点同时最多接受 <code>cluster_activity_max_concurrent_fan_outs</code> 个集群请求（默认 8 个）。其他请求返回 <code>CADB0558</code> 和 HTTP 503。这项限制可以保护节点之间的连接，使其不受频繁的仪表板轮询影响。</p>
