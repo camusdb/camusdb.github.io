@@ -20,7 +20,7 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/pt-BR/assets/css/styles.494c9700.css">
-<script src="/pt-BR/assets/js/runtime~main.3240b85f.js" defer="defer"></script>
+<script src="/pt-BR/assets/js/runtime~main.578993c1.js" defer="defer"></script>
 <script src="/pt-BR/assets/js/main.7e99bac9.js" defer="defer"></script>
 </head>
 <body>
@@ -442,7 +442,8 @@ reexecução no reinício. Com a compactação universal,
 <code>wal_shard_max_bytes_for_level_base_mb</code> é ignorada.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="memory-profile">Perfil de memória<a href="#memory-profile" class="hash-link" aria-label="Link direto para Perfil de memória" title="Link direto para Perfil de memória" translate="no">​</a></h3>
 <p><code>memory_profile</code> (ou <code>--memory-profile</code>) seleciona os valores padrão dos quatro
-tamanhos de cache abaixo. Ele não muda o número de workers nem a durabilidade.
+tamanhos de cache abaixo, e <code>dev</code> também seleciona um garbage collector que usa
+menos memória. O perfil não muda o número de workers nem a durabilidade.
 Uma aplicação só percebe o perfil pela frequência com que uma leitura vem do
 cache.</p>
 <table><thead><tr><th>Perfil</th><th>Cache de blocos</th><th>Suborçamento de memtable</th><th>Caches dos atores</th><th>Total</th></tr></thead><tbody><tr><td><code>prod</code> (padrão)</td><td>10% da memória da máquina, até 2 GiB</td><td>Um quarto do cache de blocos, aumentado até a unidade de flush do log do Raft quando possível, até 1 GiB</td><td>Limites baseados em 6,25% do orçamento do heap gerenciado. Consulte o <a href="#cache-defaults-proportional-to-memory" class="">dimensionamento do cache</a>.</td><td>Depende do mecanismo e do limite do heap.</td></tr><tr><td><code>dev</code></td><td>64 MiB</td><td>16 MiB</td><td>32 MiB</td><td>Cerca de 96 MiB, em qualquer máquina.</td></tr></tbody></table>
@@ -458,9 +459,13 @@ Não use <code>dev</code> em um servidor.</p>
 <p>Os caches são limites e se enchem conforme são usados. Uma rajada de gravações
 grandes pode levar a memória residente muito acima do total dos caches.
 Alocações gerenciadas transitórias e o garbage collector do .NET causam a maior
-parte desse pico. O garbage collector de servidor é o padrão, com um heap para
-cada núcleo. <code>DOTNET_gcServer=0</code> muda essa parte do uso de memória. Essa é uma
-configuração do runtime, e não do CamusDB.</p>
+parte desse pico. Com <code>prod</code>, um nó usa o garbage collector de servidor, com um
+heap para cada núcleo. Com <code>dev</code>, ele usa o garbage collector de estação de
+trabalho (<em>workstation</em>). Para selecioná-lo, o servidor inicia de novo como um
+processo filho, e uma lista de processos mostra os dois.</p>
+<p>Para escolher o garbage collector, defina <code>DOTNET_gcServer</code> no ambiente. O valor
+<code>1</code> seleciona o garbage collector de servidor, e <code>0</code> seleciona o de estação de
+trabalho, com os dois perfis.</p>
 <p><code>CAMUS_THREADPOOL_MIN_THREADS</code> substitui o número mínimo de worker threads do
 .NET. O padrão é <code>1024</code> worker threads e <code>512</code> threads de completion port. Use
 essa variável em testes de carga ou diagnósticos, quando as métricas do runtime
