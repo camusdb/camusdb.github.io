@@ -190,6 +190,11 @@ background: transparent;
 border-radius: 6px;
 }
 
+@media screen {
+div.sourceCode { overflow: visible; }
+pre.sourceCode { overflow-x: auto; }
+}
+
 @media (prefers-color-scheme: dark) {
 
 code span.kw { color: #8CC8FF; }
@@ -247,6 +252,17 @@ background: var(--surface);
 font-weight: 600;
 }
 img { max-width: 100%; height: auto; }
+
+:not(pre) > code { overflow-wrap: anywhere; }
+td code, th code { overflow-wrap: normal; }
+
+@media screen and (max-width: 48em) {
+table {
+display: block;
+max-width: 100%;
+overflow-x: auto;
+}
+}
 a { color: var(--primary); }
 hr {
 border: none;
@@ -2719,10 +2735,11 @@ with <code>docker logs camusdb</code>. To pin a server version, replace
 <p><strong>Note:</strong> The clients in this chapter,
 <code>camus-cli</code> and the Web Console, are .NET tools. You need the
 .NET 10 or 11 SDK to install them, also when the server comes from
-Homebrew or Docker. The server and the Web Console run on .NET 10, or on
-.NET 11 when .NET 10 is not installed. <code>camus-cli</code> 0.20 looks
-for .NET 10 only: with .NET 11 alone, add
-<code>--allow-roll-forward</code> to its install command.</p>
+Homebrew or Docker. The server, the Web Console, and
+<code>camus-cli</code> all start with .NET 11 alone. For
+<code>camus-cli</code>, that needs version 0.20.7 or later: an older
+version looks for .NET 10 only, so update it with
+<code>dotnet tool update --global CamusDB.SqlSh</code>.</p>
 </blockquote>
 <h2 data-number="4.2" id="start-a-node-and-check-it"><span class="header-section-number">4.2</span> Start a node and check it</h2>
 <p>Run <code>camusdb</code> (Docker users already started the node). It
@@ -20080,10 +20097,11 @@ hours or days.</p>
 <h3 class="unnumbered" id="dump-and-reimport">Dump and Reimport</h3>
 <p><code>camus-dump</code> is a .NET global tool
 (<code>dotnet tool install --global CamusDB.Dump</code>, with the .NET
-10 SDK), and it talks gRPC by default. Check its version: extensions
-arrived in the dump in 0.16.0, inline functions and triggers in 0.18.0,
-and inline procedures in 0.20.0, so an old install can write an
-incomplete dump. I used 0.20.0:</p>
+10 or 11 SDK), and it talks gRPC by default. Check its version:
+extensions arrived in the dump in 0.16.0, inline functions and triggers
+in 0.18.0, and inline procedures in 0.20.0, so an old install can write
+an incomplete dump. With .NET 11 alone, you need 0.20.1 or later. I used
+0.20.0:</p>
 <div class="sourceCode" id="cb806"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb806-1"><a href="#cb806-1" aria-hidden="true" tabindex="-1"></a><span class="ex">camus-dump</span> <span class="at">--endpoint</span> http://localhost:8241 <span class="at">--database</span> questline <span class="at">--output</span> questline.sql</span>
 <span id="cb806-2"><a href="#cb806-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-5</span> questline.sql</span>
 <span id="cb806-3"><a href="#cb806-3" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-x</span> <span class="at">--</span> <span class="st">&#39;-- Dump completed&#39;</span> questline.sql</span></code></pre></div>

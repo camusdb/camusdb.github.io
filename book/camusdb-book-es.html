@@ -190,6 +190,11 @@ background: transparent;
 border-radius: 6px;
 }
 
+@media screen {
+div.sourceCode { overflow: visible; }
+pre.sourceCode { overflow-x: auto; }
+}
+
 @media (prefers-color-scheme: dark) {
 
 code span.kw { color: #8CC8FF; }
@@ -247,6 +252,17 @@ background: var(--surface);
 font-weight: 600;
 }
 img { max-width: 100%; height: auto; }
+
+:not(pre) > code { overflow-wrap: anywhere; }
+td code, th code { overflow-wrap: normal; }
+
+@media screen and (max-width: 48em) {
+table {
+display: block;
+max-width: 100%;
+overflow-x: auto;
+}
+}
 a { color: var(--primary); }
 hr {
 border: none;
@@ -2919,11 +2935,11 @@ reemplaza <code>latest</code> por una etiqueta de versión, como
 <p><strong>Nota:</strong> Los clientes de este capítulo,
 <code>camus-cli</code> y la Web Console, son herramientas de .NET.
 Necesitas el SDK de .NET 10 u 11 para instalarlos, también cuando el
-servidor viene de Homebrew o de Docker. El servidor y la Web Console se
-ejecutan en .NET 10, o en .NET 11 cuando .NET 10 no está instalado.
-<code>camus-cli</code> 0.20 solo busca .NET 10: si solo tienes .NET 11,
-agrega <code>--allow-roll-forward</code> a su comando de
-instalación.</p>
+servidor viene de Homebrew o de Docker. El servidor, la Web Console y
+<code>camus-cli</code> inician aunque solo tengas .NET 11. En el caso de
+<code>camus-cli</code>, necesitas la versión 0.20.7 o posterior: una
+versión anterior solo busca .NET 10, así que actualízala con
+<code>dotnet tool update --global CamusDB.SqlSh</code>.</p>
 </blockquote>
 <h2 data-number="4.2" id="inicia-un-nodo-y-compruébalo"><span class="header-section-number">4.2</span> Inicia un nodo y
 compruébalo</h2>
@@ -21207,11 +21223,11 @@ horas o días.</p>
 reimportar</h3>
 <p><code>camus-dump</code> es una herramienta global de .NET, que se
 instala con <code>dotnet tool install --global CamusDB.Dump</code> y el
-SDK de .NET 10, y usa gRPC por defecto. Revisa su versión: las
+SDK de .NET 10 u 11, y usa gRPC por defecto. Revisa su versión: las
 extensiones llegaron al dump en la 0.16.0, las funciones inline y los
 triggers en la 0.18.0, y los procedimientos inline en la 0.20.0, así que
-una instalación vieja puede escribir un dump incompleto. Usé la
-0.20.0:</p>
+una instalación vieja puede escribir un dump incompleto. Si solo tienes
+.NET 11, necesitas la 0.20.1 o posterior. Usé la 0.20.0:</p>
 <div class="sourceCode" id="cb806"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb806-1"><a href="#cb806-1" aria-hidden="true" tabindex="-1"></a><span class="ex">camus-dump</span> <span class="at">--endpoint</span> http://localhost:8241 <span class="at">--database</span> questline <span class="at">--output</span> questline.sql</span>
 <span id="cb806-2"><a href="#cb806-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-5</span> questline.sql</span>
 <span id="cb806-3"><a href="#cb806-3" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-x</span> <span class="at">--</span> <span class="st">&#39;-- Dump completed&#39;</span> questline.sql</span></code></pre></div>

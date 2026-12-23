@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/zh-Hans/assets/css/styles.680b8552.css">
-<script src="/zh-Hans/assets/js/runtime~main.f868d5bc.js" defer="defer"></script>
-<script src="/zh-Hans/assets/js/main.a846ae07.js" defer="defer"></script>
+<script src="/zh-Hans/assets/js/runtime~main.cfb5c416.js" defer="defer"></script>
+<script src="/zh-Hans/assets/js/main.1732dd03.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -96,10 +96,11 @@
 <p><code>SELECT ... FOR UPDATE</code> 是一种获取写锁的查询。在自动提交模式下，它使用可写事务，并在返回行之前释放锁。在显式事务中，锁在事务结束时释放。要使用 <code>SKIP LOCKED</code>，请设置 <code>READ_COMMITTED</code>。只读事务和使用乐观锁的事务会返回错误。请参阅<a class="" href="/zh-Hans/docs/sql-queries/#for-update">加行锁的 SELECT</a>。</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="causal-tokens">因果令牌<a href="#causal-tokens" class="hash-link" aria-label="因果令牌的直接链接" title="因果令牌的直接链接" translate="no">​</a></h2>
 <p>推进事务状态的回复包含一个因果令牌。它是 <code>causal_token_*</code> 字段中的一个<a class="" href="/zh-Hans/docs/concepts/#hlc">混合逻辑时钟（HLC）</a>时间戳。请在同一客户端会话的下一个请求中发送全部三个字段。<code>causal_token_n</code> 参与 HLC 排序。不要丢弃它。有了这个令牌，客户端在集群的任何节点上都能看到自己之前的写入。</p>
-<p>请在 <code>StartTxnRequest</code> 上，或者在批处理 <code>START</code> 的 <code>SqlRequest</code> 上，发送最后一次提交的令牌。这样，已提交读取（Read Committed）事务的语句快照至少与该令牌一样新。这意味着时钟较慢的节点不会错过之前的提交。</p>
+<p>在 <code>StartTxnRequest</code> 或批处理 <code>START</code> 的 <code>SqlRequest</code> 中发送上次提交的令牌。该令牌为已提交读取事务的语句快照和可序列化只读事务的快照设置时间下限。</p>
+<p>令牌<a class="" href="/zh-Hans/docs/serializable-transactions/#guarantees-across-nodes">超前于节点时钟过多</a>时，请求返回 <code>CADB0504</code>（<code>ABORTED</code>）。请用同一令牌重试。如果非空令牌的 <code>causal_token_l</code> 小于或等于零，请求返回 <code>CADB0400</code>（<code>INVALID_ARGUMENT</code>）。</p>
 <p>事务在开始时获取一次因果下限。<code>TxnHandle</code> 有因果令牌字段，但服务器不读取这些字段，<code>StartTransaction</code> 也不填写它们。在显式事务中继续执行的语句同样会忽略顶层的令牌。</p>
 <p>自动提交查询读取的快照，至少与其 <code>SqlRequest</code> 中的令牌一样新。自动提交的写入和 DDL 会忽略该令牌。写入会对行加锁，并读取最新的值。读取和写入的回复都包含供下一个操作使用的令牌。</p>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="commit-timestamp">  提交时间戳<a href="#commit-timestamp" class="hash-link" aria-label="提交时间戳的直接链接" title="提交时间戳的直接链接" translate="no">​</a></h3>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="commit-timestamp">提交时间戳<a href="#commit-timestamp" class="hash-link" aria-label="提交时间戳的直接链接" title="提交时间戳的直接链接" translate="no">​</a></h3>
 <p><code>CommitReply</code> 还在 <code>commit_timestamp_*</code> 字段中包含事务的提交时间戳。它是该事务所有写入的 HLC 时间戳。比较两个值时，先比较 <code>commit_timestamp_l</code>，再比较 <code>commit_timestamp_c</code>，最后比较 <code>commit_timestamp_n</code>。如果事务没有写入，这些字段全部为零。批处理中 <code>COMMIT</code> 或 <code>COMMIT_IF_OK</code> 的回复包含相同的字段。自动提交的回复不包含这些字段。在 <code>CADB0509</code> 之后重试提交，会返回相同的值。</p>
 <p>写入同一行的两个事务按提交时间戳排序。如果一个事务读取了另一个事务写入的值，只有使用乐观锁或读取校验时，这个顺序才是确定的。使用默认的悲观锁时，较晚的提交可能具有较小的时间戳。因果令牌是之后对服务器时钟的一次读取，它不表示提交的位置。</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="duplex-batching">双工批处理<a href="#duplex-batching" class="hash-link" aria-label="双工批处理的直接链接" title="双工批处理的直接链接" translate="no">​</a></h2>
@@ -110,7 +111,7 @@
 <p>批处理中的查询先发送架构，并以 <code>query_complete</code> 结束。</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#e2e8f0;--prism-background-color:#0b1120"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#e2e8f0;background-color:#0b1120"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#e2e8f0"><span class="token plain">schema</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">row...</span><br></div><div class="token-line" style="color:#e2e8f0"><span class="token plain">query_complete</span><br></div></code></pre></div></div>
 <p><code>query_complete</code> 是该请求的最后一条消息。它包含行数和因果令牌。对于带缓存 hint 的查询，它还包含缓存结果；如果请求要求提供路由元数据，它还包含路由元数据。</p>
-<p>其他每个操作都发送一个最终的成功响应。非查询操作的响应还可以包含路由元数据，或者带 <code>RETURNING</code> 的写入所返回的架构和行。失败的操作会发送一个最终的 <code>BatchError { code, message }</code>。</p>
+<p>其他每个操作都发送一个最终的成功响应。非查询操作的响应还可以包含路由元数据，或者带 <code>RETURNING</code> 的写入所返回的架构和 行。失败的操作会发送一个最终的 <code>BatchError { code, message }</code>。</p>
 <p>在一个批处理流中，共享同一个事务句柄的操作会保持顺序。客户端可以使用多个批处理流，但一个事务的所有操作必须在同一个流上。自动提交的操作可以使用任意流。</p>
 <p><code>grpc_batch_max_in_flight</code> 设置一个批处理流可以同时执行的操作数。达到这个上限时，服务器会停止从该流读取请求，直到有工作完成。</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="batch-stream-frames">批处理流的帧<a href="#batch-stream-frames" class="hash-link" aria-label="批处理流的帧的直接链接" title="批处理流的帧的直接链接" translate="no">​</a></h2>
@@ -122,7 +123,7 @@
 <li class="">在同一个流上收到该响应头之前，客户端不得发送请求帧。较旧的服务器可能会将未知的 kind 视为非查询操作。不要用帧进行探测。</li>
 <li class="">客户端表明自己可以读取响应帧之后，服务器才会发送响应帧。客户端可以在打开流时发送请求头 <code>camusdb-batch-frames-accept: 1</code>，也可以在该流上发送一个请求帧。</li>
 </ul>
-<p>一个帧最多可以包含 256 个项和 1 MiB 的序列化项 payload。发送方必须遵守这些限制。第 256 个之后的项不会被执行。每个这样的项都会按 <code>request_id</code> 收到 <code>CADB0504</code>，你可以再次发送它。大于字节上限的消息会作为普通的单条 消息发送。</p>
+<p>一个帧最多可以  包含 256 个项和 1 MiB 的序列化项 payload。发送方必须遵守这些限制。第 256 个之后的项不会被执行。每个这样的项都会按 <code>request_id</code> 收到 <code>CADB0504</code>，你可以再次发送它。大于字节上限的消息会作为普通的单条消息发送。</p>
 <p>不协商帧的客户端在每条消息中只处理一个操作。轮换或重建的流会重新协商。</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="pipelined-transactions">流水线事务<a href="#pipelined-transactions" class="hash-link" aria-label="流水线事务的直接链接" title="流水线事务的直接链接" translate="no">​</a></h3>
 <p>使用帧版本 2 时，自定义客户端可以以流水线方式执行短事务，不需要等待 <code>START</code> 的回复。帧中的项可以将 <code>txn_start_ref</code> 设置为同一帧中较早的 <code>START</code> 项的 <code>request_id</code>，以此代替尚不存在的事务句柄。服务器会按帧中的顺序，将这些项串联在 <code>START</code> 之后执行。<code>START</code> 的回复会返回真正的句柄，供之后的帧使用。</p>
@@ -139,7 +140,7 @@
 <li class=""><code>statement_id</code>：该批处理流的 <code>int32</code> 句柄。</li>
 <li class=""><code>parameter_names</code>：按绑定顺序（即首次出现的顺序）排列的不重复占位符名称，每个名称都带有开头的 <code>@</code>。</li>
 </ul>
-<p><code>positional_parameters</code> 中索引 i 处的值绑定到索引 i 处的名称。出现多次的名 称只占用一个位置。该列表包括子查询中的占位符。值的个数必须等于名称的个数。名称不会被发送。这意味着按名称绑定的客户端要自己把参数映射到对应的位置。</p>
+<p><code>positional_parameters</code> 中索引 i 处的值绑定到索引 i 处的名称。出现多次的名称只占用一个位置。该列表包括子查询中的占位符。值的个数必须等于名称的个数。名称不会被发送。这意味着按名称绑定的客户端要自己把参数映射到对应的位置。</p>
 <p>发送 <code>statement_id</code> 时，请求不能包含 SQL 文本或命名参数，也不能包含数据库名称。否则，它会返回错误。</p>
 <p>请先等待 <code>PrepareReply</code>，再发送任何使用其 ID 的内容。<code>START</code> 也是如此。流上的操作是并发执行的。这意味着在注册得到确认之前发送的执行请求，可能会先于注册到达服务器。</p>
 <p>要释放 ID，请发送 <code>CLOSE</code>。重复发送 <code>CLOSE</code> 没有害处，关闭未知的 ID 也会成功。你可以不关闭：流结束时会释放它的句柄，因取消或故障而结束时也是如此。但是，长时间运行的流如果预处理了很多不同的语句，就必须关闭不再需要的句柄，以保持在 <code>grpc_max_prepared_statements_per_stream</code> 的上限之内。</p>
@@ -148,7 +149,7 @@
 <p>有关可以预处理的语句及相关限制，请参阅<a class="" href="/zh-Hans/docs/prepared-statements/">预处理语句</a>。</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="errors-and-retries">错误与重试<a href="#errors-and-retries" class="hash-link" aria-label="错误与重试的直接链接" title="错误与重试的直接链接" translate="no">​</a></h2>
 <p>一元 RPC 和服务器流 RPC 以 gRPC 状态错误的形式返回领域错误，详细信息位于 trailer 元数据中。</p>
-<table><thead><tr><th>Trailer</th><th>含 义</th></tr></thead><tbody><tr><td><code>camus-error-code</code></td><td>CamusDB 的 <code>CADBxxxx</code> 错误码。</td></tr><tr><td><code>camus-error-message</code></td><td>错误消息。</td></tr><tr><td><code>camus-retry-after-ms</code></td><td>如果返回此字段，它表示受登录速率限制后再次尝试前的等待时间（毫秒）。</td></tr></tbody></table>
+<table><thead><tr><th>Trailer</th><th>含义</th></tr></thead><tbody><tr><td><code>camus-error-code</code></td><td>CamusDB 的 <code>CADBxxxx</code> 错误码。</td></tr><tr><td><code>camus-error-message</code></td><td>错误消息。</td></tr><tr><td><code>camus-retry-after-ms</code></td><td>如果返回此字段，它表示受登录速率限制后再次尝试前的等待时间（毫秒）。</td></tr></tbody></table>
 <p>批处理操作使用流中的 <code>BatchError</code> 消息。trailer 属于整个调用，而一个流承载多个操作。</p>
 <p>驱动程序会暴露这些错误，并提供重试 helper。自定义客户端根据 <code>camus-error-code</code> 进行重试。</p>
 <table><thead><tr><th>错误码</th><th>重试规则</th></tr></thead><tbody><tr><td><code>CADB0502</code> <code>TransactionConflict</code></td><td>从新的 <code>BEGIN</code> 开始，重新执行整个事务。</td></tr><tr><td><code>CADB0504</code> <code>TransactionMustRetry</code></td><td>从新的 <code>BEGIN</code> 开始，重新执行整个事务。</td></tr><tr><td><code>CADB0505</code> <code>TransactionLifetimeExceeded</code></td><td>从新的 <code>BEGIN</code> 开始，重新执行整个事务。</td></tr><tr><td><code>CADB0509</code> <code>TransactionFinalizeUnresolved</code></td><td>使用同一个事务句柄，再次发送相同的 <code>COMMIT</code> 或 <code>ROLLBACK</code>。</td></tr><tr><td><code>CADB0520</code> <code>UnknownPreparedStatement</code></td><td>在当前流上重新预处理，然后再执行一次该操作。</td></tr></tbody></table>

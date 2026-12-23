@@ -20,8 +20,8 @@
 <meta name="google-site-verification" content="AQsqzw7OZO96ezK1TSD9OX4bGaznkyiGh64Ru9-n5yM">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&text=%E2%94%80%E2%94%81%E2%94%82%E2%94%83%E2%94%84%E2%94%85%E2%94%86%E2%94%87%E2%94%88%E2%94%89%E2%94%8A%E2%94%8B%E2%94%8C%E2%94%8D%E2%94%8E%E2%94%8F%E2%94%90%E2%94%91%E2%94%92%E2%94%93%E2%94%94%E2%94%95%E2%94%96%E2%94%97%E2%94%98%E2%94%99%E2%94%9A%E2%94%9B%E2%94%9C%E2%94%9D%E2%94%9E%E2%94%9F%E2%94%A0%E2%94%A1%E2%94%A2%E2%94%A3%E2%94%A4%E2%94%A5%E2%94%A6%E2%94%A7%E2%94%A8%E2%94%A9%E2%94%AA%E2%94%AB%E2%94%AC%E2%94%AD%E2%94%AE%E2%94%AF%E2%94%B0%E2%94%B1%E2%94%B2%E2%94%B3%E2%94%B4%E2%94%B5%E2%94%B6%E2%94%B7%E2%94%B8%E2%94%B9%E2%94%BA%E2%94%BB%E2%94%BC%E2%94%BD%E2%94%BE%E2%94%BF%E2%95%80%E2%95%81%E2%95%82%E2%95%83%E2%95%84%E2%95%85%E2%95%86%E2%95%87%E2%95%88%E2%95%89%E2%95%8A%E2%95%8B%E2%95%8C%E2%95%8D%E2%95%8E%E2%95%8F%E2%95%90%E2%95%91%E2%95%92%E2%95%93%E2%95%94%E2%95%95%E2%95%96%E2%95%97%E2%95%98%E2%95%99%E2%95%9A%E2%95%9B%E2%95%9C%E2%95%9D%E2%95%9E%E2%95%9F%E2%95%A0%E2%95%A1%E2%95%A2%E2%95%A3%E2%95%A4%E2%95%A5%E2%95%A6%E2%95%A7%E2%95%A8%E2%95%A9%E2%95%AA%E2%95%AB%E2%95%AC%E2%95%AD%E2%95%AE%E2%95%AF%E2%95%B0%E2%95%B1%E2%95%B2%E2%95%B3%E2%95%B4%E2%95%B5%E2%95%B6%E2%95%B7%E2%95%B8%E2%95%B9%E2%95%BA%E2%95%BB%E2%95%BC%E2%95%BD%E2%95%BE%E2%95%BF%E2%86%90%E2%86%91%E2%86%92%E2%86%93%E2%86%94%E2%86%95%E2%86%96%E2%86%97%E2%86%98%E2%86%99%E2%96%B2%E2%96%B6%E2%96%BC%E2%97%80&display=swap"><link rel="stylesheet" href="/es/assets/css/styles.fb509e4b.css">
-<script src="/es/assets/js/runtime~main.3be81354.js" defer="defer"></script>
-<script src="/es/assets/js/main.47bbbd54.js" defer="defer"></script>
+<script src="/es/assets/js/runtime~main.39269470.js" defer="defer"></script>
+<script src="/es/assets/js/main.db73ec4f.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -107,8 +107,6 @@ sentencia rechazada aborta la transacción, como se describe en
 a <code>nextval()</code>. Los endpoints de consulta leen de un snapshot de solo lectura para
 ganar velocidad, pero la solicitud no pidió una transacción de solo lectura. Si
 la solicitud envía <code>&quot;transactionMode&quot;: &quot;ReadOnly&quot;</code>, <code>nextval()</code> devuelve <code>CADB0849</code>.</p>
-<p>Las sentencias a nivel de servidor, como <code>CREATE DATABASE</code> o <code>GRANT</code>, se
-ejecutan fuera de cualquier transacción. El modo de acceso no se aplica a ellas.</p>
 <p>Una sentencia <code>SET TRANSACTION ISOLATION LEVEL</code> que no nombra <code>READ ONLY</code> ni
 <code>READ WRITE</code> no cambia el modo. Por ejemplo, una transacción que inicias como de
 solo lectura desde el cliente no pasa a admitir escrituras.</p>
@@ -134,7 +132,7 @@ restricciones antes del commit.</p>
 aplicación espera que las sentencias de esquema de una transacción explícita
 hagan commit por separado. En ese modo, sus cambios se conservan después de un
 <code>ROLLBACK</code> posterior.</p>
-<table><thead><tr><th>Operación</th><th>Qué se admite con el DDL transaccional activado</th></tr></thead><tbody><tr><td>Tablas</td><td>Crear o eliminar una tabla. Los cambios de nombre de las tablas también participan. <code>CREATE TABLE ... AS SELECT</code> incluye las filas seleccionadas en la transacción y está sujeto a los <a class="" href="/es/docs/transaction-limits/">límites de las transacciones</a>.</td></tr><tr><td>Columnas, índices y restricciones</td><td>Agregarlos o eliminarlos. También puedes cambiar el nombre de columnas e índices, o definir y quitar <code>NOT NULL</code>. Consulta <a href="#changes-that-scan-existing-rows" class="">Cambios que hacen un scan de las filas existentes</a>.</td></tr><tr><td>Ajustes de almacenamiento</td><td><code>ALTER TABLE ... SET</code> y <code>RESET</code>, y <code>ALTER COLUMN ... SET STORAGE</code>.</td></tr><tr><td>Vistas normales</td><td>Crear o reemplazar una vista. Puedes eliminarla o usar <code>ALTER VIEW</code> para cambiar su nombre o su propietario.</td></tr><tr><td>Vistas materializadas</td><td>Eliminar una vista materializada o cambiarle el nombre.</td></tr><tr><td>Secuencias</td><td>Crear o eliminar una secuencia. Los cambios de nombre y los cambios de opciones usan <code>ALTER SEQUENCE</code>.</td></tr><tr><td>Funciones, triggers y extensiones</td><td>Crearlos o eliminarlos. También puedes reemplazar una función o cambiar su propietario, y actualizar una extensión.</td></tr><tr><td>Comentarios</td><td>Los <a class="" href="/es/docs/comment-on/">comentarios de los objetos</a> participan en la transacción. <code>COMMENT ON DATABASE</code> hace commit por separado.</td></tr></tbody></table>
+<table><thead><tr><th>Operación</th><th>Qué se admite con el DDL transaccional activado</th></tr></thead><tbody><tr><td>Tablas</td><td>Crear o eliminar una tabla. Los cambios de nombre de las tablas también participan. <code>CREATE TABLE ... AS SELECT</code> incluye las filas seleccionadas en la transacción y está sujeto a los <a class="" href="/es/docs/transaction-limits/">límites de las transacciones</a>.</td></tr><tr><td>Columnas, índices y restricciones</td><td>Agregarlos o eliminarlos. También puedes cambiar el nombre de columnas e índices, o definir y quitar <code>NOT NULL</code>. Consulta <a href="#changes-that-scan-existing-rows" class="">Cambios que hacen un scan de las filas existentes</a>.</td></tr><tr><td>Ajustes de almacenamiento</td><td><code>ALTER TABLE ... SET</code> y <code>RESET</code>, y <code>ALTER COLUMN ... SET STORAGE</code>.</td></tr><tr><td>Vistas normales</td><td>Crear o reemplazar una vista. Puedes eliminarla o usar <code>ALTER VIEW</code> para cambiar su nombre o su propietario.</td></tr><tr><td>Vistas materializadas</td><td>Eliminar una vista materializada o cambiarle el nombre.</td></tr><tr><td>Secuencias</td><td>Crear o eliminar una secuencia. Los cambios de nombre y los cambios de opciones usan <code>ALTER SEQUENCE</code>.</td></tr><tr><td>Funciones, triggers y extensiones</td><td>Crearlos o eliminarlos. También puedes reemplazar una función o cambiar su propietario, y actualizar una extensión.</td></tr><tr><td>Comentarios</td><td>Los <a class="" href="/es/docs/comment-on/">comentarios de los objetos</a> participan en la transacción. <code>COMMENT ON DATABASE</code> requiere autocommit.</td></tr></tbody></table>
 <p>Con el ajuste activado, ejecuta estas sentencias en modo autocommit para evitar
 <code>CADB0538</code>.</p>
 <ul>
@@ -151,9 +149,15 @@ cuando el ajuste está desactivado. Lo mismo se aplica a
 <p>La eliminación de una vista materializada también devuelve <code>CADB0538</code> si un
 refresh interrumpido dejó almacenamiento por limpiar. Ejecuta la eliminación en
 modo autocommit.</p>
-<p>Las sentencias de administración del servidor y de las bases de datos, como
-<code>CREATE DATABASE</code> y <code>GRANT</code>, hacen commit por separado con cualquiera de los dos
-valores del ajuste.</p>
+<p>Ejecuta las sentencias de administración del servidor como <code>CREATE DATABASE</code>
+y <code>CREATE USER</code> antes de <code>BEGIN</code> o después de <code>COMMIT</code>. En una transacción explícita devuelven <code>CADB0538</code> y abortan la
+transacción, sea cual sea el valor de <code>transactional_ddl_enabled</code>. Esto se
+aplica a la gestión de bases de datos y usuarios, incluidos los cambios de
+alias de bases de datos y de plazos de las ediciones de esquema. También se
+aplica a <code>SET CLUSTER SETTING</code> y <code>RESET CLUSTER SETTING</code>.</p>
+<p><code>GRANT</code> y <code>REVOKE</code> requieren autocommit salvo para privilegios sobre funciones,
+procedimientos y extensiones. Esas concesiones y revocaciones participan en la
+transacción y requieren acceso de escritura.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="changes-that-scan-existing-rows">Cambios que hacen un scan de las filas existentes<a href="#changes-that-scan-existing-rows" class="hash-link" aria-label="Enlace directo al Cambios que hacen un scan de las filas existentes" title="Enlace directo al Cambios que hacen un scan de las filas existentes" translate="no">​</a></h3>
 <p>Los cambios de esquema que hacen un scan de una tabla creada en la misma
 transacción se pueden ejecutar después de escribir en ella. Leen las filas de la
